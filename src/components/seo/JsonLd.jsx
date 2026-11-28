@@ -1,3 +1,5 @@
+import { MAIN_PHONE_RAW, GENERAL_EMAIL } from '@/data/offices'
+
 const JsonLd = ({ data }) => {
   if (!data) return null
 
@@ -73,8 +75,8 @@ export const generateLocalBusinessSchema = () => {
     url: 'https://kharkov-realter.com.ua',
     logo: 'https://kharkov-realter.com.ua/images/brand/logo.png',
     image: 'https://kharkov-realter.com.ua/images/brand/og-image.webp',
-    telephone: '+380577320000',
-    email: 'info@kharkov-realter.com.ua',
+    telephone: MAIN_PHONE_RAW,
+    email: GENERAL_EMAIL,
     address: {
       '@type': 'PostalAddress',
       addressLocality: 'Харків',

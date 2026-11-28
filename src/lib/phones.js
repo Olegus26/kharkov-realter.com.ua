@@ -22,13 +22,29 @@ export const getPhoneLink = (phoneStr) => {
   return `tel:${phoneStr.replace(/[^0-9+]/g, '')}`
 }
 
-export const getPhonesForToday = () => {
+const getKyivDayIndex = () => {
+  try {
+    const parts = new Intl.DateTimeFormat('en-CA', {
+      timeZone: 'Europe/Kyiv',
+      year: 'numeric',
+      month: '2-digit',
+      day: '2-digit',
+    }).formatToParts(new Date())
+    const year = Number(parts.find((p) => p.type === 'year')?.value)
+    const month = Number(parts.find((p) => p.type === 'month')?.value)
+    const day = Number(parts.find((p) => p.type === 'day')?.value)
+    if (year && month && day) {
+      return Math.floor(Date.UTC(year, month - 1, day) / 86400000) + 1
+    }
+  } catch {
+    // Fallback to local calendar date if Intl timeZone is unavailable
+  }
   const now = new Date()
-  const startOfYear = new Date(now.getFullYear(), 0, 0)
-  const diff = now - startOfYear
-  const oneDay = 1000 * 60 * 60 * 24
-  const dayOfYear = Math.floor(diff / oneDay)
-  const index = dayOfYear % CONSULTATION_PHONE_GROUPS.length
+  return Math.floor(Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()) / 86400000) + 1
+}
+
+export const getPhonesForToday = () => {
+  const index = getKyivDayIndex() % CONSULTATION_PHONE_GROUPS.length
   const phones = CONSULTATION_PHONE_GROUPS[index]
   if (phones && phones.length > 0) {
     return phones

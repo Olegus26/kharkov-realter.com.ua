@@ -17,10 +17,10 @@ const AGENTS = [
     name: 'Моїсеєва Наталія',
     role: 'Провідний експерт з нерухомості',
     bio: "Повний супровід угод купівлі, продажу та оренди будь-якої нерухомості у Харкові. Підбір житла, перевірка документів та державні програми.",
-    phone: '+380 (95) 737-22-61',
-    telegram: 'https://t.me/kharkovrealter_bot',
-    instagram: 'https://www.instagram.com/kharkov_realter/',
-    tiktok: 'https://www.tiktok.com/',
+    phone: '+380 (93) 396-35-10',
+    telegram: 'https://t.me/Moiseevanatta',
+    instagram: 'https://www.instagram.com/moiseeva_natta/',
+    tiktok: 'https://www.tiktok.com/@natalimoiseeva0306',
     photo: '/images/agents/agent-1.webp',
     photoPosition: 'object-[50%_26%]',
   },
@@ -30,9 +30,9 @@ const AGENTS = [
     role: 'Експерт з нерухомості',
     bio: "Допоможу вигідно купити, продати чи здати квартиру, будинок або комерційну нерухомість у будь-якому районі Харкова.",
     phone: '+380 (50) 135-18-16',
-    telegram: 'https://t.me/kharkovrealter_bot',
-    instagram: 'https://www.instagram.com/kharkov_realter/',
-    tiktok: 'https://www.tiktok.com/',
+    telegram: 'https://t.me/Ganshina_Natalia',
+    instagram: null,
+    tiktok: 'https://www.tiktok.com/@nataliia.realtor',
     photo: '/images/agents/agent-2.webp',
     photoPosition: 'object-[50%_42%]',
   },
@@ -42,9 +42,9 @@ const AGENTS = [
     role: 'Експерт з нерухомості',
     bio: "Підбір житлової та комерційної нерухомості під ваш бюджет і запит. Організація переглядів, переговори та безпечне оформлення.",
     phone: '+380 (99) 049-83-91',
-    telegram: 'https://t.me/kharkovrealter_bot',
-    instagram: 'https://www.instagram.com/kharkov_realter/',
-    tiktok: 'https://www.tiktok.com/',
+    telegram: 'https://t.me/LinaKorobejnik',
+    instagram: 'https://www.instagram.com/kharkov_realtor_lina/',
+    tiktok: 'https://www.tiktok.com/@kharkov_realtor_lina',
     photo: '/images/agents/agent-3.webp',
     photoPosition: 'object-[50%_22%]',
   },
@@ -148,39 +148,45 @@ const AgentsPage = () => {
                       </a>
                     )}
 
-                    <a
-                      href={agent.telegram}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      tabIndex={0}
-                      aria-label={`Telegram ${agent.name}`}
-                      title="Telegram"
-                      className="w-9 h-9 rounded-xl border border-sky-200/80 bg-sky-50/70 text-[#0088cc] hover:bg-[#0088cc] hover:text-white hover:border-transparent flex items-center justify-center transition-all shrink-0"
-                    >
-                      <Send className="w-4 h-4" />
-                    </a>
-                    <a
-                      href={agent.instagram}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      tabIndex={0}
-                      aria-label={`Instagram ${agent.name}`}
-                      title="Instagram"
-                      className="w-9 h-9 rounded-xl border border-pink-200/80 bg-pink-50/70 text-[#E1306C] hover:bg-gradient-to-tr hover:from-[#f09433] hover:via-[#dc2743] hover:to-[#bc1888] hover:text-white hover:border-transparent flex items-center justify-center transition-all shrink-0"
-                    >
-                      <Instagram className="w-4 h-4" />
-                    </a>
-                    <a
-                      href={agent.tiktok}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      tabIndex={0}
-                      aria-label={`TikTok ${agent.name}`}
-                      title="TikTok"
-                      className="w-9 h-9 rounded-xl border border-border bg-muted/40 text-foreground hover:bg-slate-950 hover:text-white hover:border-transparent flex items-center justify-center transition-all shrink-0"
-                    >
-                      <TikTokIcon className="w-4 h-4" />
-                    </a>
+                    {agent.telegram && (
+                      <a
+                        href={agent.telegram}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        tabIndex={0}
+                        aria-label={`Telegram ${agent.name}`}
+                        title="Telegram"
+                        className="w-9 h-9 rounded-xl border border-sky-200/80 bg-sky-50/70 text-[#0088cc] hover:bg-[#0088cc] hover:text-white hover:border-transparent flex items-center justify-center transition-all shrink-0"
+                      >
+                        <Send className="w-4 h-4" />
+                      </a>
+                    )}
+                    {agent.instagram && (
+                      <a
+                        href={agent.instagram}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        tabIndex={0}
+                        aria-label={`Instagram ${agent.name}`}
+                        title="Instagram"
+                        className="w-9 h-9 rounded-xl border border-pink-200/80 bg-pink-50/70 text-[#E1306C] hover:bg-gradient-to-tr hover:from-[#f09433] hover:via-[#dc2743] hover:to-[#bc1888] hover:text-white hover:border-transparent flex items-center justify-center transition-all shrink-0"
+                      >
+                        <Instagram className="w-4 h-4" />
+                      </a>
+                    )}
+                    {agent.tiktok && (
+                      <a
+                        href={agent.tiktok}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        tabIndex={0}
+                        aria-label={`TikTok ${agent.name}`}
+                        title="TikTok"
+                        className="w-9 h-9 rounded-xl border border-border bg-muted/40 text-foreground hover:bg-slate-950 hover:text-white hover:border-transparent flex items-center justify-center transition-all shrink-0"
+                      >
+                        <TikTokIcon className="w-4 h-4" />
+                      </a>
+                    )}
                   </div>
                 </div>
               </motion.div>

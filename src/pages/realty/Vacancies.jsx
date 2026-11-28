@@ -18,10 +18,21 @@ import {
   Trophy,
   Flame,
   Zap,
-  Briefcase
+  Briefcase,
+  Mail
 } from 'lucide-react'
 import VacancyForm from '@/components/realty/VacancyForm'
 import SeoMeta from '@/components/seo/SeoMeta'
+import {
+  GENERAL_EMAIL,
+  HR_NAME,
+  HR_PHONE,
+  HR_PHONE_RAW,
+  HR_TELEGRAM_HANDLE,
+  HR_TELEGRAM_URL,
+} from '@/data/offices'
+
+const USD_TO_UAH_RATE = 45
 
 const DAILY_SCHEDULE = [
   {
@@ -172,7 +183,7 @@ const VacanciesPage = () => {
     const agentSplit = dealsCount >= 5 ? 0.6 : dealsCount >= 3 ? 0.55 : 0.5
     const totalAgencyCommission = dealsCount * avgPrice * 0.05
     const agentUsd = Math.round(totalAgencyCommission * agentSplit)
-    const agentUah = Math.round(agentUsd * 41.5)
+    const agentUah = Math.round(agentUsd * USD_TO_UAH_RATE)
 
     let rank = '🥉 Швидкий старт'
     let rankDesc = 'Новачок з першого місяця. Впевнені гроші та перший досвід.'
@@ -353,11 +364,11 @@ const VacanciesPage = () => {
                 <ArrowRight className="w-4 h-4" />
               </a>
               <a
-                href="tel:+380735642268"
+                href={`tel:${HR_PHONE_RAW}`}
                 className="inline-flex items-center justify-center gap-2.5 px-8 py-4 rounded-full border border-white/20 bg-white/5 hover:bg-white/10 text-white text-xs tracking-wider uppercase font-inter font-semibold transition-colors"
               >
                 <Phone className="w-4 h-4 text-amber-300" />
-                <span>Зателефонувати в HR (073 564 22 68)</span>
+                <span>HR {HR_NAME} · 095 172 59 04</span>
               </a>
             </div>
           </div>
@@ -465,7 +476,7 @@ const VacanciesPage = () => {
 
             <div className="mt-8 pt-6 border-t border-border/60 flex items-center justify-between text-xs text-muted-foreground font-inter">
               <span>* Розрахунок орієнтовний на базі комісії агентства 5%</span>
-              <span className="font-semibold text-gold">Курс: 41.5 ₴/$</span>
+              <span className="font-semibold text-gold">Курс: {USD_TO_UAH_RATE} ₴/$</span>
             </div>
           </div>
 
@@ -828,34 +839,34 @@ const VacanciesPage = () => {
                     HR
                   </div>
                   <div>
-                    <p className="font-bold text-foreground text-sm">Відділ підбору персоналу</p>
-                    <p className="text-xs text-muted-foreground">Корпорація «Харків Ріелтер»</p>
+                    <p className="font-bold text-foreground text-sm">{HR_NAME} · HR-менеджер</p>
+                    <p className="text-xs text-muted-foreground">Відділ підбору персоналу «Харків Ріелтер»</p>
                   </div>
                 </div>
 
                 <div className="space-y-2 pt-2 border-t border-border/60">
                   <a
-                    href="tel:+380735642268"
+                    href={`tel:${HR_PHONE_RAW}`}
                     className="flex items-center gap-3 p-3 rounded-xl bg-muted/60 hover:bg-muted text-foreground text-xs font-semibold transition-colors"
                   >
                     <Phone className="w-4 h-4 text-gold shrink-0" />
-                    <span>073 564 22 68</span>
+                    <span>{HR_PHONE}</span>
                   </a>
                   <a
-                    href="https://t.me/hrkharkivrealter"
+                    href={HR_TELEGRAM_URL}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="flex items-center gap-3 p-3 rounded-xl bg-[#0088cc]/10 hover:bg-[#0088cc]/20 text-[#005f8f] text-xs font-semibold transition-colors"
                   >
                     <Send className="w-4 h-4 shrink-0" />
-                    <span>Telegram: @hrkharkivrealter</span>
+                    <span>Telegram: {HR_TELEGRAM_HANDLE}</span>
                   </a>
                   <a
-                    href="mailto:hr.kharkivrealter@gmail.com"
+                    href={`mailto:${GENERAL_EMAIL}`}
                     className="flex items-center gap-3 p-3 rounded-xl bg-muted/60 hover:bg-muted text-foreground text-xs font-semibold transition-colors"
                   >
-                    <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0" />
-                    <span>hr.kharkivrealter@gmail.com</span>
+                    <Mail className="w-4 h-4 text-gold shrink-0" />
+                    <span>{GENERAL_EMAIL}</span>
                   </a>
                 </div>
               </div>

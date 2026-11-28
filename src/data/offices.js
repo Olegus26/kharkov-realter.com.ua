@@ -2,7 +2,13 @@ export const MAIN_PHONE = '+380 (95) 737-22-61'
 export const MAIN_PHONE_RAW = '+380957372261'
 export const HOTLINE_PHONE = MAIN_PHONE
 export const HOTLINE_RAW = MAIN_PHONE_RAW
-export const GENERAL_EMAIL = 'info@kharkov-realter.com.ua'
+export const GENERAL_EMAIL = 'xrofis2@gmail.com'
+
+export const HR_NAME = 'Світлана'
+export const HR_PHONE = '+380 (95) 172-59-04'
+export const HR_PHONE_RAW = '+380951725904'
+export const HR_TELEGRAM_HANDLE = '@HRkharkovrealter1'
+export const HR_TELEGRAM_URL = 'https://t.me/HRkharkovrealter1'
 
 export const OFFICES = [
   {
