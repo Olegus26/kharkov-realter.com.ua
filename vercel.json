@@ -1,4 +1,18 @@
 {
+  "redirects": [
+    { "source": "/property/:id", "destination": "/obekti/:id", "permanent": true },
+    { "source": "/print_obj/:id", "destination": "/obekti/:id", "permanent": true },
+    { "source": "/kontakti_komunalnih_sluzhb_msta_harkv", "destination": "/utilities", "permanent": true },
+    { "source": "/credit_programs", "destination": "/eoselia", "permanent": true },
+    { "source": "/nashi-uslugi", "destination": "/eoselia", "permanent": true },
+    { "source": "/novostroiki-kharkova", "destination": "/flats", "permanent": true },
+    { "source": "/novostroyki_harkova1", "destination": "/flats", "permanent": true },
+    { "source": "/overseas", "destination": "/flats", "permanent": true },
+    { "source": "/otzivi", "destination": "/kontakty", "permanent": true },
+    { "source": "/novosti", "destination": "/o-korporatcii", "permanent": true },
+    { "source": "/announce", "destination": "/o-korporatcii", "permanent": true },
+    { "source": "/nashi_meropriyatiya", "destination": "/o-korporatcii", "permanent": true }
+  ],
   "rewrites": [
     {
       "source": "/((?!api/|assets/|.*\\..*).*)",

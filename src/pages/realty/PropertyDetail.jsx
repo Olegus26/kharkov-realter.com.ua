@@ -302,15 +302,10 @@ const PropertyDetail = () => {
   }, [id])
 
   const catalogBackLink = useMemo(() => {
-    const base = !property
-      ? '/flats'
-      : property.type === 'house'
-      ? '/houses'
-      : property.type === 'commercial'
-      ? '/realtys'
-      : '/flats'
-    const savedParams = typeof window !== 'undefined' ? (sessionStorage.getItem('catalogParams') || '') : ''
-    return `${base}${savedParams}`
+    if (!property) return '/flats'
+    if (property.type === 'house') return '/houses'
+    if (property.type === 'commercial') return '/realtys'
+    return '/flats'
   }, [property])
 
   const catalogBackTitle = useMemo(() => {
@@ -409,7 +404,7 @@ const PropertyDetail = () => {
     ? `${property.price.toLocaleString('uk-UA')} грн`
     : `$${property.price.toLocaleString('uk-UA')}`
 
-  const schemaUrl = `https://kharkov-realter.com.ua/property/${property.id}`
+  const schemaUrl = `https://kharkov-realter.com.ua/obekti/${property.id}`
   const seoTitle = `${TYPE_LABELS[property.type] || 'Об\'єкт'} ${property.rooms ? property.rooms + '-кімн., ' : ''}${property.area ? property.area + ' м² ' : ''}за ${formattedPrice}`
 
   const primaryPhoneRaw = property.agent_phones?.[0]
@@ -427,7 +422,7 @@ const PropertyDetail = () => {
       <SeoMeta
         title={seoTitle}
         description={property.description?.substring(0, 160) || `${property.deal === 'rent' ? 'Орендувати' : 'Купити'} ${seoTitle.toLowerCase()} від агентства Харків Ріелтер.`}
-        url={`/property/${property.id}`}
+        url={`/obekti/${property.id}`}
         image={images[0]}
       />
       <JsonLd data={generateRealEstateSchema(property, schemaUrl)} />

@@ -110,7 +110,7 @@ const EVidnovlennya = () => {
 
           <div className="flex flex-wrap gap-4 mb-10">
             <Link
-              to="/flats?deal=sale&erecovery=true"
+              to="/flats" state={{ catalogPreset: { reset: true, deal: 'sale', erecovery: true } }}
               className="py-3.5 px-7 rounded-full bg-navy text-white text-xs font-inter font-bold uppercase tracking-widest hover:bg-navy/90 transition-colors flex items-center gap-2 shadow-md"
             >
               <span>Квартири під єВідновлення</span>
@@ -265,7 +265,7 @@ const EVidnovlennya = () => {
             </div>
 
             <Link
-              to="/flats?deal=sale&erecovery=true"
+              to="/flats" state={{ catalogPreset: { reset: true, deal: 'sale', erecovery: true } }}
               className="py-4 px-8 rounded-full bg-white text-emerald-900 font-inter font-bold text-xs uppercase tracking-widest hover:bg-emerald-50 transition-colors shrink-0 shadow-lg flex items-center gap-2"
             >
               <span>Переглянути квартири</span>

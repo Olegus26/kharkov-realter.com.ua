@@ -1,7 +1,7 @@
 import { Component, lazy, Suspense } from 'react'
 import { HelmetProvider } from 'react-helmet-async'
 import { QueryClientProvider } from '@tanstack/react-query'
-import { BrowserRouter as Router, Route, Routes, useLocation } from 'react-router-dom'
+import { BrowserRouter as Router, Navigate, Route, Routes, useLocation, useParams } from 'react-router-dom'
 import { queryClientInstance } from '@/lib/query-client'
 import PageNotFound from '@/lib/PageNotFound'
 import { FavoritesProvider } from '@/lib/FavoritesContext'
@@ -121,13 +121,60 @@ const lazyElement = (LazyComponent) => (
   </Suspense>
 )
 
+const LegacyPropertyRedirect = () => {
+  const { id } = useParams()
+  const { search } = useLocation()
+  if (!id) return <Navigate to="/flats" replace />
+  return <Navigate to={`/obekti/${id}${search}`} replace />
+}
+
+const LegacyCatalogSubpathRedirect = () => {
+  const { catalogType, '*': rest = '' } = useParams()
+  const normalizedType = (catalogType || '').replace(/\/+$/, '')
+  if (!CATALOG_CATEGORY_BY_PATH[`/${normalizedType}`]) {
+    return <PageNotFound />
+  }
+
+  const preset = { reset: true, deal: 'sale' }
+  const pageMatch = rest.match(/(?:^|\/)page:(\d+)/)
+  if (pageMatch) {
+    preset.page = Number(pageMatch[1]) || 1
+  }
+  if (rest.includes('sort:price/direction:asc')) {
+    preset.sort = 'price_asc'
+  } else if (rest.includes('sort:price/direction:desc')) {
+    preset.sort = 'price_desc'
+  } else if (rest.includes('sort:area/direction:asc')) {
+    preset.sort = 'area_asc'
+  } else if (rest.includes('sort:area/direction:desc')) {
+    preset.sort = 'area_desc'
+  }
+
+  return <Navigate to={`/${normalizedType}`} state={{ catalogPreset: preset }} replace />
+}
+
 const PAGE_ROUTES = [
   { path: '/', element: <HomePage /> },
   { path: '/eoselia', element: lazyElement(EOseliaPage) },
   { path: '/evidnovlennya', element: lazyElement(EVidnovlennyaPage) },
-  // Single dynamic route guarantees zero unmounts between flats/houses/realtys
+  // Canonical object URL matching the legacy site + 301/replace compatibility for /property/:id & /print_obj/:id
+  { path: '/obekti/:id', element: <PropertyDetail /> },
+  { path: '/property/:id', element: <LegacyPropertyRedirect /> },
+  { path: '/print_obj/:id', element: <LegacyPropertyRedirect /> },
+  // Legacy site section redirects
+  { path: '/kontakti_komunalnih_sluzhb_msta_harkv', element: <Navigate to="/utilities" replace /> },
+  { path: '/credit_programs', element: <Navigate to="/eoselia" replace /> },
+  { path: '/nashi-uslugi', element: <Navigate to="/eoselia" replace /> },
+  { path: '/novostroiki-kharkova', element: <Navigate to="/flats" replace /> },
+  { path: '/novostroyki_harkova1', element: <Navigate to="/flats" replace /> },
+  { path: '/overseas', element: <Navigate to="/flats" replace /> },
+  { path: '/otzivi', element: <Navigate to="/kontakty" replace /> },
+  { path: '/novosti', element: <Navigate to="/o-korporatcii" replace /> },
+  { path: '/announce', element: <Navigate to="/o-korporatcii" replace /> },
+  { path: '/nashi_meropriyatiya', element: <Navigate to="/o-korporatcii" replace /> },
+  // Single dynamic route guarantees zero unmounts between flats/houses/realtys + legacy CakePHP subpaths
   { path: '/:catalogType', element: <CatalogWrapper /> },
-  { path: '/property/:id', element: <PropertyDetail /> },
+  { path: '/:catalogType/*', element: <LegacyCatalogSubpathRedirect /> },
   { path: '/agents', element: lazyElement(AgentsPage) },
   { path: '/o-korporatcii', element: lazyElement(AboutPage) },
   { path: '/kontakty', element: lazyElement(ContactPage) },

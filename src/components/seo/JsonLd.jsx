@@ -23,7 +23,7 @@ export const generateItemListSchema = (items = [], url = 'https://kharkov-realte
     itemListElement: pageItems.map((item, index) => ({
       '@type': 'ListItem',
       position: index + 1,
-      url: `https://kharkov-realter.com.ua/property/${item.id}`,
+      url: `https://kharkov-realter.com.ua/obekti/${item.id}`,
     })),
   }
 }

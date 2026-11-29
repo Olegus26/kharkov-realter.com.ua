@@ -356,7 +356,7 @@ const EOselia = () => {
 
               <div className="pt-8 space-y-3">
                 <Link
-                  to="/flats?deal=sale&eoselia=true"
+                  to="/flats" state={{ catalogPreset: { reset: true, deal: 'sale', eoselia: true } }}
                   tabIndex="0"
                   aria-label="Дивитися квартири під єОселя у каталозі"
                   className="w-full py-4 px-6 rounded-full bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-inter font-bold text-xs uppercase tracking-widest text-center flex items-center justify-center gap-2 transition-all shadow-lg active:scale-[0.99]"
@@ -427,7 +427,7 @@ const EOselia = () => {
 
               <div className="mt-6 pt-4">
                 <Link
-                  to="/flats?deal=sale&eoselia=true"
+                  to="/flats" state={{ catalogPreset: { reset: true, deal: 'sale', eoselia: true } }}
                   className="inline-flex items-center gap-1.5 py-1.5 text-xs font-bold text-navy hover:underline font-inter"
                 >
                   Підібрати квартиру за ставкою 3% →
@@ -475,7 +475,7 @@ const EOselia = () => {
 
               <div className="mt-6 pt-4">
                 <Link
-                  to="/flats?deal=sale&eoselia=true"
+                  to="/flats" state={{ catalogPreset: { reset: true, deal: 'sale', eoselia: true } }}
                   className="inline-flex items-center gap-1.5 py-1.5 text-xs font-bold text-navy hover:underline font-inter"
                 >
                   Підібрати квартиру за ставкою 7% →

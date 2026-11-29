@@ -135,18 +135,22 @@ const Footer = () => {
             <p className="text-xs tracking-[0.2em] uppercase text-gold mb-5 font-inter font-semibold">Навігація</p>
             <ul className="space-y-3 font-inter">
               {[
-                ['/', 'Головна'],
-                ['/flats?deal=sale', 'Каталог нерухомості'],
-                ['/flats?deal=rent', 'Оренда квартир'],
-                ['/agents', 'Експерти'],
-                ['/o-korporatcii', 'Про нас'],
-                ['/kontakty', 'Контакти'],
-                ['/vakansii', 'Вакансії'],
-                ['/utilities', 'Комунальні служби'],
-              ].map(([to, label]) => (
-                <li key={to}>
-                  <Link to={to} className="text-sm text-muted-foreground hover:text-foreground transition-colors font-medium">
-                    {label}
+                { to: '/', label: 'Головна' },
+                { to: '/flats', label: 'Каталог нерухомості', state: { catalogPreset: { reset: true, deal: 'sale' } } },
+                { to: '/flats', label: 'Оренда квартир', state: { catalogPreset: { reset: true, deal: 'rent' } } },
+                { to: '/agents', label: 'Експерти' },
+                { to: '/o-korporatcii', label: 'Про нас' },
+                { to: '/kontakty', label: 'Контакти' },
+                { to: '/vakansii', label: 'Вакансії' },
+                { to: '/utilities', label: 'Комунальні служби' },
+              ].map((item) => (
+                <li key={item.label}>
+                  <Link
+                    to={item.to}
+                    state={item.state}
+                    className="text-sm text-muted-foreground hover:text-foreground transition-colors font-medium"
+                  >
+                    {item.label}
                   </Link>
                 </li>
               ))}
@@ -158,16 +162,16 @@ const Footer = () => {
             <p className="text-xs tracking-[0.2em] uppercase text-gold mb-5 font-inter font-semibold">Послуги</p>
             <ul className="space-y-3 text-sm text-muted-foreground font-inter">
               <li>
-                <Link to="/flats?deal=sale" className="hover:text-foreground transition-colors">Купівля та продаж квартир</Link>
+                <Link to="/flats" state={{ catalogPreset: { reset: true, deal: 'sale' } }} className="hover:text-foreground transition-colors">Купівля та продаж квартир</Link>
               </li>
               <li>
-                <Link to="/houses?deal=sale" className="hover:text-foreground transition-colors">Будинки та земельні ділянки</Link>
+                <Link to="/houses" state={{ catalogPreset: { reset: true, deal: 'sale' } }} className="hover:text-foreground transition-colors">Будинки та земельні ділянки</Link>
               </li>
               <li>
-                <Link to="/realtys?deal=sale" className="hover:text-foreground transition-colors">Комерційна нерухомість</Link>
+                <Link to="/realtys" state={{ catalogPreset: { reset: true, deal: 'sale' } }} className="hover:text-foreground transition-colors">Комерційна нерухомість</Link>
               </li>
               <li>
-                <Link to="/flats?deal=rent" className="hover:text-foreground transition-colors">Оренда нерухомості</Link>
+                <Link to="/flats" state={{ catalogPreset: { reset: true, deal: 'rent' } }} className="hover:text-foreground transition-colors">Оренда нерухомості</Link>
               </li>
               <li>
                 <Link to="/evidnovlennya" className="hover:text-foreground transition-colors">Житловий сертифікат єВідновлення</Link>

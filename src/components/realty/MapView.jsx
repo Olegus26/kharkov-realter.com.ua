@@ -271,7 +271,7 @@ const MapView = ({ properties = [] }) => {
                 </div>
 
                 <Link
-                  to={`/property/${p.id}`}
+                  to={`/obekti/${p.id}`}
                   aria-label={`Переглянути оголошення ${p.title}`}
                   tabIndex="0"
                   className="flex items-center justify-center w-full py-3.5 text-white text-sm font-inter font-semibold rounded-xl transition-all duration-200 mt-auto shrink-0 bg-navy hover:bg-navy/90 active:scale-[0.99] shadow-sm"

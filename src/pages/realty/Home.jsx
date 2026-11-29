@@ -46,34 +46,39 @@ const FEATURED_CATEGORIES = [
     label: 'Всі топові',
     icon: Flame,
     catalogUrl: '/flats',
+    preset: { reset: true, deal: 'sale' },
     filter: () => true
   },
   {
     id: 'eoselia',
     label: 'єОселя 3-7%',
     icon: ShieldCheck,
-    catalogUrl: '/flats?deal=sale&eoselia=true',
+    catalogUrl: '/flats',
+    preset: { reset: true, deal: 'sale', eoselia: true },
     filter: (p) => p.eoselia
   },
   {
     id: 'erecovery',
     label: 'єВідновлення',
     icon: Hammer,
-    catalogUrl: '/flats?deal=sale&erecovery=true',
+    catalogUrl: '/flats',
+    preset: { reset: true, deal: 'sale', erecovery: true },
     filter: (p) => p.erecovery
   },
   {
     id: 'tender',
     label: 'Можливий торг',
     icon: Percent,
-    catalogUrl: '/flats?deal=sale&tender=true',
+    catalogUrl: '/flats',
+    preset: { reset: true, deal: 'sale', tender: true },
     filter: (p) => p.tender
   },
   {
     id: 'premium',
     label: 'Преміум ($50k+)',
     icon: Sparkles,
-    catalogUrl: '/flats?deal=sale&minPrice=50000',
+    catalogUrl: '/flats',
+    preset: { reset: true, deal: 'sale', minPrice: '50000' },
     filter: (p) => p.price >= 50000
   }
 ]
@@ -397,26 +402,22 @@ const HomePage = () => {
     if (!val) return
 
     if (type === 'metro') {
-      navigate(`/flats?deal=${deal}&metroStations=${encodeURIComponent(val)}`)
+      navigate('/flats', { state: { catalogPreset: { reset: true, deal, metroStations: [val] } } })
       return
     }
     if (type === 'district') {
-      navigate(`/flats?deal=${deal}&districts=${encodeURIComponent(val)}`)
+      navigate('/flats', { state: { catalogPreset: { reset: true, deal, districts: [val] } } })
       return
     }
     if (type === 'complex') {
-      navigate(`/flats?deal=${deal}&searchComplex=${encodeURIComponent(val)}`)
+      navigate('/flats', { state: { catalogPreset: { reset: true, deal, searchComplex: val } } })
       return
     }
     if (type === 'street') {
-      navigate(`/flats?deal=${deal}&searchStreet=${encodeURIComponent(val)}`)
+      navigate('/flats', { state: { catalogPreset: { reset: true, deal, searchStreet: val } } })
       return
     }
-    if (type === 'query') {
-      navigate(`/flats?deal=${deal}&q=${encodeURIComponent(val)}`)
-      return
-    }
-    navigate(`/flats?deal=${deal}&q=${encodeURIComponent(val)}`)
+    navigate('/flats', { state: { catalogPreset: { reset: true, deal, q: val } } })
   }
 
   const handleSearch = (e) => {
@@ -426,18 +427,18 @@ const HomePage = () => {
     setHighlightedIndex(-1)
     const trimmed = query.trim()
     if (!trimmed) {
-      navigate(`/flats?deal=${deal}`)
+      navigate('/flats', { state: { catalogPreset: { reset: true, deal } } })
       return
     }
     if (searchIntent.type === 'tag') {
-      navigate(`/flats?deal=${deal}&q=${encodeURIComponent(`#${searchIntent.value}`)}`)
+      navigate('/flats', { state: { catalogPreset: { reset: true, deal, q: `#${searchIntent.value}` } } })
       return
     }
     if (searchIntent.type === 'phone') {
-      navigate(`/flats?deal=${deal}&q=${encodeURIComponent(searchIntent.value)}`)
+      navigate('/flats', { state: { catalogPreset: { reset: true, deal, q: searchIntent.value } } })
       return
     }
-    navigate(`/flats?deal=${deal}&q=${encodeURIComponent(trimmed)}`)
+    navigate('/flats', { state: { catalogPreset: { reset: true, deal, q: trimmed } } })
   }
 
   const handleSetDealSale = () => {
@@ -986,6 +987,7 @@ const HomePage = () => {
 
             <Link
               to={currentCategoryObj.catalogUrl}
+              state={{ catalogPreset: currentCategoryObj.preset }}
               onMouseEnter={handlePrefetchCatalog}
               className="hidden sm:inline-flex items-center gap-2 py-2 text-sm font-semibold text-gold hover:text-gold/80 transition-all font-inter pl-2"
             >
@@ -1115,6 +1117,7 @@ const HomePage = () => {
         <div className="text-center mt-8 sm:hidden">
           <Link
             to={currentCategoryObj.catalogUrl}
+            state={{ catalogPreset: currentCategoryObj.preset }}
             onMouseEnter={handlePrefetchCatalog}
             className="inline-flex items-center gap-2 text-sm font-semibold text-gold font-inter"
           >
@@ -1232,7 +1235,8 @@ const HomePage = () => {
                 <span>Умови програми</span>
               </Link>
               <Link
-                to="/flats?deal=sale&eoselia=true"
+                to="/flats"
+                state={{ catalogPreset: { reset: true, deal: 'sale', eoselia: true } }}
                 className="flex-1 py-3 px-5 gradient-gold text-white text-xs tracking-wider uppercase font-inter font-bold rounded-full text-center hover:opacity-90 transition-opacity shadow-sm flex items-center justify-center gap-1.5"
               >
                 <span>Об'єкти єОселя</span>
@@ -1281,7 +1285,8 @@ const HomePage = () => {
                 <span>Умови програми</span>
               </Link>
               <Link
-                to="/flats?deal=sale&erecovery=true"
+                to="/flats"
+                state={{ catalogPreset: { reset: true, deal: 'sale', erecovery: true } }}
                 className="flex-1 py-3 px-5 bg-emerald-700 text-white text-xs tracking-wider uppercase font-inter font-bold rounded-full text-center hover:bg-emerald-800 transition-colors shadow-sm flex items-center justify-center gap-1.5"
               >
                 <span>Об'єкти єВідновлення</span>

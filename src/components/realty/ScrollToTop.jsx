@@ -40,7 +40,9 @@ const ScrollToTop = () => {
   useEffect(() => {
     const prevPath = prevPathnameRef.current
     const isCatalogSwitch = CATALOG_PATHS.includes(prevPath) && CATALOG_PATHS.includes(pathname)
-    const isReturningFromProperty = prevPath.startsWith('/property/') && CATALOG_PATHS.includes(pathname)
+    const isReturningFromProperty =
+      (prevPath.startsWith('/obekti/') || prevPath.startsWith('/property/')) &&
+      CATALOG_PATHS.includes(pathname)
     prevPathnameRef.current = pathname
 
     if (isReturningFromProperty && typeof window !== 'undefined') {

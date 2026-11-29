@@ -1,9 +1,10 @@
 import { useState, useMemo, useEffect, useRef, useCallback, startTransition, lazy, Suspense } from 'react'
-import { useSearchParams, useLocation, useNavigate } from 'react-router-dom'
+import { useLocation, useNavigate } from 'react-router-dom'
 import { motion, AnimatePresence, LayoutGroup } from 'framer-motion'
 import { LayoutGrid, Map as MapIcon, AlertCircle, ChevronDown, SlidersHorizontal, ChevronUp, Check, Hammer, Home as HomeIcon } from 'lucide-react'
 import PropertyCard from '@/components/realty/PropertyCard'
 import { useCatalogObjects } from '@/lib/useCatalogObjects'
+import { setCatalogMapActive } from '@/lib/catalogViewStore'
 
 const MapView = lazy(() => import('@/components/realty/MapView'))
 import { Popover, PopoverTrigger, PopoverContent } from '@/components/ui/popover'
@@ -31,18 +32,52 @@ import MascotTelegramModal from '@/components/realty/catalog/MascotTelegramModal
 
 const ITEMS_PER_PAGE = 18
 
+const presetToParams = (preset) => {
+  const p = new URLSearchParams()
+  if (!preset || typeof preset !== 'object') return p
+  if (preset.deal) p.set('deal', String(preset.deal))
+  if (preset.q) p.set('q', String(preset.q))
+  if (preset.sort) p.set('sort', String(preset.sort))
+  if (Array.isArray(preset.subTypes) && preset.subTypes.length > 0) p.set('subTypes', preset.subTypes.join(','))
+  if (preset.minPrice) p.set('minPrice', String(preset.minPrice))
+  if (preset.maxPrice) p.set('maxPrice', String(preset.maxPrice))
+  if (preset.minArea) p.set('minArea', String(preset.minArea))
+  if (preset.maxArea) p.set('maxArea', String(preset.maxArea))
+  if (preset.searchComplex) p.set('searchComplex', String(preset.searchComplex))
+  if (preset.searchStreet) p.set('searchStreet', String(preset.searchStreet))
+  if (preset.searchHouse) p.set('searchHouse', String(preset.searchHouse))
+  if (Array.isArray(preset.metroStations) && preset.metroStations.length > 0) {
+    p.set('metroStations', preset.metroStations.join(','))
+  }
+  if (Array.isArray(preset.districts) && preset.districts.length > 0) {
+    p.set('districts', preset.districts.join(','))
+  }
+  if (Array.isArray(preset.states) && preset.states.length > 0) {
+    p.set('states', preset.states.join(','))
+  }
+  if (preset.eoselia) p.set('eoselia', 'true')
+  if (preset.erecovery) p.set('erecovery', 'true')
+  if (preset.tender) p.set('tender', 'true')
+  if (preset.viewMode) p.set('viewMode', String(preset.viewMode))
+  if (preset.page) p.set('page', String(preset.page))
+  return p
+}
+
 const CatalogPage = ({ defaultCategory = 'apartment' }) => {
-  const [searchParams, setSearchParams] = useSearchParams()
   const location = useLocation()
   const navigate = useNavigate()
+  const pendingPageRef = useRef(null)
 
   const initialSearchParams = useMemo(() => {
+    if (location.state?.catalogPreset) {
+      return presetToParams(location.state.catalogPreset)
+    }
     if (location.search) return new URLSearchParams(location.search)
     if (typeof window !== 'undefined') {
       const saved = sessionStorage.getItem('catalogParams')
       if (saved) return new URLSearchParams(saved)
     }
-    return searchParams
+    return new URLSearchParams()
   }, [])
 
   const [deal, setDeal] = useState(initialSearchParams.get('deal') || 'sale')
@@ -170,11 +205,7 @@ const CatalogPage = ({ defaultCategory = 'apartment' }) => {
     setCurrentPage(1)
     const catObj = CATEGORIES.find((c) => c.value === catValue)
     if (!catObj) return
-    const nextParams = new URLSearchParams(searchParams)
-    nextParams.delete('subTypes')
-    nextParams.delete('page')
-    const qs = nextParams.toString()
-    navigate(`${catObj.path}${qs ? `?${qs}` : ''}`, { replace: true })
+    navigate(catObj.path, { replace: true })
   }
 
   useEffect(() => {
@@ -192,40 +223,85 @@ const CatalogPage = ({ defaultCategory = 'apartment' }) => {
         setCategory(found.value)
         setSubTypes([])
       }
-      const p = new URLSearchParams(window.location.search)
-      setCurrentPage(Number(p.get('page')) || 1)
     }
     window.addEventListener('popstate', handlePopState)
     return () => window.removeEventListener('popstate', handlePopState)
   }, [category])
 
   useEffect(() => {
-    if (!location.search) return
-    const p = new URLSearchParams(location.search)
-    if (p.has('deal')) setDeal(p.get('deal') || 'sale')
-    if (p.has('q')) setSearchQuery(p.get('q') || '')
-    if (p.has('searchStreet')) setSearchStreet(p.get('searchStreet') || '')
-    if (p.has('searchComplex')) setSearchComplex(p.get('searchComplex') || '')
-    if (p.has('searchHouse')) setSearchHouse(p.get('searchHouse') || '')
-    if (p.has('metroStations')) {
-      const val = p.get('metroStations')
-      setMetroStations(val ? val.split(',') : [])
+    const preset = location.state?.catalogPreset
+    const hasSearch = Boolean(location.search)
+    if (!preset && !hasSearch) return
+
+    const p = preset ? presetToParams(preset) : new URLSearchParams(location.search)
+    const shouldReset = Boolean(preset?.reset)
+
+    if (shouldReset) {
+      setDeal(p.get('deal') || 'sale')
+      setSearchQuery(p.get('q') || '')
+      setSortBy(p.get('sort') || 'date_desc')
+      setSubTypes(p.get('subTypes') ? p.get('subTypes').split(',') : [])
+      setMinPrice(p.get('minPrice') || '')
+      setMaxPrice(p.get('maxPrice') || '')
+      setMinArea(p.get('minArea') || '')
+      setMaxArea(p.get('maxArea') || '')
+      setSearchComplex(p.get('searchComplex') || '')
+      setSearchStreet(p.get('searchStreet') || '')
+      setSearchHouse(p.get('searchHouse') || '')
+      setMetroStations(p.get('metroStations') ? p.get('metroStations').split(',') : [])
+      setDistricts(p.get('districts') ? p.get('districts').split(',') : [])
+      setStates(p.get('states') ? p.get('states').split(',') : [])
+      setMinFloor('')
+      setMaxFloor('')
+      setMinFloorsTotal('')
+      setMaxFloorsTotal('')
+      setFilterEoselia(p.get('eoselia') === 'true')
+      setFilterErecovery(p.get('erecovery') === 'true')
+      setFilterTender(p.get('tender') === 'true')
+      const targetPage = Number(p.get('page')) || 1
+      pendingPageRef.current = targetPage
+      setCurrentPage(targetPage)
+    } else {
+      if (p.has('deal')) setDeal(p.get('deal') || 'sale')
+      if (p.has('q')) setSearchQuery(p.get('q') || '')
+      if (p.has('sort')) setSortBy(p.get('sort') || 'date_desc')
+      if (p.has('searchStreet')) setSearchStreet(p.get('searchStreet') || '')
+      if (p.has('searchComplex')) setSearchComplex(p.get('searchComplex') || '')
+      if (p.has('searchHouse')) setSearchHouse(p.get('searchHouse') || '')
+      if (p.has('metroStations')) {
+        const val = p.get('metroStations')
+        setMetroStations(val ? val.split(',') : [])
+      }
+      if (p.has('districts')) {
+        const val = p.get('districts')
+        setDistricts(val ? val.split(',') : [])
+      }
+      if (p.has('eoselia') || p.has('program')) {
+        setFilterEoselia(p.get('eoselia') === 'true' || p.get('program') === 'eoselia')
+      }
+      if (p.has('erecovery') || p.has('program')) {
+        setFilterErecovery(p.get('erecovery') === 'true' || p.get('program') === 'erecovery')
+      }
+      if (p.has('tender')) setFilterTender(p.get('tender') === 'true')
+      if (p.has('subTypes')) {
+        const val = p.get('subTypes')
+        setSubTypes(val ? val.split(',') : [])
+      }
+      if (p.has('minPrice')) setMinPrice(p.get('minPrice') || '')
+      if (p.has('maxPrice')) setMaxPrice(p.get('maxPrice') || '')
+      if (p.has('viewMode')) setViewMode(p.get('viewMode') || 'list')
+      if (p.has('page')) {
+        const targetPage = Number(p.get('page')) || 1
+        pendingPageRef.current = targetPage
+        setCurrentPage(targetPage)
+      }
     }
-    if (p.has('districts')) {
-      const val = p.get('districts')
-      setDistricts(val ? val.split(',') : [])
+
+    if (typeof window !== 'undefined') {
+      const nextState = window.history.state ? { ...window.history.state, usr: null } : {}
+      window.history.replaceState(nextState, '', location.pathname)
     }
-    if (p.has('eoselia')) setFilterEoselia(p.get('eoselia') === 'true')
-    if (p.has('erecovery')) setFilterErecovery(p.get('erecovery') === 'true')
-    if (p.has('tender')) setFilterTender(p.get('tender') === 'true')
-    if (p.has('subTypes')) {
-      const val = p.get('subTypes')
-      setSubTypes(val ? val.split(',') : [])
-    }
-    if (p.has('minPrice')) setMinPrice(p.get('minPrice') || '')
-    if (p.has('maxPrice')) setMaxPrice(p.get('maxPrice') || '')
-    if (p.has('page')) setCurrentPage(Number(p.get('page')) || 1)
-  }, [location.search])
+  }, [location.key, location.pathname, location.search, location.state])
 
   useEffect(() => {
     const params = new URLSearchParams()
@@ -254,13 +330,15 @@ const CatalogPage = ({ defaultCategory = 'apartment' }) => {
     if (currentPage > 1) params.set('page', String(currentPage))
 
     const searchString = params.toString()
-    if (searchString) {
-      sessionStorage.setItem('catalogParams', '?' + searchString)
-    } else {
-      sessionStorage.removeItem('catalogParams')
+    try {
+      if (searchString) {
+        sessionStorage.setItem('catalogParams', '?' + searchString)
+      } else {
+        sessionStorage.removeItem('catalogParams')
+      }
+    } catch {
+      // Storage unavailable
     }
-
-    setSearchParams(params, { replace: true })
   }, [
     deal,
     category,
@@ -286,7 +364,6 @@ const CatalogPage = ({ defaultCategory = 'apartment' }) => {
     filterTender,
     viewMode,
     currentPage,
-    setSearchParams,
   ])
 
   const filterSignature = JSON.stringify([
@@ -319,6 +396,11 @@ const CatalogPage = ({ defaultCategory = 'apartment' }) => {
   useEffect(() => {
     if (prevFilterSignatureRef.current === filterSignature) return
     prevFilterSignatureRef.current = filterSignature
+    if (pendingPageRef.current !== null) {
+      setCurrentPage(pendingPageRef.current)
+      pendingPageRef.current = null
+      return
+    }
     setCurrentPage(1)
   }, [filterSignature])
 
@@ -363,10 +445,17 @@ const CatalogPage = ({ defaultCategory = 'apartment' }) => {
   }, [viewMode, isMobileFilterOpen])
 
   useEffect(() => {
+    setCatalogMapActive(viewMode === 'map')
     if (viewMode === 'map') {
       window.scrollTo(0, 0)
     }
   }, [viewMode])
+
+  useEffect(() => {
+    return () => {
+      setCatalogMapActive(false)
+    }
+  }, [])
 
   useEffect(() => {
     if (typeof window === 'undefined') return
@@ -382,11 +471,6 @@ const CatalogPage = ({ defaultCategory = 'apartment' }) => {
 
   const handleViewModeChange = (mode) => {
     setViewMode(mode)
-    setSearchParams((prev) => {
-      if (mode === 'list') prev.delete('viewMode')
-      else prev.set('viewMode', mode)
-      return prev
-    })
     if (mode === 'map') setShowMapFilters(false)
   }
 
@@ -684,7 +768,7 @@ const CatalogPage = ({ defaultCategory = 'apartment' }) => {
     return `Актуальний каталог на ${dealName} ${catName} в Харкові та області від агентства Харків Ріелтер. Безпечні угоди, перевірені об'єкти.`
   }
 
-  const schemaUrl = `https://kharkov-realter.com.ua${location.pathname}${location.search}`
+  const schemaUrl = `https://kharkov-realter.com.ua${location.pathname}`
 
   const activeFilterBadgesContent = hasFilters ? (
     <>
@@ -865,7 +949,7 @@ const CatalogPage = ({ defaultCategory = 'apartment' }) => {
       className={cn('pt-[74px] sm:pt-24 flex flex-col', viewMode === 'list' ? 'pb-8 min-h-[100dvh]' : 'h-[100dvh] overflow-hidden pb-0')}
       id="catalog-top"
     >
-      <SeoMeta title={getSeoTitle()} description={getSeoDescription()} url={`${location.pathname}${location.search}`} />
+      <SeoMeta title={getSeoTitle()} description={getSeoDescription()} url={location.pathname} />
       <JsonLd data={generateItemListSchema(filtered, schemaUrl)} />
       <h1 className="sr-only">{getSeoTitle()}</h1>
       <h2 className="sr-only">Фільтри та список нерухомості</h2>

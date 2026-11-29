@@ -14,6 +14,24 @@ Options -Indexes
   RewriteRule ^api/cache(/|$) - [F,L]
   RewriteRule ^api/secrets(\.example)?\.php$ - [F,L]
 
+  # 301 SEO Redirects: unify /property/:id and legacy /print_obj/:id to canonical /obekti/:id
+  RewriteRule ^property/([^/]+)/?$ /obekti/$1 [R=301,QSA,L]
+  RewriteRule ^print_obj/([^/]+)/?$ /obekti/$1 [R=301,QSA,L]
+
+  # 301 SEO Redirects: legacy kharkov-realter.com.ua sections & CakePHP catalog subpaths
+  RewriteRule ^kontakti_komunalnih_sluzhb_msta_harkv/?$ /utilities [R=301,L]
+  RewriteRule ^credit_programs/?$ /eoselia [R=301,L]
+  RewriteRule ^nashi-uslugi/?$ /eoselia [R=301,L]
+  RewriteRule ^(novostroiki-kharkova|novostroyki_harkova1|overseas)/?$ /flats [R=301,L]
+  RewriteRule ^otzivi/?$ /kontakty [R=301,L]
+  RewriteRule ^(novosti|announce|nashi_meropriyatiya)/?$ /o-korporatcii [R=301,L]
+  RewriteRule ^(flats|houses|realtys)/page:([0-9]+)/?$ /$1?page=$2 [R=301,QSA,L]
+  RewriteRule ^(flats|houses|realtys)/sort:price/direction:asc/?$ /$1?sort=price_asc [R=301,QSA,L]
+  RewriteRule ^(flats|houses|realtys)/sort:price/direction:desc/?$ /$1?sort=price_desc [R=301,QSA,L]
+  RewriteRule ^(flats|houses|realtys)/sort:area/direction:asc/?$ /$1?sort=area_asc [R=301,QSA,L]
+  RewriteRule ^(flats|houses|realtys)/sort:area/direction:desc/?$ /$1?sort=area_desc [R=301,QSA,L]
+  RewriteRule ^(flats|houses|realtys)/.+$ /$1 [R=301,QSA,L]
+
   # Clean API routes mapped to PHP endpoints
   RewriteRule ^api/catalog/?$ api/catalog.php [QSA,L]
   RewriteRule ^api/lead/?$ api/lead.php [QSA,L]

@@ -1,42 +1,63 @@
 <?php
-declare(strict_types=1);
-
 @ini_set('display_errors', '0');
 
 header('Content-Type: application/json; charset=utf-8');
 
-if (($_SERVER['REQUEST_METHOD'] ?? 'GET') !== 'POST') {
-    http_response_code(405);
-    echo json_encode(['ok' => false, 'error' => 'Method not allowed']);
+function kr_lead_reply($code, $payload)
+{
+    if (function_exists('http_response_code')) {
+        http_response_code($code);
+    } else {
+        header('HTTP/1.1 ' . (int)$code);
+    }
+    $flags = defined('JSON_UNESCAPED_UNICODE') ? JSON_UNESCAPED_UNICODE : 0;
+    echo json_encode($payload, $flags);
     exit;
 }
 
-$secretsFile = __DIR__ . DIRECTORY_SEPARATOR . 'secrets.php';
-$secrets = is_file($secretsFile) ? require $secretsFile : [];
-$botToken = trim((string)($secrets['telegram_bot_token'] ?? getenv('TELEGRAM_BOT_TOKEN') ?: ''));
-$chatId = trim((string)($secrets['telegram_chat_id'] ?? getenv('TELEGRAM_CHAT_ID') ?: ''));
+$reqMethod = isset($_SERVER['REQUEST_METHOD']) ? $_SERVER['REQUEST_METHOD'] : 'GET';
+if ($reqMethod !== 'POST') {
+    kr_lead_reply(405, array('ok' => false, 'error' => 'Method not allowed'));
+}
+
+$secretsFile = dirname(__FILE__) . DIRECTORY_SEPARATOR . 'secrets.php';
+$secrets = is_file($secretsFile) ? require $secretsFile : array();
+
+$botToken = '';
+if (is_array($secrets) && isset($secrets['telegram_bot_token'])) {
+    $botToken = trim((string)$secrets['telegram_bot_token']);
+} elseif (getenv('TELEGRAM_BOT_TOKEN') !== false) {
+    $botToken = trim((string)getenv('TELEGRAM_BOT_TOKEN'));
+}
+
+$chatId = '';
+if (is_array($secrets) && isset($secrets['telegram_chat_id'])) {
+    $chatId = trim((string)$secrets['telegram_chat_id']);
+} elseif (getenv('TELEGRAM_CHAT_ID') !== false) {
+    $chatId = trim((string)getenv('TELEGRAM_CHAT_ID'));
+}
 
 if ($botToken === '' || $chatId === '') {
-    http_response_code(503);
-    echo json_encode(['ok' => false, 'error' => 'Сервіс заявок тимчасово недоступний']);
-    exit;
+    kr_lead_reply(503, array('ok' => false, 'error' => 'Сервіс заявок тимчасово недоступний'));
 }
 
-// Simple per-IP rate limit: max 5 leads per 60 seconds
-$cacheDir = __DIR__ . DIRECTORY_SEPARATOR . 'cache';
+// Per-IP rate limit: max 5 leads per 60 seconds
+$cacheDir = dirname(__FILE__) . DIRECTORY_SEPARATOR . 'cache';
 if (!is_dir($cacheDir)) {
     @mkdir($cacheDir, 0755, true);
 }
 if (is_dir($cacheDir) && is_writable($cacheDir)) {
-    $htaccess = $cacheDir . DIRECTORY_SEPARATOR . '.htaccess';
-    if (!is_file($htaccess)) {
-        @file_put_contents($htaccess, "Order deny,allow\nDeny from all\n");
+    $clientIp = 'unknown';
+    if (isset($_SERVER['HTTP_X_FORWARDED_FOR'])) {
+        $clientIp = (string)$_SERVER['HTTP_X_FORWARDED_FOR'];
+    } elseif (isset($_SERVER['REMOTE_ADDR'])) {
+        $clientIp = (string)$_SERVER['REMOTE_ADDR'];
     }
-    $clientIp = (string)($_SERVER['HTTP_X_FORWARDED_FOR'] ?? $_SERVER['REMOTE_ADDR'] ?? 'unknown');
-    $ipKey = md5(explode(',', $clientIp)[0]);
-    $rateFile = $cacheDir . DIRECTORY_SEPARATOR . "rate_{$ipKey}.json";
+    $partsIp = explode(',', $clientIp);
+    $ipKey = md5(trim($partsIp[0]));
+    $rateFile = $cacheDir . DIRECTORY_SEPARATOR . 'rate_' . $ipKey . '.json';
     $now = time();
-    $timestamps = [];
+    $timestamps = array();
     if (is_file($rateFile)) {
         $decodedRate = json_decode((string)@file_get_contents($rateFile), true);
         if (is_array($decodedRate)) {
@@ -48,9 +69,7 @@ if (is_dir($cacheDir) && is_writable($cacheDir)) {
         }
     }
     if (count($timestamps) >= 5) {
-        http_response_code(429);
-        echo json_encode(['ok' => false, 'error' => 'Забагато запитів. Спробуйте через хвилину.']);
-        exit;
+        kr_lead_reply(429, array('ok' => false, 'error' => 'Забагато запитів. Спробуйте через хвилину.'));
     }
     $timestamps[] = $now;
     @file_put_contents($rateFile, json_encode($timestamps), LOCK_EX);
@@ -59,29 +78,32 @@ if (is_dir($cacheDir) && is_writable($cacheDir)) {
 $rawInput = (string)file_get_contents('php://input');
 $payload = json_decode($rawInput, true);
 if (!is_array($payload)) {
-    http_response_code(400);
-    echo json_encode(['ok' => false, 'error' => 'Некоректні дані форми']);
-    exit;
+    kr_lead_reply(400, array('ok' => false, 'error' => 'Некоректні дані форми'));
 }
 
-$type = trim((string)($payload['type'] ?? 'consult'));
-$name = trim((string)($payload['name'] ?? ''));
-$phone = trim((string)($payload['phone'] ?? ''));
-$email = trim((string)($payload['email'] ?? ''));
-$message = trim((string)($payload['message'] ?? ''));
-$propertyId = trim((string)($payload['propertyId'] ?? ''));
-$propertyTitle = trim((string)($payload['propertyTitle'] ?? ''));
+$type = isset($payload['type']) ? trim((string)$payload['type']) : 'consult';
+$name = isset($payload['name']) ? trim((string)$payload['name']) : '';
+$phone = isset($payload['phone']) ? trim((string)$payload['phone']) : '';
+$email = isset($payload['email']) ? trim((string)$payload['email']) : '';
+$message = isset($payload['message']) ? trim((string)$payload['message']) : '';
+$propertyId = isset($payload['propertyId']) ? trim((string)$payload['propertyId']) : '';
+$propertyTitle = isset($payload['propertyTitle']) ? trim((string)$payload['propertyTitle']) : '';
 
 $phoneDigits = preg_replace('/\D+/', '', $phone);
 if ($name === '' || $phone === '' || strlen((string)$phoneDigits) < 10) {
-    http_response_code(400);
-    echo json_encode(['ok' => false, 'error' => "Будь ласка, перевірте ім'я та номер телефону"]);
-    exit;
+    kr_lead_reply(400, array('ok' => false, 'error' => "Будь ласка, перевірте ім'я та номер телефону"));
 }
 
-$esc = static fn (string $val): string => htmlspecialchars($val, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+function kr_esc_html($val)
+{
+    $flags = ENT_QUOTES;
+    if (defined('ENT_SUBSTITUTE')) {
+        $flags = $flags | ENT_SUBSTITUTE;
+    }
+    return htmlspecialchars((string)$val, $flags, 'UTF-8');
+}
 
-$topicLabels = [
+$topicLabels = array(
     'buy' => 'Купівля нерухомості',
     'rent' => 'Оренда житла',
     'sell' => 'Продаж нерухомості',
@@ -89,66 +111,84 @@ $topicLabels = [
     'viewing' => "Запис на перегляд об'єкта",
     'vacancy' => 'Відгук на вакансію',
     'eoselia_consultation' => 'Консультація по програмі «єОселя»',
-    'evidnovlennya_consultation' => 'Консультація по програмі «єВідновлення»',
-];
+    'evidnovlennya_consultation' => 'Консультація по програмі «єВідновлення»'
+);
 
-$topic = $topicLabels[$type] ?? $esc($type);
-$lines = [
+$topic = isset($topicLabels[$type]) ? $topicLabels[$type] : kr_esc_html($type);
+$lines = array(
     '🏢 <b>Нова заявка з сайту kharkov-realter.com.ua</b>',
     '📌 <b>Тема:</b> ' . $topic,
-    "👤 <b>Ім'я:</b> " . $esc($name),
-    '📞 <b>Телефон:</b> ' . $esc($phone),
-];
+    "👤 <b>Ім'я:</b> " . kr_esc_html($name),
+    '📞 <b>Телефон:</b> ' . kr_esc_html($phone)
+);
 
 if ($email !== '') {
-    $lines[] = '✉️ <b>Email:</b> ' . $esc($email);
+    $lines[] = '✉️ <b>Email:</b> ' . kr_esc_html($email);
 }
 if ($propertyId !== '') {
-    $lines[] = "🔑 <b>ID об'єкта:</b> #" . $esc($propertyId);
+    $lines[] = "🔑 <b>ID об'єкта:</b> #" . kr_esc_html($propertyId);
 }
 if ($propertyTitle !== '') {
-    $lines[] = "🏠 <b>Об'єкт:</b> " . $esc($propertyTitle);
+    $lines[] = "🏠 <b>Об'єкт:</b> " . kr_esc_html($propertyTitle);
 }
 if ($message !== '') {
-    $lines[] = "💬 <b>Повідомлення:</b>\n" . $esc($message);
+    $lines[] = "💬 <b>Повідомлення:</b>\n" . kr_esc_html($message);
 }
 $lines[] = '⏰ <i>' . date('d.m.Y H:i:s') . '</i>';
 
-$tgUrl = "https://api.telegram.org/bot{$botToken}/sendMessage";
-$tgBody = json_encode([
+$tgUrl = 'https://api.telegram.org/bot' . $botToken . '/sendMessage';
+$flags = defined('JSON_UNESCAPED_UNICODE') ? JSON_UNESCAPED_UNICODE : 0;
+$tgBody = json_encode(array(
     'chat_id' => $chatId,
     'text' => implode("\n", $lines),
-    'parse_mode' => 'HTML',
-], JSON_UNESCAPED_UNICODE);
+    'parse_mode' => 'HTML'
+), $flags);
 
-$sendTelegram = static function (bool $verifySsl) use ($tgUrl, $tgBody): array {
-    $ch = curl_init($tgUrl);
-    curl_setopt_array($ch, [
-        CURLOPT_POST => true,
-        CURLOPT_POSTFIELDS => $tgBody,
-        CURLOPT_RETURNTRANSFER => true,
-        CURLOPT_SSL_VERIFYPEER => $verifySsl,
-        CURLOPT_HTTPHEADER => ['Content-Type: application/json'],
-        CURLOPT_TIMEOUT => 15,
-        CURLOPT_CONNECTTIMEOUT => 8,
-    ]);
-    $resp = curl_exec($ch);
-    $code = (int)curl_getinfo($ch, CURLINFO_HTTP_CODE);
-    $errNo = curl_errno($ch);
-    curl_close($ch);
-    return ['resp' => $resp, 'code' => $code, 'errNo' => $errNo];
-};
+function kr_send_tg($url, $body, $verifySsl)
+{
+    if (function_exists('curl_init')) {
+        $ch = curl_init($url);
+        curl_setopt_array($ch, array(
+            CURLOPT_POST => true,
+            CURLOPT_POSTFIELDS => $body,
+            CURLOPT_RETURNTRANSFER => true,
+            CURLOPT_SSL_VERIFYPEER => (bool)$verifySsl,
+            CURLOPT_HTTPHEADER => array('Content-Type: application/json'),
+            CURLOPT_TIMEOUT => 15,
+            CURLOPT_CONNECTTIMEOUT => 8
+        ));
+        $resp = curl_exec($ch);
+        $code = (int)curl_getinfo($ch, CURLINFO_HTTP_CODE);
+        $errNo = curl_errno($ch);
+        curl_close($ch);
+        return array('resp' => $resp, 'code' => $code, 'errNo' => $errNo);
+    }
 
-$attempt = $sendTelegram(true);
-if ($attempt['errNo'] === 60 || $attempt['errNo'] === 77) {
-    $attempt = $sendTelegram(false);
+    $ctx = stream_context_create(array(
+        'http' => array(
+            'method' => 'POST',
+            'header' => "Content-Type: application/json\r\n",
+            'content' => $body,
+            'timeout' => 15,
+            'ignore_errors' => true
+        ),
+        'ssl' => array(
+            'verify_peer' => (bool)$verifySsl,
+            'verify_peer_name' => (bool)$verifySsl
+        )
+    ));
+    $resp = @file_get_contents($url, false, $ctx);
+    return array('resp' => $resp, 'code' => is_string($resp) ? 200 : 0, 'errNo' => is_string($resp) ? 0 : 60);
+}
+
+$attempt = kr_send_tg($tgUrl, $tgBody, true);
+if ($attempt['errNo'] === 60 || $attempt['errNo'] === 77 || $attempt['resp'] === false) {
+    $attempt = kr_send_tg($tgUrl, $tgBody, false);
 }
 
 $decodedResp = is_string($attempt['resp']) ? json_decode($attempt['resp'], true) : null;
 if ($attempt['code'] < 200 || $attempt['code'] >= 300 || !is_array($decodedResp) || empty($decodedResp['ok'])) {
-    http_response_code(502);
-    echo json_encode(['ok' => false, 'error' => 'Не вдалося надіслати заявку онлайн']);
-    exit;
+    kr_lead_reply(502, array('ok' => false, 'error' => 'Не вдалося надіслати заявку онлайн'));
 }
 
-echo json_encode(['ok' => true]);
+kr_lead_reply(200, array('ok' => true));

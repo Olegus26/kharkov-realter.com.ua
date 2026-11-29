@@ -102,7 +102,7 @@ const PropertyCard = memo(({ property, className = '', priority = false }) => {
       className={cn('group bg-card border border-border rounded-2xl overflow-hidden flex flex-col h-full hover:shadow-xl transition-all hover:-translate-y-1 duration-300', className)}
     >
       <div className="relative aspect-[4/3] overflow-hidden bg-muted/20">
-        <Link to={`/property/${property.id}`} className="block w-full h-full">
+        <Link to={`/obekti/${property.id}`} className="block w-full h-full">
           {isImageMissing ? (
             <div className="w-full h-full bg-muted/40 flex flex-col items-center justify-center text-muted-foreground">
               <Building className="w-10 h-10 opacity-30" aria-hidden="true" />

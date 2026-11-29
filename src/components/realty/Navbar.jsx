@@ -132,6 +132,7 @@ const Navbar = () => {
     location.pathname.startsWith('/flats') ||
     location.pathname.startsWith('/houses') ||
     location.pathname.startsWith('/realtys') ||
+    location.pathname.startsWith('/obekti') ||
     location.pathname.startsWith('/property')
 
   const isServicesActive = ['/eoselia', '/evidnovlennya', '/utilities'].includes(location.pathname)
@@ -273,7 +274,7 @@ const Navbar = () => {
 
           <Link
             ref={setTabRef('catalog')}
-            to="/flats?deal=sale"
+            to="/flats"
             onClick={handleCloseAll}
             aria-current={activeNavId === 'catalog' ? 'page' : undefined}
             className={getDesktopNavClass(activeNavId === 'catalog')}
@@ -513,7 +514,7 @@ const Navbar = () => {
             </Link>
 
             <Link
-              to="/flats?deal=sale"
+              to="/flats"
               onClick={handleCloseAll}
               className={cn(
                 'flex items-center gap-3.5 px-4 py-3 rounded-xl text-base font-medium transition-colors',
