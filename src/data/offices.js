@@ -3,6 +3,7 @@ export const MAIN_PHONE_RAW = '+380957372261'
 export const HOTLINE_PHONE = MAIN_PHONE
 export const HOTLINE_RAW = MAIN_PHONE_RAW
 export const GENERAL_EMAIL = 'xrofis2@gmail.com'
+export const USD_TO_UAH_RATE = 45
 
 export const HR_NAME = 'Світлана'
 export const HR_PHONE = '+380 (95) 172-59-04'
@@ -17,7 +18,7 @@ export const OFFICES = [
     address: 'вулиця Григорія Сковороди, 65, 2-й поверх, офіс № 3',
     shortAddress: 'вул. Григорія Сковороди, 65',
     metro: 'Ярослава Мудрого',
-    phones: ['+380 (67) 714-36-52', '+380 (66) 909-51-04'],
+    phones: ['+380 (67) 713-63-63', '+380 (50) 713-63-63'],
     reviewUrl: 'https://www.google.com/search?q=АН+"Харків-Ріелтер"+Центр-1#lrd=0x4127a0c2c79f564f:0x335f80521ccbe442,1'
   },
   {

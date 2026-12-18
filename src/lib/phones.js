@@ -8,7 +8,6 @@ const CONSULTATION_PHONE_GROUPS = [
   ['+380 (97) 943-07-93', '+380 (97) 016-15-07'],
   ['+380 (99) 933-89-02', '+380 (93) 396-35-10'],
   ['+380 (67) 803-52-48', '+380 (50) 505-91-78'],
-  ['+380 (67) 714-36-52', '+380 (66) 909-51-04'],
   ['+380 (73) 056-16-70', '+380 (67) 575-51-09'],
   ['+380 (99) 049-83-91', '+380 (96) 201-02-20'],
   ['+380 (67) 713-63-63', '+380 (50) 713-63-63'],
@@ -17,10 +16,33 @@ const CONSULTATION_PHONE_GROUPS = [
   ['+380 (95) 737-22-61', '+380 (93) 396-35-10']
 ]
 
+export const getNormalizedPhoneDigits = (phoneStr) => {
+  if (!phoneStr) return '380957372261'
+  let digits = String(phoneStr).replace(/\D/g, '')
+  if (digits.length === 10 && digits.startsWith('0')) {
+    digits = `38${digits}`
+  }
+  if (digits.length < 10) return '380957372261'
+  return digits
+}
+
 export const getPhoneLink = (phoneStr) => {
   if (!phoneStr) return 'tel:+380957372261'
   return `tel:${phoneStr.replace(/[^0-9+]/g, '')}`
 }
+
+export const getTelegramPhoneLink = (phoneStr) =>
+  `https://t.me/+${getNormalizedPhoneDigits(phoneStr)}`
+
+export const getViberPhoneLink = (phoneStr) => {
+  const digits = getNormalizedPhoneDigits(phoneStr)
+  const isMobile =
+    typeof navigator !== 'undefined' && /Android|iPhone|iPad|iPod/i.test(navigator.userAgent)
+  return isMobile ? `viber://add?number=${digits}` : `viber://chat?number=%2B${digits}`
+}
+
+export const getWhatsAppPhoneLink = (phoneStr) =>
+  `https://api.whatsapp.com/send?phone=${getNormalizedPhoneDigits(phoneStr)}`
 
 const getKyivDayIndex = () => {
   try {

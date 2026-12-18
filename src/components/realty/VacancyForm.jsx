@@ -1,7 +1,8 @@
 import { useState, useEffect } from 'react'
-import { Send, CheckCircle, AlertCircle, Sparkles } from 'lucide-react'
+import { Send, CheckCircle, AlertCircle, ShieldCheck, Check } from 'lucide-react'
 import { formatPhone } from '@/lib/utils'
 import { submitLead } from '@/lib/leadService'
+import HoneypotField, { readHoneypot } from '@/components/realty/HoneypotField'
 
 const QUICK_TAGS = [
   'Без досвіду, готовий вчитися',
@@ -45,7 +46,8 @@ const VacancyForm = ({ initialAbout = '' }) => {
       type: 'vacancy',
       name: form.name,
       phone: form.phone,
-      message: form.about
+      message: form.about,
+      honeypot: readHoneypot(e)
     })
 
     setSending(false)
@@ -78,27 +80,30 @@ const VacancyForm = ({ initialAbout = '' }) => {
   }
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-5 text-left">
+    <form onSubmit={handleSubmit} className="relative space-y-5 text-left">
+      <HoneypotField />
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
         <div>
-          <label className="text-[10px] tracking-widest uppercase text-muted-foreground font-inter block mb-2 font-semibold">Ім'я *</label>
+          <label className="text-[11px] tracking-widest uppercase text-muted-foreground font-inter block mb-2 font-semibold">Ім'я *</label>
           <input
             required
             type="text"
             value={form.name}
             onChange={(e) => setForm((prev) => ({ ...prev, name: e.target.value }))}
-            className="w-full border border-border bg-card text-foreground px-5 py-4 text-sm outline-none focus:ring-2 focus:ring-navy/20 transition-all font-inter placeholder:text-muted-foreground rounded-2xl"
+            className="w-full border border-border bg-card text-foreground px-4 py-3.5 text-sm outline-none focus:ring-2 focus:ring-navy/20 transition-all font-inter placeholder:text-muted-foreground rounded-xl"
             placeholder="Ваше ім'я"
           />
         </div>
         <div>
-          <label className="text-[10px] tracking-widest uppercase text-muted-foreground font-inter block mb-2 font-semibold">Телефон *</label>
+          <label className="text-[11px] tracking-widest uppercase text-muted-foreground font-inter block mb-2 font-semibold">Телефон *</label>
           <input
             required
             type="tel"
+            inputMode="tel"
+            autoComplete="tel"
             value={form.phone}
-            onChange={(e) => setForm((prev) => ({ ...prev, phone: formatPhone(e.target.value) }))}
-            className="w-full border border-border bg-card text-foreground px-5 py-4 text-sm outline-none focus:ring-2 focus:ring-navy/20 transition-all font-inter placeholder:text-muted-foreground rounded-2xl"
+            onChange={(e) => setForm((prev) => ({ ...prev, phone: formatPhone(e.target.value, prev.phone) }))}
+            className="w-full border border-border bg-card text-foreground px-4 py-3.5 text-sm outline-none focus:ring-2 focus:ring-navy/20 transition-all font-inter placeholder:text-muted-foreground rounded-xl"
             placeholder="+380 (50) 000-00-00"
           />
         </div>
@@ -106,11 +111,11 @@ const VacancyForm = ({ initialAbout = '' }) => {
 
       <div>
         <div className="flex items-center justify-between mb-2">
-          <label className="text-[10px] tracking-widest uppercase text-muted-foreground font-inter font-semibold">
+          <label className="text-[11px] tracking-widest uppercase text-muted-foreground font-inter font-semibold">
             Коротко про себе (досвід, побажання)
           </label>
-          <span className="text-[10px] text-gold flex items-center gap-1 font-inter font-semibold">
-            <Sparkles className="w-3 h-3" /> Швидкий вибір:
+          <span className="text-[11px] text-gold font-inter font-semibold">
+            Швидкий вибір:
           </span>
         </div>
 
@@ -124,13 +129,14 @@ const VacancyForm = ({ initialAbout = '' }) => {
                 type="button"
                 onClick={() => handleToggleTag(tag)}
                 tabIndex={0}
-                className={`text-xs px-3 py-1.5 rounded-full font-inter transition-all duration-200 border ${
+                className={`inline-flex items-center gap-1 text-xs px-3 py-1.5 rounded-full font-inter transition-all duration-200 border ${
                   isSelected
                     ? 'bg-gold/15 text-gold border-gold/40 font-semibold shadow-sm'
                     : 'bg-muted/70 text-muted-foreground border-border/60 hover:text-foreground hover:bg-muted'
                 }`}
               >
-                {isSelected ? `✓ ${tag}` : `+ ${tag}`}
+                {isSelected ? <Check className="w-3 h-3 shrink-0" aria-hidden="true" /> : <span>+</span>}
+                <span>{tag}</span>
               </button>
             )
           })}
@@ -140,7 +146,7 @@ const VacancyForm = ({ initialAbout = '' }) => {
           value={form.about}
           onChange={(e) => setForm((prev) => ({ ...prev, about: e.target.value }))}
           rows={4}
-          className="w-full border border-border bg-card text-foreground px-5 py-4 text-sm outline-none focus:ring-2 focus:ring-navy/20 transition-all font-inter placeholder:text-muted-foreground resize-none rounded-2xl"
+          className="w-full border border-border bg-card text-foreground px-4 py-3.5 text-sm outline-none focus:ring-2 focus:ring-navy/20 transition-all font-inter placeholder:text-muted-foreground resize-none rounded-xl"
           placeholder="Де працювали раніше, в якому районі Харкова вам зручніше працювати..."
         />
       </div>
@@ -165,12 +171,17 @@ const VacancyForm = ({ initialAbout = '' }) => {
         ) : (
           <>
             <Send className="w-4 h-4" />
-            <span>Відправити заявку на співбесіду</span>
+            <span>Записатися на співбесіду</span>
           </>
         )}
       </button>
 
-      <p className="text-[10px] text-muted-foreground font-inter text-center">
+      <p className="text-xs text-emerald-800 font-inter flex items-center justify-center gap-1.5 pt-1 font-medium">
+        <ShieldCheck className="w-4 h-4 text-emerald-700 shrink-0" aria-hidden="true" />
+        <span>Конфіденційно — HR-менеджер Світлана відповість у робочий час</span>
+      </p>
+
+      <p className="text-[11px] text-muted-foreground font-inter text-center">
         Натискаючи кнопку, ви погоджуєтеся з обробкою персональних даних
       </p>
     </form>

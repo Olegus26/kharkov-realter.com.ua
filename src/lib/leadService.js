@@ -1,3 +1,6 @@
+import { getPhoneValidationError, normalizeUaPhone } from '@/lib/utils'
+import { trackLead } from '@/lib/analytics'
+
 const LEAD_ENDPOINTS = ['/api/lead', '/api/lead.php']
 
 export const submitLead = async ({
@@ -8,24 +11,36 @@ export const submitLead = async ({
   message = '',
   propertyId = null,
   propertyTitle = null,
+  agentPhones = [],
+  honeypot = '',
 }) => {
+  // Bot filled the hidden field: pretend success without sending anything
+  if (honeypot) {
+    return { success: true }
+  }
+
   if (!name || !name.trim() || !phone || !phone.trim()) {
     return { success: false, error: "Будь ласка, заповніть обов'язкові поля: ім'я та телефон" }
   }
 
-  const phoneDigits = phone.replace(/\D/g, '')
-  if (phoneDigits.length < 10) {
-    return { success: false, error: 'Будь ласка, введіть коректний номер телефону (наприклад: +380 50 123 45 67)' }
+  const phoneError = getPhoneValidationError(phone)
+  if (phoneError) {
+    return { success: false, error: phoneError }
   }
+
+  const normalizedAgentPhones = Array.isArray(agentPhones)
+    ? Array.from(new Set(agentPhones.map((p) => normalizeUaPhone(p)).filter(Boolean))).slice(0, 3)
+    : []
 
   const body = JSON.stringify({
     type,
     name: name.trim(),
-    phone: phone.trim(),
+    phone: normalizeUaPhone(phone) || phone.trim(),
     email: email ? email.trim() : '',
     message: message ? message.trim() : '',
     propertyId: propertyId ? String(propertyId) : '',
     propertyTitle: propertyTitle ? String(propertyTitle) : '',
+    agentPhones: normalizedAgentPhones,
   })
 
   let lastServerError = ''
@@ -43,6 +58,7 @@ export const submitLead = async ({
 
       const data = await res.json()
       if (res.ok && data?.ok) {
+        trackLead({ formType: type, propertyId: propertyId ? String(propertyId) : '' })
         return { success: true }
       }
 

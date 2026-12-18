@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react'
 import { motion } from 'framer-motion'
 import { ChevronLeft, ChevronRight } from 'lucide-react'
 import { cn } from '@/lib/utils'
+import { UI_TEXT } from '@/lib/i18n'
 
 const NAV_BUTTON_CLASS =
   'flex items-center gap-1.5 px-2 sm:px-3 py-2 text-muted-foreground hover:text-foreground disabled:opacity-30 transition-colors text-xs sm:text-sm font-inter'
@@ -22,6 +23,7 @@ const getPageItems = (currentPage, totalPages, neighbourPages) => {
 }
 
 const Pagination = ({ currentPage, totalPages, onPageChange }) => {
+  const t = UI_TEXT.uk.pagination
   const [isCompact, setIsCompact] = useState(() =>
     typeof window !== 'undefined' ? window.matchMedia('(max-width: 639px)').matches : false
   )
@@ -40,17 +42,17 @@ const Pagination = ({ currentPage, totalPages, onPageChange }) => {
   const neighbourPages = isCompact ? 1 : 2
 
   return (
-    <nav aria-label="Пагінація каталогу" className="flex flex-col sm:flex-row items-center justify-center gap-4 pt-8 border-t border-border">
+    <nav aria-label={t.aria} className="flex flex-col sm:flex-row items-center justify-center gap-4 pt-8 border-t border-border">
       <div className="flex flex-wrap items-center justify-center gap-0.5 sm:gap-1 max-w-full">
         <button
           type="button"
           onClick={() => onPageChange(Math.max(1, currentPage - 1))}
           disabled={currentPage === 1}
-          aria-label="Попередня сторінка"
+          aria-label={t.prevAria}
           className={NAV_BUTTON_CLASS}
         >
           <ChevronLeft className="w-4 h-4" aria-hidden="true" />
-          <span className="hidden sm:inline">Назад</span>
+          <span className="hidden sm:inline">{t.prev}</span>
         </button>
 
         {getPageItems(currentPage, totalPages, neighbourPages).map((item) => {
@@ -63,7 +65,7 @@ const Pagination = ({ currentPage, totalPages, onPageChange }) => {
               key={item}
               type="button"
               onClick={() => onPageChange(item)}
-              aria-label={`Сторінка ${item}`}
+              aria-label={`${t.pageAria} ${item}`}
               aria-current={isCurrent ? 'page' : undefined}
               className={cn('relative z-10 w-8 h-8 sm:w-10 sm:h-10 flex items-center justify-center text-xs sm:text-sm font-inter transition-colors rounded-full', {
                 'text-white': isCurrent,
@@ -86,10 +88,10 @@ const Pagination = ({ currentPage, totalPages, onPageChange }) => {
           type="button"
           onClick={() => onPageChange(Math.min(totalPages, currentPage + 1))}
           disabled={currentPage === totalPages}
-          aria-label="Наступна сторінка"
+          aria-label={t.nextAria}
           className={NAV_BUTTON_CLASS}
         >
-          <span className="hidden sm:inline">Вперед</span>
+          <span className="hidden sm:inline">{t.next}</span>
           <ChevronRight className="w-4 h-4" aria-hidden="true" />
         </button>
       </div>

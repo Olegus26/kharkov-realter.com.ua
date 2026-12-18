@@ -2,9 +2,8 @@ import { useEffect, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { ChevronDown, Hammer, Home as HomeIcon, Search, X } from 'lucide-react'
 import { Autocomplete } from '@/components/ui/autocomplete'
-import { METRO_LINES, DISTRICTS } from '@/data/geoFilters'
-import { SUBTYPES_BY_CATEGORY, STATES } from '@/pages/realty/catalogConfig'
 import { cn } from '@/lib/utils'
+import { getCatalogDictionaries, UI_TEXT } from '@/lib/i18n'
 
 const MobileFilterSheet = ({
   isOpen,
@@ -61,6 +60,13 @@ const MobileFilterSheet = ({
 }) => {
   const [isMetroOpen, setIsMetroOpen] = useState(false)
   const [isDistrictsOpen, setIsDistrictsOpen] = useState(false)
+  const t = UI_TEXT.uk.catalog
+  const {
+    subtypesByCategory: localizedSubtypesByCategory,
+    states: localizedStates,
+    metroLines: localizedMetroLines,
+    districts: localizedDistricts,
+  } = getCatalogDictionaries()
 
   useEffect(() => {
     if (!isOpen) return
@@ -93,7 +99,7 @@ const MobileFilterSheet = ({
     setIsDistrictsOpen((prev) => !prev)
   }
 
-  const subtypeOptions = category ? SUBTYPES_BY_CATEGORY[category] || [] : []
+  const subtypeOptions = category ? localizedSubtypesByCategory[category] || [] : []
 
   return createPortal(
     <div
@@ -107,7 +113,7 @@ const MobileFilterSheet = ({
       <div className="shrink-0 flex items-center justify-between gap-3 px-4 pt-[calc(0.875rem+env(safe-area-inset-top))] pb-3.5 bg-white border-b border-border shadow-sm">
         <div className="flex items-center gap-2 min-w-0">
           <h2 id="mobile-filters-title" className="text-base font-bold text-foreground">
-            Фільтри
+            {t.filters}
           </h2>
           {activeFiltersCount > 0 && (
             <span className="px-2 py-0.5 rounded-full bg-navy text-white text-[11px] font-bold">
@@ -124,14 +130,14 @@ const MobileFilterSheet = ({
               tabIndex={0}
               className="text-xs font-semibold text-destructive px-2.5 py-1.5 rounded-full hover:bg-destructive/10 transition-colors"
             >
-              Скинути все
+              {t.resetAll}
             </button>
           )}
           <button
             type="button"
             onClick={onClose}
             tabIndex={0}
-            aria-label="Закрити фільтри"
+            aria-label={t.filters}
             className="w-9 h-9 rounded-full bg-muted hover:bg-muted/80 text-foreground flex items-center justify-center transition-colors"
           >
             <X className="w-5 h-5" aria-hidden="true" />
@@ -144,7 +150,7 @@ const MobileFilterSheet = ({
         {/* Text / Tag / Agent Phone Search */}
         <div className="space-y-2">
           <label htmlFor="mobile-filter-query" className="block text-xs font-bold uppercase tracking-wider text-muted-foreground">
-            Пошук за ключовим словом, кодом або телефоном
+            {t.mobileSearchLabel}
           </label>
           <div className="relative flex items-center bg-muted rounded-full px-3.5 h-11">
             <Search className="w-4 h-4 text-muted-foreground shrink-0 mr-2" aria-hidden="true" />
@@ -153,7 +159,7 @@ const MobileFilterSheet = ({
               type="text"
               value={searchQuery}
               onChange={(e) => onSearchQueryChange(e.target.value)}
-              placeholder="Назва, #ID або тел. агента..."
+              placeholder={t.mobileSearchPlaceholder}
               className="w-full min-w-0 bg-transparent text-base text-foreground placeholder:text-muted-foreground outline-none"
             />
             {searchQuery && (
@@ -161,7 +167,7 @@ const MobileFilterSheet = ({
                 type="button"
                 onClick={() => onSearchQueryChange('')}
                 tabIndex={0}
-                aria-label="Очистити пошук"
+                aria-label={t.resetAll}
                 className="w-7 h-7 rounded-full bg-black/10 text-foreground flex items-center justify-center shrink-0 ml-1"
               >
                 <X className="w-3.5 h-3.5" aria-hidden="true" />
@@ -172,10 +178,10 @@ const MobileFilterSheet = ({
 
         {/* Location Autocomplete */}
         <div className="space-y-2.5">
-          <p className="text-xs font-bold uppercase tracking-wider text-muted-foreground">Локація</p>
+          <p className="text-xs font-bold uppercase tracking-wider text-muted-foreground">{t.mobileLocationLabel}</p>
           <div onFocus={onEnsureGeoData}>
             <Autocomplete
-              placeholder="Оберіть ЖК..."
+              placeholder={t.complexPlaceholder}
               options={complexOptions}
               value={searchComplex}
               onChange={onComplexSelect}
@@ -184,7 +190,7 @@ const MobileFilterSheet = ({
           </div>
           <div onFocus={onEnsureGeoData}>
             <Autocomplete
-              placeholder="Вулиця..."
+              placeholder={t.streetPlaceholder}
               options={streetOptions}
               value={searchStreet}
               onChange={(val) => {
@@ -198,29 +204,31 @@ const MobileFilterSheet = ({
               minChars={1}
             />
           </div>
-          <div onFocus={onEnsureGeoData}>
-            <Autocomplete
-              placeholder="Дім..."
-              disabled={!searchStreet}
-              options={houseOptions}
-              value={searchHouse}
-              onChange={onHouseChange}
-              onInputChange={onHouseInputChange}
-            />
-          </div>
+          {category !== 'house' && (
+            <div onFocus={onEnsureGeoData}>
+              <Autocomplete
+                placeholder={t.housePlaceholder}
+                disabled={!searchStreet}
+                options={houseOptions}
+                value={searchHouse}
+                onChange={onHouseChange}
+                onInputChange={onHouseInputChange}
+              />
+            </div>
+          )}
         </div>
 
         {/* Price Range */}
         <div className="space-y-2">
           <p className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
-            {deal === 'rent' ? 'Ціна (грн)' : 'Ціна ($)'}
+            {deal === 'rent' ? t.priceTitleRent : t.priceTitleSale}
           </p>
           <div className="grid grid-cols-2 gap-2.5">
             <input
               type="text"
               inputMode="numeric"
-              aria-label="Мінімальна ціна"
-              placeholder="Від"
+              aria-label={`${t.priceLabel} ${t.from}`}
+              placeholder={t.fromCap}
               value={minPrice}
               onChange={(e) => onMinPriceChange(e.target.value)}
               className="w-full h-11 px-3.5 rounded-xl bg-muted border border-border/60 text-base text-foreground placeholder:text-muted-foreground outline-none focus:border-navy focus:bg-white transition-colors"
@@ -228,8 +236,8 @@ const MobileFilterSheet = ({
             <input
               type="text"
               inputMode="numeric"
-              aria-label="Максимальна ціна"
-              placeholder="До"
+              aria-label={`${t.priceLabel} ${t.to}`}
+              placeholder={t.toCap}
               value={maxPrice}
               onChange={(e) => onMaxPriceChange(e.target.value)}
               className="w-full h-11 px-3.5 rounded-xl bg-muted border border-border/60 text-base text-foreground placeholder:text-muted-foreground outline-none focus:border-navy focus:bg-white transition-colors"
@@ -239,13 +247,13 @@ const MobileFilterSheet = ({
 
         {/* Area Range */}
         <div className="space-y-2">
-          <p className="text-xs font-bold uppercase tracking-wider text-muted-foreground">Площа (м²)</p>
+          <p className="text-xs font-bold uppercase tracking-wider text-muted-foreground">{t.mobileAreaTitle}</p>
           <div className="grid grid-cols-2 gap-2.5">
             <input
               type="text"
               inputMode="numeric"
-              aria-label="Мінімальна площа"
-              placeholder="Від"
+              aria-label={`${t.areaLabel} ${t.from}`}
+              placeholder={t.fromCap}
               value={minArea}
               onChange={(e) => onMinAreaChange(e.target.value)}
               className="w-full h-11 px-3.5 rounded-xl bg-muted border border-border/60 text-base text-foreground placeholder:text-muted-foreground outline-none focus:border-navy focus:bg-white transition-colors"
@@ -253,8 +261,8 @@ const MobileFilterSheet = ({
             <input
               type="text"
               inputMode="numeric"
-              aria-label="Максимальна площа"
-              placeholder="До"
+              aria-label={`${t.areaLabel} ${t.to}`}
+              placeholder={t.toCap}
               value={maxArea}
               onChange={(e) => onMaxAreaChange(e.target.value)}
               className="w-full h-11 px-3.5 rounded-xl bg-muted border border-border/60 text-base text-foreground placeholder:text-muted-foreground outline-none focus:border-navy focus:bg-white transition-colors"
@@ -265,7 +273,7 @@ const MobileFilterSheet = ({
         {/* Subtypes */}
         {subtypeOptions.length > 0 && (
           <div className="space-y-2">
-            <p className="text-xs font-bold uppercase tracking-wider text-muted-foreground">Тип нерухомості</p>
+            <p className="text-xs font-bold uppercase tracking-wider text-muted-foreground">{t.subtypeLabel}</p>
             <div className="flex flex-wrap gap-2">
               {subtypeOptions.map((opt) => {
                 const isSelected = subTypes.includes(opt.value)
@@ -293,7 +301,7 @@ const MobileFilterSheet = ({
 
         {/* Government Programs */}
         <div className="space-y-2">
-          <p className="text-xs font-bold uppercase tracking-wider text-muted-foreground">Державні програми</p>
+          <p className="text-xs font-bold uppercase tracking-wider text-muted-foreground">{t.mobileProgramsLabel}</p>
           <div className="grid grid-cols-2 gap-2.5">
             <button
               type="button"
@@ -338,9 +346,9 @@ const MobileFilterSheet = ({
             className="w-full px-4 py-3 flex items-center justify-between gap-2 text-left bg-muted/40 hover:bg-muted/70 transition-colors"
           >
             <div className="flex items-center gap-2 min-w-0">
-              <span className="text-xs font-bold uppercase tracking-wider text-foreground">Станція метро</span>
+              <span className="text-xs font-bold uppercase tracking-wider text-foreground">{t.metroLabel}</span>
               {metroStations.length > 0 && (
-                <span className="px-2 py-0.5 rounded-full bg-navy text-white text-[10px] font-bold">
+                <span className="px-2 py-0.5 rounded-full bg-navy text-white text-[11px] font-bold">
                   {metroStations.length}
                 </span>
               )}
@@ -350,7 +358,7 @@ const MobileFilterSheet = ({
 
           {isMetroOpen && (
             <div className="p-3 space-y-3 border-t border-border/60">
-              {METRO_LINES.map((line) => (
+              {localizedMetroLines.map((line) => (
                 <div key={line.name} className="space-y-1.5">
                   <p className={cn('text-[11px] font-bold uppercase tracking-wider', line.color)}>
                     {line.name}
@@ -393,9 +401,9 @@ const MobileFilterSheet = ({
             className="w-full px-4 py-3 flex items-center justify-between gap-2 text-left bg-muted/40 hover:bg-muted/70 transition-colors"
           >
             <div className="flex items-center gap-2 min-w-0">
-              <span className="text-xs font-bold uppercase tracking-wider text-foreground">Район</span>
+              <span className="text-xs font-bold uppercase tracking-wider text-foreground">{t.districtLabel}</span>
               {districts.length > 0 && (
-                <span className="px-2 py-0.5 rounded-full bg-navy text-white text-[10px] font-bold">
+                <span className="px-2 py-0.5 rounded-full bg-navy text-white text-[11px] font-bold">
                   {districts.length}
                 </span>
               )}
@@ -405,7 +413,7 @@ const MobileFilterSheet = ({
 
           {isDistrictsOpen && (
             <div className="p-3 border-t border-border/60 flex flex-wrap gap-1.5">
-              {DISTRICTS.map((district) => {
+              {localizedDistricts.map((district) => {
                 const isSelected = districts.includes(district.value)
                 return (
                   <button
@@ -432,13 +440,13 @@ const MobileFilterSheet = ({
         {/* Floor & Total Floors */}
         <div className="grid grid-cols-1 gap-4">
           <div className="space-y-2">
-            <p className="text-xs font-bold uppercase tracking-wider text-muted-foreground">Поверх</p>
+            <p className="text-xs font-bold uppercase tracking-wider text-muted-foreground">{t.floorLabel}</p>
             <div className="grid grid-cols-2 gap-2.5">
               <input
                 type="text"
                 inputMode="numeric"
-                aria-label="Мінімальний поверх"
-                placeholder="Від"
+                aria-label={`${t.floorLabel} ${t.from}`}
+                placeholder={t.fromCap}
                 value={minFloor}
                 onChange={(e) => onMinFloorChange(e.target.value)}
                 className="w-full h-11 px-3.5 rounded-xl bg-muted border border-border/60 text-base text-foreground placeholder:text-muted-foreground outline-none focus:border-navy focus:bg-white transition-colors"
@@ -446,8 +454,8 @@ const MobileFilterSheet = ({
               <input
                 type="text"
                 inputMode="numeric"
-                aria-label="Максимальний поверх"
-                placeholder="До"
+                aria-label={`${t.floorLabel} ${t.to}`}
+                placeholder={t.toCap}
                 value={maxFloor}
                 onChange={(e) => onMaxFloorChange(e.target.value)}
                 className="w-full h-11 px-3.5 rounded-xl bg-muted border border-border/60 text-base text-foreground placeholder:text-muted-foreground outline-none focus:border-navy focus:bg-white transition-colors"
@@ -456,13 +464,13 @@ const MobileFilterSheet = ({
           </div>
 
           <div className="space-y-2">
-            <p className="text-xs font-bold uppercase tracking-wider text-muted-foreground">Всього поверхів</p>
+            <p className="text-xs font-bold uppercase tracking-wider text-muted-foreground">{t.floorsTotalLabel}</p>
             <div className="grid grid-cols-2 gap-2.5">
               <input
                 type="text"
                 inputMode="numeric"
-                aria-label="Мінімальна поверховість будинку"
-                placeholder="Від"
+                aria-label={`${t.floorsTotalLabel} ${t.from}`}
+                placeholder={t.fromCap}
                 value={minFloorsTotal}
                 onChange={(e) => onMinFloorsTotalChange(e.target.value)}
                 className="w-full h-11 px-3.5 rounded-xl bg-muted border border-border/60 text-base text-foreground placeholder:text-muted-foreground outline-none focus:border-navy focus:bg-white transition-colors"
@@ -470,8 +478,8 @@ const MobileFilterSheet = ({
               <input
                 type="text"
                 inputMode="numeric"
-                aria-label="Максимальна поверховість будинку"
-                placeholder="До"
+                aria-label={`${t.floorsTotalLabel} ${t.to}`}
+                placeholder={t.toCap}
                 value={maxFloorsTotal}
                 onChange={(e) => onMaxFloorsTotalChange(e.target.value)}
                 className="w-full h-11 px-3.5 rounded-xl bg-muted border border-border/60 text-base text-foreground placeholder:text-muted-foreground outline-none focus:border-navy focus:bg-white transition-colors"
@@ -482,9 +490,9 @@ const MobileFilterSheet = ({
 
         {/* Property State */}
         <div className="space-y-2 pb-2">
-          <p className="text-xs font-bold uppercase tracking-wider text-muted-foreground">Стан</p>
+          <p className="text-xs font-bold uppercase tracking-wider text-muted-foreground">{t.stateLabel}</p>
           <div className="flex flex-wrap gap-2">
-            {STATES.map((st) => {
+            {localizedStates.map((st) => {
               const isSelected = states.includes(st.value)
               return (
                 <button
@@ -516,7 +524,7 @@ const MobileFilterSheet = ({
           tabIndex={0}
           className="w-full py-3.5 rounded-2xl bg-navy hover:bg-navy/90 active:scale-[0.99] text-white text-sm font-bold transition-all shadow-sm"
         >
-          Показати {filteredCount} об&apos;єктів
+          {t.mobileShowPrefix} {filteredCount} {t.objectsUnit}
         </button>
       </div>
     </div>,

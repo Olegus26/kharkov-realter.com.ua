@@ -4,63 +4,115 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>Харків Ріелтер — агентство нерухомості в Харкові</title>
-  <!-- Google Tag Manager -->
-  <script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
-  new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
-  j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
-  'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
-  })(window,document,'script','dataLayer','GTM-WJR5HX2');</script>
-  <!-- End Google Tag Manager -->
+  <title>Харків Ріелтер — Агентство нерухомості у Харкові</title>
   <!-- Google tag (gtag.js) -->
   <script async src="https://www.googletagmanager.com/gtag/js?id=G-MKY5JQ9KFM"></script>
   <script>
     window.dataLayer = window.dataLayer || [];
     function gtag(){dataLayer.push(arguments);}
     gtag('js', new Date());
-    gtag('config', 'G-MKY5JQ9KFM');
+    gtag('config', 'G-MKY5JQ9KFM', { send_page_view: false });
   </script>
-  <meta name="description" content="Агентство нерухомості Харків Ріелтер. Купити, продати, орендувати квартиру або будинок в Харкові. Надійно та безпечно з 1996 року." />
-  <meta name="theme-color" content="#1b2a4a" />
-  <link rel="icon" type="image/png" href="/images/brand/logo.png" />
-  <link rel="apple-touch-icon" href="/images/brand/icon-192.png" />
+  <meta name="description" content="Купити, продати або орендувати квартиру, будинок чи комерційну нерухомість у Харкові. Перевірена база об'єктів, єОселя, єВідновлення, 13 філій — надійно з 1996 року." />
+  <link rel="canonical" href="https://kharkov-realter.com.ua/" />
+  <meta name="theme-color" content="#16325B" />
+  <link rel="icon" href="/favicon.ico" sizes="48x48" />
+  <link rel="icon" type="image/png" sizes="48x48" href="/favicon-48x48.png" />
+  <link id="dynamic-favicon" rel="icon" type="image/png" sizes="96x96" href="/favicon-96x96.png" />
+  <link id="dynamic-favicon-192" rel="icon" type="image/png" sizes="192x192" href="/images/brand/icon-192.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
   <link rel="manifest" href="/manifest.json" />
 
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content="Харків Ріелтер" />
   <meta property="og:locale" content="uk_UA" />
-  <meta property="og:title" content="Харків Ріелтер — агентство нерухомості в Харкові" />
-  <meta property="og:description" content="Купити, продати, орендувати квартиру або будинок в Харкові. Надійно та безпечно з 1996 року." />
-  <meta property="og:image" content="https://kharkov-realter.com.ua/images/brand/og-image.webp" />
+  <meta property="og:title" content="Харків Ріелтер — Агентство нерухомості у Харкові" />
+  <meta property="og:description" content="Купити, продати або орендувати квартиру, будинок чи комерційну нерухомість у Харкові. Перевірена база об'єктів, єОселя, єВідновлення, 13 філій — надійно з 1996 року." />
+  <meta property="og:image" content="https://kharkov-realter.com.ua/images/brand/og-image.jpg" />
+  <meta property="og:image:type" content="image/jpeg" />
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
   <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Харків Ріелтер — Агентство нерухомості у Харкові" />
+  <meta name="twitter:description" content="Купити, продати або орендувати квартиру, будинок чи комерційну нерухомість у Харкові. Перевірена база об'єктів, єОселя, єВідновлення, 13 філій — надійно з 1996 року." />
+  <meta name="twitter:image" content="https://kharkov-realter.com.ua/images/brand/og-image.jpg" />
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="preconnect" href="https://novostoy.com.ua" crossorigin>
   <link rel="preconnect" href="https://wsrv.nl" crossorigin>
+  <style>.js-ready #ssr-obekt-wrap,.js-ready #ssr-seo-wrap{display:none!important}</style>
   <script>
     (function() {
+      document.documentElement.className += ' js-ready';
+      var qs = new URLSearchParams(location.search);
       var seasons = ['winter', 'spring', 'summer', 'autumn'];
-      var param = new URLSearchParams(location.search).get('season');
+      var timeAliases = { day: 'day', morning: 'day', sunset: 'sunset', evening: 'sunset', night: 'night' };
+      var param = qs.get('season');
       param = param ? param.toLowerCase() : '';
       var season = seasons.indexOf(param) !== -1 ? param : '';
+      var now = new Date();
+      var kyivMonth = now.getMonth();
+      var kyivHour = now.getHours();
+      var kyivMin = now.getMinutes();
+      try {
+        var parts = new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Kyiv', month: 'numeric', hour: 'numeric', minute: 'numeric', hour12: false }).formatToParts(now);
+        for (var i = 0; i < parts.length; i++) {
+          if (parts[i].type === 'month') kyivMonth = Number(parts[i].value) - 1;
+          else if (parts[i].type === 'hour') kyivHour = Number(parts[i].value) % 24;
+          else if (parts[i].type === 'minute') kyivMin = Number(parts[i].value);
+        }
+      } catch (e) {}
       if (!season) {
-        var m = new Date().getMonth();
-        season = (m === 11 || m === 0 || m === 1) ? 'winter' : (m >= 2 && m <= 4) ? 'spring' : (m >= 5 && m <= 7) ? 'summer' : 'autumn';
+        season = (kyivMonth === 11 || kyivMonth === 0 || kyivMonth === 1) ? 'winter' : (kyivMonth >= 2 && kyivMonth <= 4) ? 'spring' : (kyivMonth >= 5 && kyivMonth <= 7) ? 'summer' : 'autumn';
+      }
+      var rawTime = qs.get('time');
+      rawTime = rawTime ? (timeAliases[rawTime.toLowerCase()] || '') : '';
+      var tod = rawTime;
+      if (!tod) {
+        var mins = kyivHour * 60 + kyivMin;
+        if (season === 'winter') {
+          tod = (mins >= 450 && mins < 930) ? 'day' : (mins >= 930 && mins < 1140) ? 'sunset' : 'night';
+        } else if (season === 'summer') {
+          tod = (mins >= 300 && mins < 1170) ? 'day' : (mins >= 1170 && mins < 1320) ? 'sunset' : 'night';
+        } else {
+          tod = (mins >= 390 && mins < 1050) ? 'day' : (mins >= 1050 && mins < 1230) ? 'sunset' : 'night';
+        }
       }
       if (season === 'winter') {
-        var fav = document.querySelector('link[rel="icon"]');
-        if (fav) fav.href = '/images/brand/logo-winter.png';
+        var fav96 = document.getElementById('dynamic-favicon');
+        if (fav96) fav96.href = '/favicon-winter-96x96.png';
+        var fav192 = document.getElementById('dynamic-favicon-192');
+        if (fav192) fav192.href = '/favicon-winter-192x192.png';
       }
+      var heroMap = {
+        winter_day: ['/images/backgrounds/hero-winter-day.webp', '/images/backgrounds/hero-winter-day-mobile.webp'],
+        winter_sunset: ['/images/backgrounds/hero-winter-sunset.webp', '/images/backgrounds/hero-winter-sunset-mobile.webp'],
+        winter_night: ['/images/backgrounds/hero-winter-night.webp', '/images/backgrounds/hero-winter-night-mobile.webp'],
+        spring_day: ['/images/backgrounds/hero-spring-day.webp', '/images/backgrounds/hero-spring-day-mobile.webp'],
+        spring_sunset: ['/images/backgrounds/hero-spring-sunset.webp', '/images/backgrounds/hero-spring-sunset-mobile.webp'],
+        spring_night: ['/images/backgrounds/hero-spring-night.webp', '/images/backgrounds/hero-spring-night-mobile.webp'],
+        summer_day: ['/images/backgrounds/hero-summer-day.webp', '/images/backgrounds/hero-summer-day-mobile.webp'],
+        summer_sunset: ['/images/backgrounds/hero-summer-sunset.webp', '/images/backgrounds/hero-summer-sunset-mobile.webp'],
+        summer_night: ['/images/backgrounds/hero-summer-night.webp', '/images/backgrounds/hero-summer-night-mobile.webp'],
+        autumn_day: ['/images/backgrounds/hero-autumn-day.webp', '/images/backgrounds/hero-autumn-day-mobile.webp'],
+        autumn_sunset: ['/images/backgrounds/hero-autumn-sunset.webp', '/images/backgrounds/hero-autumn-sunset-mobile.webp'],
+        autumn_night: ['/images/backgrounds/hero-autumn-night.webp', '/images/backgrounds/hero-autumn-night-mobile.webp']
+      };
+      var aboutMap = {
+        winter: ['/images/backgrounds/about-winter.webp', '/images/backgrounds/about-winter-mobile.webp'],
+        spring: ['/images/backgrounds/about-spring.webp', '/images/backgrounds/about-spring-mobile.webp'],
+        summer: ['/images/backgrounds/about-summer.webp', '/images/backgrounds/about-summer-mobile.webp'],
+        autumn: ['/images/backgrounds/about-autumn.webp', '/images/backgrounds/about-autumn-mobile.webp']
+      };
       var p = location.pathname.replace(/\/+$/, '') || '/';
-      var isMobile = window.innerWidth <= 767;
+      var idx = window.innerWidth <= 767 ? 1 : 0;
       var href = '';
-      if (p === '/') {
-        href = '/images/backgrounds/hero-' + season + (isMobile ? '-mobile.webp' : '.webp');
-      } else if (p === '/o-korporatcii') {
-        href = '/images/backgrounds/about-' + season + (isMobile ? '-mobile.webp' : '.webp');
+      var heroKey = season + '_' + tod;
+      if (p === '/' && heroMap[heroKey]) {
+        href = heroMap[heroKey][idx];
+      } else if (p === '/o-korporatcii' && aboutMap[season]) {
+        href = aboutMap[season][idx];
       }
       if (href) {
         var l = document.createElement('link');
@@ -78,23 +130,58 @@
   <script type="application/ld+json">
     {
       "@context": "https://schema.org",
-      "@type": "RealEstateAgent",
-      "name": "Харків Ріелтер",
-      "url": "https://kharkov-realter.com.ua/",
-      "logo": "https://kharkov-realter.com.ua/images/brand/logo.png",
-      "image": "https://kharkov-realter.com.ua/images/brand/og-image.webp",
-      "foundingDate": "1996",
-      "areaServed": "Харків",
-      "address": { "@type": "PostalAddress", "addressLocality": "Харків", "addressCountry": "UA" }
+      "@graph": [
+        {
+          "@type": "WebSite",
+          "@id": "https://kharkov-realter.com.ua/#website",
+          "name": "Харків Ріелтер",
+          "alternateName": ["Корпорація нерухомості Харків Ріелтер", "АН Харків Ріелтер", "Харьков Риэлтер"],
+          "url": "https://kharkov-realter.com.ua/",
+          "inLanguage": "uk-UA"
+        },
+        {
+          "@type": "RealEstateAgent",
+          "@id": "https://kharkov-realter.com.ua/#organization",
+          "name": "Харків Ріелтер",
+          "url": "https://kharkov-realter.com.ua/",
+          "logo": "https://kharkov-realter.com.ua/images/brand/logo.png",
+          "image": "https://kharkov-realter.com.ua/images/brand/og-image.jpg",
+          "telephone": "+380957372261",
+          "email": "xrofis2@gmail.com",
+          "priceRange": "$$",
+          "foundingDate": "1996",
+          "areaServed": "Харків",
+          "address": { "@type": "PostalAddress", "addressLocality": "Харків", "addressCountry": "UA" },
+          "sameAs": [
+            "https://www.instagram.com/kharkov_realter/",
+            "https://www.facebook.com/people/%D0%90%D0%9D-%D0%A5%D0%B0%D1%80%D0%BA%D1%96%D0%B2-%D0%A0%D1%96%D0%B5%D0%BB%D1%82%D0%B5%D1%80/100057161062343/",
+            "https://t.me/kharkov_realter",
+            "https://www.tiktok.com/@kharkiv.realter",
+            "https://dom.ria.com/uk/agency-48804.html",
+            "https://0669095104.rieltor.ua/",
+            "https://top20.ua/kh/biznes-poslugi/agentstva-neruhomosti/harkov-rielter-agentstvo-nedvizhimosti.html",
+            "https://www.work.ua/jobs/by-company/1010902/"
+          ]
+        },
+        {
+          "@type": "ItemList",
+          "@id": "https://kharkov-realter.com.ua/#navigation",
+          "name": "Основні розділи сайту Харків Ріелтер",
+          "itemListElement": [
+            { "@type": "SiteNavigationElement", "position": 1, "name": "Квартири в Харкові", "url": "https://kharkov-realter.com.ua/flats" },
+            { "@type": "SiteNavigationElement", "position": 2, "name": "Будинки та ділянки", "url": "https://kharkov-realter.com.ua/houses" },
+            { "@type": "SiteNavigationElement", "position": 3, "name": "Комерційна нерухомість", "url": "https://kharkov-realter.com.ua/realtys" },
+            { "@type": "SiteNavigationElement", "position": 4, "name": "Іпотека єОселя 3% та 7%", "url": "https://kharkov-realter.com.ua/eoselia" },
+            { "@type": "SiteNavigationElement", "position": 5, "name": "Житло за єВідновлення", "url": "https://kharkov-realter.com.ua/evidnovlennya" },
+            { "@type": "SiteNavigationElement", "position": 6, "name": "Контакти та 13 філій", "url": "https://kharkov-realter.com.ua/kontakty" }
+          ]
+        }
+      ]
     }
   </script>
 </head>
 
 <body>
-  <!-- Google Tag Manager (noscript) -->
-  <noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-WJR5HX2"
-  height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
-  <!-- End Google Tag Manager (noscript) -->
   <noscript>Для роботи сайту потрібно увімкнути JavaScript.</noscript>
   <div id="root"></div>
   <script type="module" src="/src/main.jsx"></script>

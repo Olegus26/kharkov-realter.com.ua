@@ -1,11 +1,13 @@
 import { useState, useEffect } from 'react'
 import { createPortal } from 'react-dom'
-import { Send, X, Sparkles } from 'lucide-react'
+import { Send, X } from 'lucide-react'
+import { UI_TEXT } from '@/lib/i18n'
 
 const BOT_URL = 'https://t.me/kharkovrealter_bot'
 const SESSION_KEY = 'kh_catalog_tg_modal_dismissed'
 
 const MascotTelegramModal = ({ deal = 'sale' }) => {
+  const t = UI_TEXT.uk.mascot
   const [isOpen, setIsOpen] = useState(false)
 
   useEffect(() => {
@@ -22,7 +24,6 @@ const MascotTelegramModal = ({ deal = 'sale' }) => {
       }
     }
 
-    // Trigger after 25s idle/browsing OR on deep scroll
     timer = setTimeout(() => {
       setIsOpen(true)
       window.removeEventListener('scroll', handleScrollTrigger)
@@ -69,9 +70,7 @@ const MascotTelegramModal = ({ deal = 'sale' }) => {
 
   if (!isOpen || typeof document === 'undefined') return null
 
-  const titleText = deal === 'rent'
-    ? 'Шукаєте оренду під конкретний бюджет?'
-    : 'Шукаєте житло за власними параметрами?'
+  const titleText = deal === 'rent' ? t.modalTitleRent : t.modalTitleSale
 
   return createPortal(
     <div
@@ -80,57 +79,57 @@ const MascotTelegramModal = ({ deal = 'sale' }) => {
       aria-label="Підбір нерухомості через Telegram-бот Харків Ріелтер"
       onClick={handleClose}
       onKeyDown={handleKeyDownBackdrop}
-      className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-black/75 backdrop-blur-md animate-in fade-in duration-200"
+      className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-slate-950/60 backdrop-blur-md animate-in fade-in duration-200"
     >
       <div
+        data-analytics-place="mascot_modal"
         onClick={handleCardClick}
-        className="relative w-full max-w-md max-h-[calc(100dvh-2rem)] flex flex-col overflow-hidden bg-white dark:bg-[#0c1322] border-2 border-amber-400/80 rounded-3xl shadow-[0_25px_60px_-15px_rgba(0,0,0,0.6)] animate-in zoom-in-95 duration-200"
+        className="relative w-full max-w-[420px] max-h-[calc(100dvh-2rem)] flex flex-col overflow-hidden bg-gradient-to-b from-white via-[#F9FBFF] to-[#EEF5FC] border border-slate-200/90 rounded-[28px] shadow-[0_28px_70px_rgba(15,28,52,0.35)] animate-in zoom-in-95 duration-200"
       >
-        {/* Close Button */}
+        {/* Soft Clean Close Button matching reference */}
         <button
           type="button"
           tabIndex={0}
           onClick={handleClose}
           aria-label="Закрити вікно"
-          className="absolute top-3 right-3 sm:top-4 sm:right-4 z-30 w-10 h-10 rounded-full bg-red-500 hover:bg-red-600 active:bg-red-700 text-white shadow-md shadow-red-500/25 flex items-center justify-center cursor-pointer focus:outline-none focus:ring-2 focus:ring-red-400/60 focus:ring-offset-2 transition-colors"
+          className="absolute top-3.5 right-3.5 sm:top-4 sm:right-4 z-30 w-9 h-9 rounded-full bg-slate-100 hover:bg-slate-200 active:scale-95 text-slate-500 hover:text-[#16325B] flex items-center justify-center cursor-pointer transition-all"
         >
-          <X className="w-5 h-5 stroke-[2.5] pointer-events-none" />
+          <X className="w-4 h-4 stroke-[2.25] pointer-events-none" />
         </button>
 
-        <div className="overflow-y-auto overscroll-contain p-5 sm:p-8 text-center custom-scrollbar">
-          {/* Mascot illustration (detective with magnifying glass and Kharkiv map) */}
-          <div className="relative flex items-center justify-center -mt-1 mb-3">
-            <div className="relative w-32 sm:w-44 max-w-[184px] flex items-center justify-center">
-              <div className="absolute inset-0 bg-amber-400/25 rounded-full blur-2xl scale-75 pointer-events-none" />
-              <img
-                src="/images/mascots/mascot-search.webp"
-                alt="Маскот Харків Ріелтер шукає квартиру з лупою"
-                width={512}
-                height={440}
-                loading="lazy"
-                decoding="async"
-                className="w-full h-auto object-contain relative z-10 drop-shadow-[0_12px_24px_rgba(0,0,0,0.25)]"
-              />
-            </div>
+        <div className="overflow-y-auto overscroll-contain px-5 pt-12 pb-6 sm:px-8 sm:pt-9 sm:pb-7 text-center custom-scrollbar">
+          {/* Top Tag Pill */}
+          <div className="inline-flex items-center px-3.5 py-1.5 rounded-full bg-[#EEF4FB] border border-slate-200/90 text-[#16325B] text-xs font-inter font-semibold mb-4">
+            <span>{t.emptyBadge}</span>
           </div>
 
-          {/* Tag */}
-          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-100 dark:bg-amber-950/70 border border-amber-300 dark:border-amber-500/40 text-amber-900 dark:text-amber-200 text-xs font-inter font-bold mb-3">
-            <Sparkles className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400" />
-            <span>Швидкий підбір від «Харків Ріелтер»</span>
+          {/* Bulldog Mascot illustration with magnifying glass */}
+          <div className="relative flex flex-col items-center justify-center mb-4">
+            <div className="relative w-36 sm:w-44 max-w-[176px] flex items-center justify-center">
+              <img
+                src="/images/mascots/bulldog-search.webp"
+                alt="Бульдог Харків Ріелтер шукає квартиру з лупою"
+                width={785}
+                height={793}
+                loading="lazy"
+                decoding="async"
+                className="w-full h-auto object-contain relative z-10 drop-shadow-[0_10px_20px_rgba(22,50,91,0.14)]"
+              />
+            </div>
+            <div className="w-28 h-2.5 bg-[#16325B]/[0.08] rounded-full blur-[2px] -mt-1.5" aria-hidden="true" />
           </div>
 
           {/* Title */}
-          <h3 className="font-cormorant font-bold text-2xl sm:text-3xl text-slate-900 dark:text-white mb-2.5 leading-snug">
+          <h3 className="font-inter font-extrabold text-2xl sm:text-[26px] text-[#16325B] mb-3 leading-[1.2] tracking-tight">
             {titleText}
           </h3>
 
-          {/* Subtitle - high contrast, readable */}
-          <p className="font-inter text-sm sm:text-[15px] text-slate-700 dark:text-slate-200 leading-relaxed max-w-sm mx-auto mb-6 font-normal">
-            Наш офіційний бот підключений до бази 13 філій Харкова. Вкажіть бажаний район та ціну — свіжі перевірені об'єкти надходитимуть прямо у ваш Telegram.
+          {/* Subtitle */}
+          <p className="font-inter text-sm text-slate-600 leading-relaxed max-w-[330px] mx-auto mb-6 font-normal">
+            {t.modalDesc}
           </p>
 
-          {/* CTA Button */}
+          {/* CTA Buttons */}
           <div className="flex flex-col gap-2.5">
             <a
               href={BOT_URL}
@@ -138,21 +137,21 @@ const MascotTelegramModal = ({ deal = 'sale' }) => {
               rel="noopener noreferrer"
               tabIndex={0}
               onClick={handleClose}
-              aria-label="Підібрати варіанти нерухомості в Telegram-боті Харків Ріелтер"
-              className="w-full py-3.5 px-6 bg-slate-950 hover:bg-slate-800 text-amber-300 dark:bg-amber-400 dark:hover:bg-amber-300 dark:text-slate-950 font-inter font-bold text-sm sm:text-base rounded-xl flex items-center justify-center gap-2.5 shadow-xl hover:shadow-2xl transition-all hover:-translate-y-0.5 active:translate-y-0"
+              aria-label={t.modalCta}
+              className="w-full py-3.5 px-6 bg-gradient-to-r from-[#16325B] to-[#1F4478] hover:opacity-95 text-white font-inter font-bold text-sm sm:text-[15px] rounded-2xl flex items-center justify-center gap-2.5 shadow-[0_10px_24px_rgba(22,50,91,0.24)] transition-all hover:-translate-y-0.5 active:translate-y-0"
             >
-              <Send className="w-4 h-4 shrink-0 text-amber-400 dark:text-slate-950 fill-current" />
-              <span>Підібрати варіанти в Telegram</span>
+              <Send className="w-4 h-4 shrink-0 fill-white text-white" aria-hidden="true" />
+              <span>{t.modalCta}</span>
             </a>
 
             <button
               type="button"
               tabIndex={0}
               onClick={handleClose}
-              aria-label="Переглянути каталог самостійно"
-              className="text-xs sm:text-sm text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white py-2 font-inter font-medium transition-colors underline-offset-4 hover:underline"
+              aria-label={t.modalSkip}
+              className="text-xs sm:text-sm text-slate-500 hover:text-[#16325B] py-2 font-inter font-medium transition-colors cursor-pointer"
             >
-              Переглянути каталог самостійно
+              {t.modalSkip}
             </button>
           </div>
         </div>

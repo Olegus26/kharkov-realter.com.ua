@@ -1,0 +1,3447 @@
+[
+  {
+    "path": "/flats",
+    "alternatePath": "/ru/flats",
+    "lang": "uk",
+    "group": "core",
+    "isCore": true,
+    "label": "Квартири у Харкові",
+    "deal": "sale",
+    "category": "apartment",
+    "districts": [],
+    "metroStations": [],
+    "subTypes": [],
+    "searchComplex": "",
+    "eoselia": false,
+    "erecovery": false,
+    "match": {
+      "regions": [],
+      "metroMregions": [],
+      "metroTextPatterns": [],
+      "rooms": 0,
+      "subType": "",
+      "complexPatterns": [],
+      "eoselia": false,
+      "erecovery": false
+    },
+    "title": "Квартири в Харкові — Купити квартиру | Харків Ріелтер",
+    "h1": "Продаж квартир у Харкові",
+    "description": "Актуальний каталог квартир у Харкові: 1-, 2-, 3-кімнатні квартири, новобудови та вторинний ринок з реальними фото і цінами. Підбір під єОселя та єВідновлення.",
+    "intro": "Понад 4 000 перевірених квартир у всіх районах Харкова — від компактних гостинок та 1-кімнатних квартир до просторих сімейних варіантів у новобудовах бізнес-класу.",
+    "relatedPaths": [
+      "/kvartyry-saltivka",
+      "/kvartyry-oleksiivka",
+      "/kvartyry-centr",
+      "/kvartyry-novi-doma",
+      "/1-kimnatni-kvartyry-harkiv",
+      "/2-kimnatni-kvartyry-harkiv",
+      "/kvartyry-eoselia-harkiv",
+      "/orenda-kvartyr"
+    ]
+  },
+  {
+    "path": "/houses",
+    "alternatePath": "/ru/houses",
+    "lang": "uk",
+    "group": "core",
+    "isCore": true,
+    "label": "Будинки та ділянки",
+    "deal": "sale",
+    "category": "house",
+    "districts": [],
+    "metroStations": [],
+    "subTypes": [],
+    "searchComplex": "",
+    "eoselia": false,
+    "erecovery": false,
+    "match": {
+      "regions": [],
+      "metroMregions": [],
+      "metroTextPatterns": [],
+      "rooms": 0,
+      "subType": "",
+      "complexPatterns": [],
+      "eoselia": false,
+      "erecovery": false
+    },
+    "title": "Будинки та ділянки в Харкові — Продаж і оренда | Харків Ріелтер",
+    "h1": "Будинки, котеджі та ділянки в Харкові",
+    "description": "Купити приватний будинок, котедж, дачу чи земельну ділянку в Харкові та передмісті. Перевірені документи, актуальні ціни з фото та юридичний супровід.",
+    "intro": "Приватні будинки, таунхауси, котеджі та земельні ділянки у межах Харкова (Салтівка, Холодна Гора, Нова Баварія, Одеська) та найближчому передмісті з перевіреним кадастром.",
+    "relatedPaths": [
+      "/budynky-saltivka",
+      "/budynky-holodna-gora",
+      "/budynky-bavaria",
+      "/budynky-odeska",
+      "/orenda-budynkiv",
+      "/flats"
+    ]
+  },
+  {
+    "path": "/realtys",
+    "alternatePath": "/ru/realtys",
+    "lang": "uk",
+    "group": "core",
+    "isCore": true,
+    "label": "Комерційна нерухомість",
+    "deal": "sale",
+    "category": "commercial",
+    "districts": [],
+    "metroStations": [],
+    "subTypes": [],
+    "searchComplex": "",
+    "eoselia": false,
+    "erecovery": false,
+    "match": {
+      "regions": [],
+      "metroMregions": [],
+      "metroTextPatterns": [],
+      "rooms": 0,
+      "subType": "",
+      "complexPatterns": [],
+      "eoselia": false,
+      "erecovery": false
+    },
+    "title": "Комерційна нерухомість у Харкові | Харків Ріелтер",
+    "h1": "Комерційна нерухомість у Харкові",
+    "description": "Продаж та оренда комерційної нерухомості в Харкові: офіси, магазини, торгові площі, склади та приміщення під бізнес у всіх районах міста.",
+    "intro": "Торгові приміщення на червоних лініях, офісні блоки, СТО, склади та виробничі площі у Центрі, біля метро та в ділових вузлах Харкова.",
+    "relatedPaths": [
+      "/flats",
+      "/houses",
+      "/orenda-kvartyr",
+      "/realtys"
+    ]
+  },
+  {
+    "path": "/orenda-kvartyr",
+    "alternatePath": "/ru/arenda-kvartir",
+    "lang": "uk",
+    "group": "core",
+    "isCore": true,
+    "label": "Оренда квартир",
+    "deal": "rent",
+    "category": "apartment",
+    "districts": [],
+    "metroStations": [],
+    "subTypes": [],
+    "searchComplex": "",
+    "eoselia": false,
+    "erecovery": false,
+    "match": {
+      "regions": [],
+      "metroMregions": [],
+      "metroTextPatterns": [],
+      "rooms": 0,
+      "subType": "",
+      "complexPatterns": [],
+      "eoselia": false,
+      "erecovery": false
+    },
+    "title": "Оренда квартир у Харкові — Зняти квартиру | Харків Ріелтер",
+    "h1": "Оренда квартир у Харкові",
+    "description": "Актуальна оренда квартир у Харкові на довгий термін: 1-, 2-, 3-кімнатні квартири з реальними фото та цінами. Перевірені власники, швидке заселення.",
+    "intro": "Щоденно оновлювана база оренди квартир на Салтівці, у Центрі, на Павловому Полі, Олексіївці та Холодній Горі з офіційним договором та перевіреними власниками.",
+    "relatedPaths": [
+      "/orenda-kvartyr-saltivka",
+      "/orenda-kvartyr-centr",
+      "/orenda-kvartyr-pavlovo-pole",
+      "/orenda-kvartyr-oleksiivka",
+      "/orenda-1-kimnatnyh-kvartyr-harkiv",
+      "/orenda-2-kimnatnyh-kvartyr-harkiv",
+      "/flats"
+    ]
+  },
+  {
+    "path": "/orenda-budynkiv",
+    "alternatePath": "/ru/arenda-domov",
+    "lang": "uk",
+    "group": "core",
+    "isCore": true,
+    "label": "Оренда будинків",
+    "deal": "rent",
+    "category": "house",
+    "districts": [],
+    "metroStations": [],
+    "subTypes": [],
+    "searchComplex": "",
+    "eoselia": false,
+    "erecovery": false,
+    "match": {
+      "regions": [],
+      "metroMregions": [],
+      "metroTextPatterns": [],
+      "rooms": 0,
+      "subType": "",
+      "complexPatterns": [],
+      "eoselia": false,
+      "erecovery": false
+    },
+    "title": "Оренда будинків у Харкові та передмісті | Харків Ріелтер",
+    "h1": "Оренда будинків у Харкові",
+    "description": "Зняти приватний будинок, котедж або таунхаус у Харкові та передмісті. Перевірені об'єкти, актуальні ціни та юридичний супровід.",
+    "intro": "Приватні будинки та котеджі у Харкові й передмісті для тривалого проживання з індивідуальним опаленням та облаштованою територією.",
+    "relatedPaths": [
+      "/flats",
+      "/houses",
+      "/orenda-kvartyr",
+      "/realtys"
+    ]
+  },
+  {
+    "path": "/orenda-komertsii",
+    "alternatePath": "/ru/arenda-kommercii",
+    "lang": "uk",
+    "group": "core",
+    "isCore": true,
+    "label": "Оренда комерції",
+    "deal": "rent",
+    "category": "commercial",
+    "districts": [],
+    "metroStations": [],
+    "subTypes": [],
+    "searchComplex": "",
+    "eoselia": false,
+    "erecovery": false,
+    "match": {
+      "regions": [],
+      "metroMregions": [],
+      "metroTextPatterns": [],
+      "rooms": 0,
+      "subType": "",
+      "complexPatterns": [],
+      "eoselia": false,
+      "erecovery": false
+    },
+    "title": "Оренда комерційної нерухомості в Харкові | Харків Ріелтер",
+    "h1": "Оренда комерційної нерухомості в Харкові",
+    "description": "Оренда офісів, магазинів, складів та комерційних приміщень у Харкові в усіх районах міста. Перевірені власники, прозорі умови.",
+    "intro": "Приміщення під офіс, ритейл, салон, медицину або склад у прохідних локаціях Харкова на прозорих орендних умовах.",
+    "relatedPaths": [
+      "/flats",
+      "/houses",
+      "/orenda-kvartyr",
+      "/realtys"
+    ]
+  },
+  {
+    "path": "/kvartyry-saltivka",
+    "alternatePath": "/ru/kvartiry-saltovka",
+    "lang": "uk",
+    "group": "sale_district",
+    "isCore": false,
+    "label": "Квартири — Салтівка",
+    "deal": "sale",
+    "category": "apartment",
+    "districts": [
+      "Салтовка"
+    ],
+    "metroStations": [],
+    "subTypes": [],
+    "searchComplex": "",
+    "eoselia": false,
+    "erecovery": false,
+    "match": {
+      "regions": [
+        "Салтовка"
+      ],
+      "metroMregions": [],
+      "metroTextPatterns": [],
+      "rooms": 0,
+      "subType": "",
+      "complexPatterns": [],
+      "eoselia": false,
+      "erecovery": false
+    },
+    "title": "Купити квартиру на Салтівці в Харкові | Харків Ріелтер",
+    "h1": "Квартири на Салтівці у Харкові — продаж",
+    "description": "Продаж 1-, 2-, 3-кімнатних квартир на Салтівці у Харкові з фото та цінами. Підбір під єОселя і єВідновлення, перевірка документів.",
+    "intro": "Вибирайте перевірені квартири на продаж на Салтівці у Харкові. Поруч станції метро Салтівська, Студентська, Академіка Павлова та Академіка Барабашова, мікрорайони 520, 521, 522, 524, 602 та 605.",
+    "relatedPaths": [
+      "/orenda-kvartyr-saltivka",
+      "/1-kimnatni-kvartyry-saltivka",
+      "/2-kimnatni-kvartyry-saltivka",
+      "/3-kimnatni-kvartyry-saltivka",
+      "/kvartyry-centr",
+      "/kvartyry-oleksiivka",
+      "/flats"
+    ]
+  },
+  {
+    "path": "/kvartyry-pivnichna-saltivka",
+    "alternatePath": "/ru/kvartiry-severnaya-saltovka",
+    "lang": "uk",
+    "group": "sale_district",
+    "isCore": false,
+    "label": "Квартири — Північна Салтівка",
+    "deal": "sale",
+    "category": "apartment",
+    "districts": [
+      "Сев.Салтовка"
+    ],
+    "metroStations": [],
+    "subTypes": [],
+    "searchComplex": "",
+    "eoselia": false,
+    "erecovery": false,
+    "match": {
+      "regions": [
+        "Сев.Салтовка"
+      ],
+      "metroMregions": [],
+      "metroTextPatterns": [],
+      "rooms": 0,
+      "subType": "",
+      "complexPatterns": [],
+      "eoselia": false,
+      "erecovery": false
+    },
+    "title": "Купити квартиру на Північній Салтівці в Харкові | Харків Ріелтер",
+    "h1": "Квартири на Північній Салтівці у Харкові — продаж",
+    "description": "Продаж 1-, 2-, 3-кімнатних квартир на Північній Салтівці у Харкові з фото та цінами. Підбір під єОселя і єВідновлення, перевірка документів.",
+    "intro": "Вибирайте перевірені квартири на продаж на Північній Салтівці у Харкові. Масиви СС-1, СС-2, СС-3, вулиці Леся Сердюка, Наталії Ужвій, Метробудівників та ЖК Меридіан. Актуальні пропозиції, зокрема під сертифікат єВідновлення.",
+    "relatedPaths": [
+      "/orenda-kvartyr",
+      "/kvartyry-saltivka",
+      "/kvartyry-centr",
+      "/kvartyry-oleksiivka",
+      "/flats"
+    ]
+  },
+  {
+    "path": "/kvartyry-centr",
+    "alternatePath": "/ru/kvartiry-centr",
+    "lang": "uk",
+    "group": "sale_district",
+    "isCore": false,
+    "label": "Квартири — Центр",
+    "deal": "sale",
+    "category": "apartment",
+    "districts": [
+      "Центр"
+    ],
+    "metroStations": [],
+    "subTypes": [],
+    "searchComplex": "",
+    "eoselia": false,
+    "erecovery": false,
+    "match": {
+      "regions": [
+        "Центр"
+      ],
+      "metroMregions": [],
+      "metroTextPatterns": [],
+      "rooms": 0,
+      "subType": "",
+      "complexPatterns": [],
+      "eoselia": false,
+      "erecovery": false
+    },
+    "title": "Купити квартиру в Центрі Харкова в Харкові | Харків Ріелтер",
+    "h1": "Квартири в Центрі Харкова у Харкові — продаж",
+    "description": "Продаж 1-, 2-, 3-кімнатних квартир в Центрі Харкова з фото та цінами. Підбір під єОселя і єВідновлення, перевірка документів.",
+    "intro": "Вибирайте перевірені квартири на продаж в Центрі Харкова у Харкові. Вулиці Сумська, Пушкінська, Григорія Сковороди, просп. Науки, райони Нагірний, Держпром та метро Університет, Ярослава Мудрого, Історичний музей.",
+    "relatedPaths": [
+      "/orenda-kvartyr-centr",
+      "/1-kimnatni-kvartyry-centr",
+      "/2-kimnatni-kvartyry-centr",
+      "/3-kimnatni-kvartyry-centr",
+      "/kvartyry-saltivka",
+      "/kvartyry-oleksiivka",
+      "/flats"
+    ]
+  },
+  {
+    "path": "/kvartyry-novi-doma",
+    "alternatePath": "/ru/kvartiry-novye-doma",
+    "lang": "uk",
+    "group": "sale_district",
+    "isCore": false,
+    "label": "Квартири — Нові Будинки",
+    "deal": "sale",
+    "category": "apartment",
+    "districts": [
+      "Новые Дома"
+    ],
+    "metroStations": [],
+    "subTypes": [],
+    "searchComplex": "",
+    "eoselia": false,
+    "erecovery": false,
+    "match": {
+      "regions": [
+        "Новые Дома",
+        "Нов.Дома"
+      ],
+      "metroMregions": [],
+      "metroTextPatterns": [],
+      "rooms": 0,
+      "subType": "",
+      "complexPatterns": [],
+      "eoselia": false,
+      "erecovery": false
+    },
+    "title": "Купити квартиру на Нових Будинках в Харкові | Харків Ріелтер",
+    "h1": "Квартири на Нових Будинках у Харкові — продаж",
+    "description": "Продаж 1-, 2-, 3-кімнатних квартир на Нових Будинках у Харкові з фото та цінами. Підбір під єОселя і єВідновлення, перевірка документів.",
+    "intro": "Вибирайте перевірені квартири на продаж на Нових Будинках у Харкові. Зручний зелений район уздовж проспекту Героїв Харкова та бульвару Юр'єва біля станцій метро Палац Спорту та Армійська, а також ЖК Пролісок і ЖК Олімпійський.",
+    "relatedPaths": [
+      "/orenda-kvartyr-novi-doma",
+      "/1-kimnatni-kvartyry-novi-doma",
+      "/2-kimnatni-kvartyry-novi-doma",
+      "/3-kimnatni-kvartyry-novi-doma",
+      "/kvartyry-saltivka",
+      "/kvartyry-centr",
+      "/kvartyry-oleksiivka",
+      "/flats"
+    ]
+  },
+  {
+    "path": "/kvartyry-oleksiivka",
+    "alternatePath": "/ru/kvartiry-alekseevka",
+    "lang": "uk",
+    "group": "sale_district",
+    "isCore": false,
+    "label": "Квартири — Олексіївка",
+    "deal": "sale",
+    "category": "apartment",
+    "districts": [
+      "Алексеевка"
+    ],
+    "metroStations": [],
+    "subTypes": [],
+    "searchComplex": "",
+    "eoselia": false,
+    "erecovery": false,
+    "match": {
+      "regions": [
+        "Алексеевка"
+      ],
+      "metroMregions": [],
+      "metroTextPatterns": [],
+      "rooms": 0,
+      "subType": "",
+      "complexPatterns": [],
+      "eoselia": false,
+      "erecovery": false
+    },
+    "title": "Купити квартиру на Олексіївці в Харкові | Харків Ріелтер",
+    "h1": "Квартири на Олексіївці у Харкові — продаж",
+    "description": "Продаж 1-, 2-, 3-кімнатних квартир на Олексіївці у Харкові з фото та цінами. Підбір під єОселя і єВідновлення, перевірка документів.",
+    "intro": "Вибирайте перевірені квартири на продаж на Олексіївці у Харкові. Станції метро Перемога та Олексіївська, проспекти Перемоги та Людвіга Свободи, Олексіївський лісопарк, популярні чешки, польки та сучасні новобудови.",
+    "relatedPaths": [
+      "/orenda-kvartyr-oleksiivka",
+      "/1-kimnatni-kvartyry-oleksiivka",
+      "/2-kimnatni-kvartyry-oleksiivka",
+      "/3-kimnatni-kvartyry-oleksiivka",
+      "/kvartyry-saltivka",
+      "/kvartyry-centr",
+      "/flats"
+    ]
+  },
+  {
+    "path": "/kvartyry-htz",
+    "alternatePath": "/ru/kvartiry-htz",
+    "lang": "uk",
+    "group": "sale_district",
+    "isCore": false,
+    "label": "Квартири — ХТЗ",
+    "deal": "sale",
+    "category": "apartment",
+    "districts": [
+      "ХТЗ"
+    ],
+    "metroStations": [],
+    "subTypes": [],
+    "searchComplex": "",
+    "eoselia": false,
+    "erecovery": false,
+    "match": {
+      "regions": [
+        "ХТЗ"
+      ],
+      "metroMregions": [],
+      "metroTextPatterns": [],
+      "rooms": 0,
+      "subType": "",
+      "complexPatterns": [],
+      "eoselia": false,
+      "erecovery": false
+    },
+    "title": "Купити квартиру на ХТЗ в Харкові | Харків Ріелтер",
+    "h1": "Квартири на ХТЗ у Харкові — продаж",
+    "description": "Продаж 1-, 2-, 3-кімнатних квартир на ХТЗ у Харкові з фото та цінами. Підбір під єОселя і єВідновлення, перевірка документів.",
+    "intro": "Вибирайте перевірені квартири на продаж на ХТЗ у Харкові. Квартири у цегляних та панельних будинках уздовж проспекту Олександрівського, вулиці Миру та Біблика біля метро Тракторний завод та Індустріальна.",
+    "relatedPaths": [
+      "/orenda-kvartyr-htz",
+      "/kvartyry-saltivka",
+      "/kvartyry-centr",
+      "/kvartyry-oleksiivka",
+      "/flats"
+    ]
+  },
+  {
+    "path": "/kvartyry-pavlovo-pole",
+    "alternatePath": "/ru/kvartiry-pavlovo-pole",
+    "lang": "uk",
+    "group": "sale_district",
+    "isCore": false,
+    "label": "Квартири — Павлове Поле",
+    "deal": "sale",
+    "category": "apartment",
+    "districts": [
+      "Павлово Поле"
+    ],
+    "metroStations": [],
+    "subTypes": [],
+    "searchComplex": "",
+    "eoselia": false,
+    "erecovery": false,
+    "match": {
+      "regions": [
+        "Павлово Поле",
+        "П.Поле"
+      ],
+      "metroMregions": [],
+      "metroTextPatterns": [],
+      "rooms": 0,
+      "subType": "",
+      "complexPatterns": [],
+      "eoselia": false,
+      "erecovery": false
+    },
+    "title": "Купити квартиру на Павловому Полі в Харкові | Харків Ріелтер",
+    "h1": "Квартири на Павловому Полі у Харкові — продаж",
+    "description": "Продаж 1-, 2-, 3-кімнатних квартир на Павловому Полі у Харкові з фото та цінами. Підбір під єОселя і єВідновлення, перевірка документів.",
+    "intro": "Вибирайте перевірені квартири на продаж на Павловому Полі у Харкові. Район проспекту Науки та вулиці 23-го Серпня поруч зі станціями метро Ботанічний сад та 23 Серпня, Саржин яр, ліцеї та бізнес-центри.",
+    "relatedPaths": [
+      "/orenda-kvartyr-pavlovo-pole",
+      "/1-kimnatni-kvartyry-pavlovo-pole",
+      "/2-kimnatni-kvartyry-pavlovo-pole",
+      "/3-kimnatni-kvartyry-pavlovo-pole",
+      "/kvartyry-saltivka",
+      "/kvartyry-centr",
+      "/kvartyry-oleksiivka",
+      "/flats"
+    ]
+  },
+  {
+    "path": "/kvartyry-holodna-gora",
+    "alternatePath": "/ru/kvartiry-holodnaya-gora",
+    "lang": "uk",
+    "group": "sale_district",
+    "isCore": false,
+    "label": "Квартири — Холодна Гора",
+    "deal": "sale",
+    "category": "apartment",
+    "districts": [
+      "Хол.Гора"
+    ],
+    "metroStations": [],
+    "subTypes": [],
+    "searchComplex": "",
+    "eoselia": false,
+    "erecovery": false,
+    "match": {
+      "regions": [
+        "Хол.Гора"
+      ],
+      "metroMregions": [],
+      "metroTextPatterns": [],
+      "rooms": 0,
+      "subType": "",
+      "complexPatterns": [],
+      "eoselia": false,
+      "erecovery": false
+    },
+    "title": "Купити квартиру на Холодній Горі в Харкові | Харків Ріелтер",
+    "h1": "Квартири на Холодній Горі у Харкові — продаж",
+    "description": "Продаж 1-, 2-, 3-кімнатних квартир на Холодній Горі у Харкові з фото та цінами. Підбір під єОселя і єВідновлення, перевірка документів.",
+    "intro": "Вибирайте перевірені квартири на продаж на Холодній Горі у Харкові. Транспортний вузол західної частини Харкова уздовж вулиці Полтавський Шлях біля станції метро Холодна гора, ринок, ТРЦ та ЖК Казка.",
+    "relatedPaths": [
+      "/orenda-kvartyr-holodna-gora",
+      "/1-kimnatni-kvartyry-holodna-gora",
+      "/2-kimnatni-kvartyry-holodna-gora",
+      "/3-kimnatni-kvartyry-holodna-gora",
+      "/kvartyry-saltivka",
+      "/kvartyry-centr",
+      "/kvartyry-oleksiivka",
+      "/flats"
+    ]
+  },
+  {
+    "path": "/kvartyry-odeska",
+    "alternatePath": "/ru/kvartiry-odesskaya",
+    "lang": "uk",
+    "group": "sale_district",
+    "isCore": false,
+    "label": "Квартири — Одеська",
+    "deal": "sale",
+    "category": "apartment",
+    "districts": [
+      "Одесская"
+    ],
+    "metroStations": [],
+    "subTypes": [],
+    "searchComplex": "",
+    "eoselia": false,
+    "erecovery": false,
+    "match": {
+      "regions": [
+        "Одесская"
+      ],
+      "metroMregions": [],
+      "metroTextPatterns": [],
+      "rooms": 0,
+      "subType": "",
+      "complexPatterns": [],
+      "eoselia": false,
+      "erecovery": false
+    },
+    "title": "Купити квартиру на Одеській в Харкові | Харків Ріелтер",
+    "h1": "Квартири на Одеській у Харкові — продаж",
+    "description": "Продаж 1-, 2-, 3-кімнатних квартир на Одеській у Харкові з фото та цінами. Підбір під єОселя і єВідновлення, перевірка документів.",
+    "intro": "Вибирайте перевірені квартири на продаж на Одеській у Харкові. Аерокосмічний проспект, вулиці Зернова та Одеська: зручне сполучення з центром та проспектом Байрона, супермаркети та ринок.",
+    "relatedPaths": [
+      "/orenda-kvartyr",
+      "/kvartyry-saltivka",
+      "/kvartyry-centr",
+      "/kvartyry-oleksiivka",
+      "/flats"
+    ]
+  },
+  {
+    "path": "/kvartyry-gagarina",
+    "alternatePath": "/ru/kvartiry-gagarina",
+    "lang": "uk",
+    "group": "sale_district",
+    "isCore": false,
+    "label": "Квартири — Гагаріна (Левада)",
+    "deal": "sale",
+    "category": "apartment",
+    "districts": [
+      "Гагарина"
+    ],
+    "metroStations": [],
+    "subTypes": [],
+    "searchComplex": "",
+    "eoselia": false,
+    "erecovery": false,
+    "match": {
+      "regions": [
+        "Гагарина",
+        "Гагарина (нач.)"
+      ],
+      "metroMregions": [],
+      "metroTextPatterns": [],
+      "rooms": 0,
+      "subType": "",
+      "complexPatterns": [],
+      "eoselia": false,
+      "erecovery": false
+    },
+    "title": "Купити квартиру на Гагаріна в Харкові | Харків Ріелтер",
+    "h1": "Квартири на просп. Гагаріна та Леваді у Харкові — продаж",
+    "description": "Продаж 1-, 2-, 3-кімнатних квартир на просп. Гагаріна та Леваді у Харкові з фото та цінами. Підбір під єОселя і єВідновлення, перевірка документів.",
+    "intro": "Вибирайте перевірені квартири на продаж на просп. Гагаріна та Леваді у Харкові. Близькість до метро Левада та Спортивна, ЖК Левада, супермаркети та піша доступність до центру міста.",
+    "relatedPaths": [
+      "/orenda-kvartyr",
+      "/kvartyry-saltivka",
+      "/kvartyry-centr",
+      "/kvartyry-oleksiivka",
+      "/flats"
+    ]
+  },
+  {
+    "path": "/kvartyry-rogan",
+    "alternatePath": "/ru/kvartiry-rogan",
+    "lang": "uk",
+    "group": "sale_district",
+    "isCore": false,
+    "label": "Квартири — Рогань",
+    "deal": "sale",
+    "category": "apartment",
+    "districts": [
+      "Рогань"
+    ],
+    "metroStations": [],
+    "subTypes": [],
+    "searchComplex": "",
+    "eoselia": false,
+    "erecovery": false,
+    "match": {
+      "regions": [
+        "Рогань",
+        "Роганский"
+      ],
+      "metroMregions": [],
+      "metroTextPatterns": [],
+      "rooms": 0,
+      "subType": "",
+      "complexPatterns": [],
+      "eoselia": false,
+      "erecovery": false
+    },
+    "title": "Купити квартиру на Рогані в Харкові | Харків Ріелтер",
+    "h1": "Квартири на Роганському житловому масиві у Харкові — продаж",
+    "description": "Продаж 1-, 2-, 3-кімнатних квартир на Роганському житловому масиві у Харкові з фото та цінами. Підбір під єОселя і єВідновлення, перевірка документів.",
+    "intro": "Вибирайте перевірені квартири на продаж на Роганському житловому масиві у Харкові. Роганський житловий масив та район Індустріальної: спокійні спальні квартали, 9- та 16-поверхові будинки та доступний бюджет купівлі.",
+    "relatedPaths": [
+      "/orenda-kvartyr-rogan",
+      "/kvartyry-saltivka",
+      "/kvartyry-centr",
+      "/kvartyry-oleksiivka",
+      "/flats"
+    ]
+  },
+  {
+    "path": "/kvartyry-zhuravlivka",
+    "alternatePath": "/ru/kvartiry-zhuravlevka",
+    "lang": "uk",
+    "group": "sale_district",
+    "isCore": false,
+    "label": "Квартири — Журавлівка",
+    "deal": "sale",
+    "category": "apartment",
+    "districts": [
+      "Журавлевка"
+    ],
+    "metroStations": [],
+    "subTypes": [],
+    "searchComplex": "",
+    "eoselia": false,
+    "erecovery": false,
+    "match": {
+      "regions": [
+        "Журавлевка"
+      ],
+      "metroMregions": [],
+      "metroTextPatterns": [],
+      "rooms": 0,
+      "subType": "",
+      "complexPatterns": [],
+      "eoselia": false,
+      "erecovery": false
+    },
+    "title": "Купити квартиру на Журавлівці в Харкові | Харків Ріелтер",
+    "h1": "Квартири на Журавлівці у Харкові — продаж",
+    "description": "Продаж 1-, 2-, 3-кімнатних квартир на Журавлівці у Харкові з фото та цінами. Підбір під єОселя і єВідновлення, перевірка документів.",
+    "intro": "Вибирайте перевірені квартири на продаж на Журавлівці у Харкові. Район біля метро Київська та Пушкінська, гідропарк та сучасні житлові комплекси поруч із центром Харкова.",
+    "relatedPaths": [
+      "/orenda-kvartyr",
+      "/kvartyry-saltivka",
+      "/kvartyry-centr",
+      "/kvartyry-oleksiivka",
+      "/flats"
+    ]
+  },
+  {
+    "path": "/kvartyry-nova-bavaria",
+    "alternatePath": "/ru/kvartiry-novaya-bavariya",
+    "lang": "uk",
+    "group": "sale_district",
+    "isCore": false,
+    "label": "Квартири — Нова Баварія",
+    "deal": "sale",
+    "category": "apartment",
+    "districts": [
+      "Бавария"
+    ],
+    "metroStations": [],
+    "subTypes": [],
+    "searchComplex": "",
+    "eoselia": false,
+    "erecovery": false,
+    "match": {
+      "regions": [
+        "Бавария",
+        "Н.Бавария",
+        "Новая Бавария"
+      ],
+      "metroMregions": [],
+      "metroTextPatterns": [],
+      "rooms": 0,
+      "subType": "",
+      "complexPatterns": [],
+      "eoselia": false,
+      "erecovery": false
+    },
+    "title": "Купити квартиру на Новій Баварії в Харкові | Харків Ріелтер",
+    "h1": "Квартири на Новій Баварії у Харкові — продаж",
+    "description": "Продаж 1-, 2-, 3-кімнатних квартир на Новій Баварії у Харкові з фото та цінами. Підбір під єОселя і єВідновлення, перевірка документів.",
+    "intro": "Вибирайте перевірені квартири на продаж на Новій Баварії у Харкові. Зелений район проспекту Ново-Баварського, 15 хвилин до метро Холодна гора, спокійні квартали та вигідна ціна.",
+    "relatedPaths": [
+      "/orenda-kvartyr",
+      "/kvartyry-saltivka",
+      "/kvartyry-centr",
+      "/kvartyry-oleksiivka",
+      "/flats"
+    ]
+  },
+  {
+    "path": "/kvartyry-pisochyn",
+    "alternatePath": "/ru/kvartiry-pesochin",
+    "lang": "uk",
+    "group": "sale_district",
+    "isCore": false,
+    "label": "Квартири — Пісочин",
+    "deal": "sale",
+    "category": "apartment",
+    "districts": [
+      "Песочин"
+    ],
+    "metroStations": [],
+    "subTypes": [],
+    "searchComplex": "",
+    "eoselia": false,
+    "erecovery": false,
+    "match": {
+      "regions": [
+        "Песочин"
+      ],
+      "metroMregions": [],
+      "metroTextPatterns": [],
+      "rooms": 0,
+      "subType": "",
+      "complexPatterns": [],
+      "eoselia": false,
+      "erecovery": false
+    },
+    "title": "Купити квартиру у Пісочині в Харкові | Харків Ріелтер",
+    "h1": "Квартири у Пісочині у Харкові — продаж",
+    "description": "Продаж 1-, 2-, 3-кімнатних квартир у Пісочині з фото та цінами. Підбір під єОселя і єВідновлення, перевірка документів.",
+    "intro": "Вибирайте перевірені квартири на продаж у Пісочині у Харкові. Найближче передмістя Харкова з мікрорайоном Мобіль та ЖК Надія, 10 хвилин до метро Холодна гора, нові цегляні будинки.",
+    "relatedPaths": [
+      "/orenda-kvartyr",
+      "/kvartyry-saltivka",
+      "/kvartyry-centr",
+      "/kvartyry-oleksiivka",
+      "/flats"
+    ]
+  },
+  {
+    "path": "/orenda-kvartyr-saltivka",
+    "alternatePath": "/ru/arenda-kvartir-saltovka",
+    "lang": "uk",
+    "group": "rent_district",
+    "isCore": false,
+    "label": "Оренда — Салтівка",
+    "deal": "rent",
+    "category": "apartment",
+    "districts": [
+      "Салтовка"
+    ],
+    "metroStations": [],
+    "subTypes": [],
+    "searchComplex": "",
+    "eoselia": false,
+    "erecovery": false,
+    "match": {
+      "regions": [
+        "Салтовка"
+      ],
+      "metroMregions": [],
+      "metroTextPatterns": [],
+      "rooms": 0,
+      "subType": "",
+      "complexPatterns": [],
+      "eoselia": false,
+      "erecovery": false
+    },
+    "title": "Оренда квартир на Салтівці у Харкові | Харків Ріелтер",
+    "h1": "Оренда квартир на Салтівці у Харкові",
+    "description": "Зняти 1-, 2-, 3-кімнатну квартиру на Салтівці у Харкові на довгий термін. Реальні фото, актуальні ціни в грн, перевірені власники.",
+    "intro": "Актуальні варіанти довгострокової оренди квартир на Салтівці. Поруч станції метро Салтівська, Студентська, Академіка Павлова та Академіка Барабашова, мікрорайони 520, 521, 522, 524, 602 та 605.",
+    "relatedPaths": [
+      "/kvartyry-saltivka",
+      "/orenda-kvartyr",
+      "/orenda-1-kimnatnyh-kvartyr-harkiv",
+      "/orenda-2-kimnatnyh-kvartyr-harkiv",
+      "/orenda-kvartyr-centr"
+    ]
+  },
+  {
+    "path": "/orenda-kvartyr-centr",
+    "alternatePath": "/ru/arenda-kvartir-centr",
+    "lang": "uk",
+    "group": "rent_district",
+    "isCore": false,
+    "label": "Оренда — Центр",
+    "deal": "rent",
+    "category": "apartment",
+    "districts": [
+      "Центр"
+    ],
+    "metroStations": [],
+    "subTypes": [],
+    "searchComplex": "",
+    "eoselia": false,
+    "erecovery": false,
+    "match": {
+      "regions": [
+        "Центр"
+      ],
+      "metroMregions": [],
+      "metroTextPatterns": [],
+      "rooms": 0,
+      "subType": "",
+      "complexPatterns": [],
+      "eoselia": false,
+      "erecovery": false
+    },
+    "title": "Оренда квартир в Центрі у Харкові | Харків Ріелтер",
+    "h1": "Оренда квартир в Центрі у Харкові",
+    "description": "Зняти 1-, 2-, 3-кімнатну квартиру в Центрі Харкова у Харкові на довгий термін. Реальні фото, актуальні ціни в грн, перевірені власники.",
+    "intro": "Актуальні варіанти довгострокової оренди квартир в Центрі Харкова. Вулиці Сумська, Пушкінська, Григорія Сковороди, просп. Науки, райони Нагірний, Держпром та метро Університет, Ярослава Мудрого, Історичний музей.",
+    "relatedPaths": [
+      "/kvartyry-centr",
+      "/orenda-kvartyr",
+      "/orenda-1-kimnatnyh-kvartyr-harkiv",
+      "/orenda-2-kimnatnyh-kvartyr-harkiv",
+      "/orenda-kvartyr-saltivka"
+    ]
+  },
+  {
+    "path": "/orenda-kvartyr-novi-doma",
+    "alternatePath": "/ru/arenda-kvartir-novye-doma",
+    "lang": "uk",
+    "group": "rent_district",
+    "isCore": false,
+    "label": "Оренда — Нові Будинки",
+    "deal": "rent",
+    "category": "apartment",
+    "districts": [
+      "Новые Дома"
+    ],
+    "metroStations": [],
+    "subTypes": [],
+    "searchComplex": "",
+    "eoselia": false,
+    "erecovery": false,
+    "match": {
+      "regions": [
+        "Новые Дома",
+        "Нов.Дома"
+      ],
+      "metroMregions": [],
+      "metroTextPatterns": [],
+      "rooms": 0,
+      "subType": "",
+      "complexPatterns": [],
+      "eoselia": false,
+      "erecovery": false
+    },
+    "title": "Оренда квартир на Нових Будинках у Харкові | Харків Ріелтер",
+    "h1": "Оренда квартир на Нових Будинках у Харкові",
+    "description": "Зняти 1-, 2-, 3-кімнатну квартиру на Нових Будинках у Харкові на довгий термін. Реальні фото, актуальні ціни в грн, перевірені власники.",
+    "intro": "Актуальні варіанти довгострокової оренди квартир на Нових Будинках. Зручний зелений район уздовж проспекту Героїв Харкова та бульвару Юр'єва біля станцій метро Палац Спорту та Армійська, а також ЖК Пролісок і ЖК Олімпійський.",
+    "relatedPaths": [
+      "/kvartyry-novi-doma",
+      "/orenda-kvartyr",
+      "/orenda-1-kimnatnyh-kvartyr-harkiv",
+      "/orenda-2-kimnatnyh-kvartyr-harkiv",
+      "/orenda-kvartyr-saltivka",
+      "/orenda-kvartyr-centr"
+    ]
+  },
+  {
+    "path": "/orenda-kvartyr-oleksiivka",
+    "alternatePath": "/ru/arenda-kvartir-alekseevka",
+    "lang": "uk",
+    "group": "rent_district",
+    "isCore": false,
+    "label": "Оренда — Олексіївка",
+    "deal": "rent",
+    "category": "apartment",
+    "districts": [
+      "Алексеевка"
+    ],
+    "metroStations": [],
+    "subTypes": [],
+    "searchComplex": "",
+    "eoselia": false,
+    "erecovery": false,
+    "match": {
+      "regions": [
+        "Алексеевка"
+      ],
+      "metroMregions": [],
+      "metroTextPatterns": [],
+      "rooms": 0,
+      "subType": "",
+      "complexPatterns": [],
+      "eoselia": false,
+      "erecovery": false
+    },
+    "title": "Оренда квартир на Олексіївці у Харкові | Харків Ріелтер",
+    "h1": "Оренда квартир на Олексіївці у Харкові",
+    "description": "Зняти 1-, 2-, 3-кімнатну квартиру на Олексіївці у Харкові на довгий термін. Реальні фото, актуальні ціни в грн, перевірені власники.",
+    "intro": "Актуальні варіанти довгострокової оренди квартир на Олексіївці. Станції метро Перемога та Олексіївська, проспекти Перемоги та Людвіга Свободи, Олексіївський лісопарк, популярні чешки, польки та сучасні новобудови.",
+    "relatedPaths": [
+      "/kvartyry-oleksiivka",
+      "/orenda-kvartyr",
+      "/orenda-1-kimnatnyh-kvartyr-harkiv",
+      "/orenda-2-kimnatnyh-kvartyr-harkiv",
+      "/orenda-kvartyr-saltivka",
+      "/orenda-kvartyr-centr"
+    ]
+  },
+  {
+    "path": "/orenda-kvartyr-htz",
+    "alternatePath": "/ru/arenda-kvartir-htz",
+    "lang": "uk",
+    "group": "rent_district",
+    "isCore": false,
+    "label": "Оренда — ХТЗ",
+    "deal": "rent",
+    "category": "apartment",
+    "districts": [
+      "ХТЗ"
+    ],
+    "metroStations": [],
+    "subTypes": [],
+    "searchComplex": "",
+    "eoselia": false,
+    "erecovery": false,
+    "match": {
+      "regions": [
+        "ХТЗ"
+      ],
+      "metroMregions": [],
+      "metroTextPatterns": [],
+      "rooms": 0,
+      "subType": "",
+      "complexPatterns": [],
+      "eoselia": false,
+      "erecovery": false
+    },
+    "title": "Оренда квартир на ХТЗ у Харкові | Харків Ріелтер",
+    "h1": "Оренда квартир на ХТЗ у Харкові",
+    "description": "Зняти 1-, 2-, 3-кімнатну квартиру на ХТЗ у Харкові на довгий термін. Реальні фото, актуальні ціни в грн, перевірені власники.",
+    "intro": "Актуальні варіанти довгострокової оренди квартир на ХТЗ. Квартири у цегляних та панельних будинках уздовж проспекту Олександрівського, вулиці Миру та Біблика біля метро Тракторний завод та Індустріальна.",
+    "relatedPaths": [
+      "/kvartyry-htz",
+      "/orenda-kvartyr",
+      "/orenda-1-kimnatnyh-kvartyr-harkiv",
+      "/orenda-2-kimnatnyh-kvartyr-harkiv",
+      "/orenda-kvartyr-saltivka",
+      "/orenda-kvartyr-centr"
+    ]
+  },
+  {
+    "path": "/orenda-kvartyr-pavlovo-pole",
+    "alternatePath": "/ru/arenda-kvartir-pavlovo-pole",
+    "lang": "uk",
+    "group": "rent_district",
+    "isCore": false,
+    "label": "Оренда — Павлове Поле",
+    "deal": "rent",
+    "category": "apartment",
+    "districts": [
+      "Павлово Поле"
+    ],
+    "metroStations": [],
+    "subTypes": [],
+    "searchComplex": "",
+    "eoselia": false,
+    "erecovery": false,
+    "match": {
+      "regions": [
+        "Павлово Поле",
+        "П.Поле"
+      ],
+      "metroMregions": [],
+      "metroTextPatterns": [],
+      "rooms": 0,
+      "subType": "",
+      "complexPatterns": [],
+      "eoselia": false,
+      "erecovery": false
+    },
+    "title": "Оренда квартир на Павловому Полі у Харкові | Харків Ріелтер",
+    "h1": "Оренда квартир на Павловому Полі у Харкові",
+    "description": "Зняти 1-, 2-, 3-кімнатну квартиру на Павловому Полі у Харкові на довгий термін. Реальні фото, актуальні ціни в грн, перевірені власники.",
+    "intro": "Актуальні варіанти довгострокової оренди квартир на Павловому Полі. Район проспекту Науки та вулиці 23-го Серпня поруч зі станціями метро Ботанічний сад та 23 Серпня, Саржин яр, ліцеї та бізнес-центри.",
+    "relatedPaths": [
+      "/kvartyry-pavlovo-pole",
+      "/orenda-kvartyr",
+      "/orenda-1-kimnatnyh-kvartyr-harkiv",
+      "/orenda-2-kimnatnyh-kvartyr-harkiv",
+      "/orenda-kvartyr-saltivka",
+      "/orenda-kvartyr-centr"
+    ]
+  },
+  {
+    "path": "/orenda-kvartyr-holodna-gora",
+    "alternatePath": "/ru/arenda-kvartir-holodnaya-gora",
+    "lang": "uk",
+    "group": "rent_district",
+    "isCore": false,
+    "label": "Оренда — Холодна Гора",
+    "deal": "rent",
+    "category": "apartment",
+    "districts": [
+      "Хол.Гора"
+    ],
+    "metroStations": [],
+    "subTypes": [],
+    "searchComplex": "",
+    "eoselia": false,
+    "erecovery": false,
+    "match": {
+      "regions": [
+        "Хол.Гора"
+      ],
+      "metroMregions": [],
+      "metroTextPatterns": [],
+      "rooms": 0,
+      "subType": "",
+      "complexPatterns": [],
+      "eoselia": false,
+      "erecovery": false
+    },
+    "title": "Оренда квартир на Холодній Горі у Харкові | Харків Ріелтер",
+    "h1": "Оренда квартир на Холодній Горі у Харкові",
+    "description": "Зняти 1-, 2-, 3-кімнатну квартиру на Холодній Горі у Харкові на довгий термін. Реальні фото, актуальні ціни в грн, перевірені власники.",
+    "intro": "Актуальні варіанти довгострокової оренди квартир на Холодній Горі. Транспортний вузол західної частини Харкова уздовж вулиці Полтавський Шлях біля станції метро Холодна гора, ринок, ТРЦ та ЖК Казка.",
+    "relatedPaths": [
+      "/kvartyry-holodna-gora",
+      "/orenda-kvartyr",
+      "/orenda-1-kimnatnyh-kvartyr-harkiv",
+      "/orenda-2-kimnatnyh-kvartyr-harkiv",
+      "/orenda-kvartyr-saltivka",
+      "/orenda-kvartyr-centr"
+    ]
+  },
+  {
+    "path": "/orenda-kvartyr-rogan",
+    "alternatePath": "/ru/arenda-kvartir-rogan",
+    "lang": "uk",
+    "group": "rent_district",
+    "isCore": false,
+    "label": "Оренда — Рогань",
+    "deal": "rent",
+    "category": "apartment",
+    "districts": [
+      "Рогань"
+    ],
+    "metroStations": [],
+    "subTypes": [],
+    "searchComplex": "",
+    "eoselia": false,
+    "erecovery": false,
+    "match": {
+      "regions": [
+        "Рогань",
+        "Роганский"
+      ],
+      "metroMregions": [],
+      "metroTextPatterns": [],
+      "rooms": 0,
+      "subType": "",
+      "complexPatterns": [],
+      "eoselia": false,
+      "erecovery": false
+    },
+    "title": "Оренда квартир на Рогані у Харкові | Харків Ріелтер",
+    "h1": "Оренда квартир на Рогані у Харкові",
+    "description": "Зняти 1-, 2-, 3-кімнатну квартиру на Роганському житловому масиві у Харкові на довгий термін. Реальні фото, актуальні ціни в грн, перевірені власники.",
+    "intro": "Актуальні варіанти довгострокової оренди квартир на Роганському житловому масиві. Роганський житловий масив та район Індустріальної: спокійні спальні квартали, 9- та 16-поверхові будинки та доступний бюджет купівлі.",
+    "relatedPaths": [
+      "/kvartyry-rogan",
+      "/orenda-kvartyr",
+      "/orenda-1-kimnatnyh-kvartyr-harkiv",
+      "/orenda-2-kimnatnyh-kvartyr-harkiv",
+      "/orenda-kvartyr-saltivka",
+      "/orenda-kvartyr-centr"
+    ]
+  },
+  {
+    "path": "/1-kimnatni-kvartyry-harkiv",
+    "alternatePath": "/ru/1-komnatnye-kvartiry-harkov",
+    "lang": "uk",
+    "group": "rooms_city",
+    "isCore": false,
+    "label": "1-кімнатні квартири",
+    "deal": "sale",
+    "category": "apartment",
+    "districts": [],
+    "metroStations": [],
+    "subTypes": [
+      "rooms_1"
+    ],
+    "searchComplex": "",
+    "eoselia": false,
+    "erecovery": false,
+    "match": {
+      "regions": [],
+      "metroMregions": [],
+      "metroTextPatterns": [],
+      "rooms": 1,
+      "subType": "",
+      "complexPatterns": [],
+      "eoselia": false,
+      "erecovery": false
+    },
+    "title": "Купити 1-кімнатну квартиру у Харкові | Харків Ріелтер",
+    "h1": "1-кімнатні квартири у Харкові — продаж",
+    "description": "Актуальний продаж 1-кімнатних квартир у Харкові у всіх районах: Салтівка, Олексіївка, Центр, Нові Будинки, Павлове Поле. Реальні ціни та супровід угоди.",
+    "intro": "Повний каталог 1-кімнатних квартир у Харкові на вторинному ринку та в новобудовах з можливістю купівлі під єОселя та єВідновлення.",
+    "relatedPaths": [
+      "/1-kimnatni-kvartyry-saltivka",
+      "/1-kimnatni-kvartyry-oleksiivka",
+      "/1-kimnatni-kvartyry-centr",
+      "/orenda-1-kimnatnyh-kvartyr-harkiv",
+      "/flats"
+    ]
+  },
+  {
+    "path": "/orenda-1-kimnatnyh-kvartyr-harkiv",
+    "alternatePath": "/ru/arenda-1-komnatnyh-kvartir-harkov",
+    "lang": "uk",
+    "group": "rent_rooms_city",
+    "isCore": false,
+    "label": "Оренда 1-кімн. квартир",
+    "deal": "rent",
+    "category": "apartment",
+    "districts": [],
+    "metroStations": [],
+    "subTypes": [
+      "rooms_1"
+    ],
+    "searchComplex": "",
+    "eoselia": false,
+    "erecovery": false,
+    "match": {
+      "regions": [],
+      "metroMregions": [],
+      "metroTextPatterns": [],
+      "rooms": 1,
+      "subType": "",
+      "complexPatterns": [],
+      "eoselia": false,
+      "erecovery": false
+    },
+    "title": "Оренда 1-кімнатних квартир у Харкові | Харків Ріелтер",
+    "h1": "Оренда 1-кімнатних квартир у Харкові",
+    "description": "Зняти 1-кімнатну квартиру у Харкові довгостроково: перевірені квартири з меблями та технікою у всіх районах міста.",
+    "intro": "Актуальні 1-кімнатні квартири в оренду у Харкові біля метро та зручних транспортних розв'язок.",
+    "relatedPaths": [
+      "/orenda-kvartyr",
+      "/orenda-kvartyr-saltivka",
+      "/orenda-kvartyr-centr",
+      "/1-kimnatni-kvartyry-harkiv"
+    ]
+  },
+  {
+    "path": "/2-kimnatni-kvartyry-harkiv",
+    "alternatePath": "/ru/2-komnatnye-kvartiry-harkov",
+    "lang": "uk",
+    "group": "rooms_city",
+    "isCore": false,
+    "label": "2-кімнатні квартири",
+    "deal": "sale",
+    "category": "apartment",
+    "districts": [],
+    "metroStations": [],
+    "subTypes": [
+      "rooms_2"
+    ],
+    "searchComplex": "",
+    "eoselia": false,
+    "erecovery": false,
+    "match": {
+      "regions": [],
+      "metroMregions": [],
+      "metroTextPatterns": [],
+      "rooms": 2,
+      "subType": "",
+      "complexPatterns": [],
+      "eoselia": false,
+      "erecovery": false
+    },
+    "title": "Купити 2-кімнатну квартиру у Харкові | Харків Ріелтер",
+    "h1": "2-кімнатні квартири у Харкові — продаж",
+    "description": "Актуальний продаж 2-кімнатних квартир у Харкові у всіх районах: Салтівка, Олексіївка, Центр, Нові Будинки, Павлове Поле. Реальні ціни та супровід угоди.",
+    "intro": "Повний каталог 2-кімнатних квартир у Харкові на вторинному ринку та в новобудовах з можливістю купівлі під єОселя та єВідновлення.",
+    "relatedPaths": [
+      "/2-kimnatni-kvartyry-saltivka",
+      "/2-kimnatni-kvartyry-oleksiivka",
+      "/2-kimnatni-kvartyry-centr",
+      "/orenda-2-kimnatnyh-kvartyr-harkiv",
+      "/flats"
+    ]
+  },
+  {
+    "path": "/orenda-2-kimnatnyh-kvartyr-harkiv",
+    "alternatePath": "/ru/arenda-2-komnatnyh-kvartir-harkov",
+    "lang": "uk",
+    "group": "rent_rooms_city",
+    "isCore": false,
+    "label": "Оренда 2-кімн. квартир",
+    "deal": "rent",
+    "category": "apartment",
+    "districts": [],
+    "metroStations": [],
+    "subTypes": [
+      "rooms_2"
+    ],
+    "searchComplex": "",
+    "eoselia": false,
+    "erecovery": false,
+    "match": {
+      "regions": [],
+      "metroMregions": [],
+      "metroTextPatterns": [],
+      "rooms": 2,
+      "subType": "",
+      "complexPatterns": [],
+      "eoselia": false,
+      "erecovery": false
+    },
+    "title": "Оренда 2-кімнатних квартир у Харкові | Харків Ріелтер",
+    "h1": "Оренда 2-кімнатних квартир у Харкові",
+    "description": "Зняти 2-кімнатну квартиру у Харкові довгостроково: перевірені квартири з меблями та технікою у всіх районах міста.",
+    "intro": "Актуальні 2-кімнатні квартири в оренду у Харкові біля метро та зручних транспортних розв'язок.",
+    "relatedPaths": [
+      "/orenda-kvartyr",
+      "/orenda-kvartyr-saltivka",
+      "/orenda-kvartyr-centr",
+      "/2-kimnatni-kvartyry-harkiv"
+    ]
+  },
+  {
+    "path": "/3-kimnatni-kvartyry-harkiv",
+    "alternatePath": "/ru/3-komnatnye-kvartiry-harkov",
+    "lang": "uk",
+    "group": "rooms_city",
+    "isCore": false,
+    "label": "3-кімнатні квартири",
+    "deal": "sale",
+    "category": "apartment",
+    "districts": [],
+    "metroStations": [],
+    "subTypes": [
+      "rooms_3"
+    ],
+    "searchComplex": "",
+    "eoselia": false,
+    "erecovery": false,
+    "match": {
+      "regions": [],
+      "metroMregions": [],
+      "metroTextPatterns": [],
+      "rooms": 3,
+      "subType": "",
+      "complexPatterns": [],
+      "eoselia": false,
+      "erecovery": false
+    },
+    "title": "Купити 3-кімнатну квартиру у Харкові | Харків Ріелтер",
+    "h1": "3-кімнатні квартири у Харкові — продаж",
+    "description": "Актуальний продаж 3-кімнатних квартир у Харкові у всіх районах: Салтівка, Олексіївка, Центр, Нові Будинки, Павлове Поле. Реальні ціни та супровід угоди.",
+    "intro": "Повний каталог 3-кімнатних квартир у Харкові на вторинному ринку та в новобудовах з можливістю купівлі під єОселя та єВідновлення.",
+    "relatedPaths": [
+      "/3-kimnatni-kvartyry-saltivka",
+      "/3-kimnatni-kvartyry-oleksiivka",
+      "/3-kimnatni-kvartyry-centr",
+      "/orenda-3-kimnatnyh-kvartyr-harkiv",
+      "/flats"
+    ]
+  },
+  {
+    "path": "/orenda-3-kimnatnyh-kvartyr-harkiv",
+    "alternatePath": "/ru/arenda-3-komnatnyh-kvartir-harkov",
+    "lang": "uk",
+    "group": "rent_rooms_city",
+    "isCore": false,
+    "label": "Оренда 3-кімн. квартир",
+    "deal": "rent",
+    "category": "apartment",
+    "districts": [],
+    "metroStations": [],
+    "subTypes": [
+      "rooms_3"
+    ],
+    "searchComplex": "",
+    "eoselia": false,
+    "erecovery": false,
+    "match": {
+      "regions": [],
+      "metroMregions": [],
+      "metroTextPatterns": [],
+      "rooms": 3,
+      "subType": "",
+      "complexPatterns": [],
+      "eoselia": false,
+      "erecovery": false
+    },
+    "title": "Оренда 3-кімнатних квартир у Харкові | Харків Ріелтер",
+    "h1": "Оренда 3-кімнатних квартир у Харкові",
+    "description": "Зняти 3-кімнатну квартиру у Харкові довгостроково: перевірені квартири з меблями та технікою у всіх районах міста.",
+    "intro": "Актуальні 3-кімнатні квартири в оренду у Харкові біля метро та зручних транспортних розв'язок.",
+    "relatedPaths": [
+      "/orenda-kvartyr",
+      "/orenda-kvartyr-saltivka",
+      "/orenda-kvartyr-centr",
+      "/3-kimnatni-kvartyry-harkiv"
+    ]
+  },
+  {
+    "path": "/gostynky-harkiv",
+    "alternatePath": "/ru/gostinki-harkov",
+    "lang": "uk",
+    "group": "rooms_city",
+    "isCore": false,
+    "label": "Гостинки у Харкові",
+    "deal": "sale",
+    "category": "apartment",
+    "districts": [],
+    "metroStations": [],
+    "subTypes": [
+      "gostinka"
+    ],
+    "searchComplex": "",
+    "eoselia": false,
+    "erecovery": false,
+    "match": {
+      "regions": [],
+      "metroMregions": [],
+      "metroTextPatterns": [],
+      "rooms": 0,
+      "subType": "gostinka",
+      "complexPatterns": [],
+      "eoselia": false,
+      "erecovery": false
+    },
+    "title": "Купити гостинку у Харкові — Ціни з фото | Харків Ріелтер",
+    "h1": "Гостинки та смарт-квартири у Харкові",
+    "description": "Бюджетні гостинки зі своїм санвузлом та смарт-квартири у Харкові з ремонтом і під ремонт. Реальні ціни від власників та перевірка документів.",
+    "intro": "Найвигідніший формат житла для першої покупки або орендного бізнесу у Харкові — гостинки зі своїм санвузлом біля метро.",
+    "relatedPaths": [
+      "/1-kimnatni-kvartyry-harkiv",
+      "/flats",
+      "/kvartyry-saltivka",
+      "/kvartyry-novi-doma"
+    ]
+  },
+  {
+    "path": "/1-kimnatni-kvartyry-saltivka",
+    "alternatePath": "/ru/1-komnatnye-kvartiry-saltovka",
+    "lang": "uk",
+    "group": "rooms_district",
+    "isCore": false,
+    "label": "1к Салтівка",
+    "deal": "sale",
+    "category": "apartment",
+    "districts": [
+      "Салтовка"
+    ],
+    "metroStations": [],
+    "subTypes": [
+      "rooms_1"
+    ],
+    "searchComplex": "",
+    "eoselia": false,
+    "erecovery": false,
+    "match": {
+      "regions": [
+        "Салтовка"
+      ],
+      "metroMregions": [],
+      "metroTextPatterns": [],
+      "rooms": 1,
+      "subType": "",
+      "complexPatterns": [],
+      "eoselia": false,
+      "erecovery": false
+    },
+    "title": "1-кімн. квартира на Салтівці | Харків Ріелтер",
+    "h1": "1-кімнатні квартири на Салтівці у Харкові",
+    "description": "Продаж 1-кімнатних квартир на Салтівці у Харкові з актуальними цінами та фото. Повний юридичний супровід, перевірка документів, єОселя та єВідновлення.",
+    "intro": "Добірка 1-кімнатних квартир на Салтівці. Поруч станції метро Салтівська, Студентська, Академіка Павлова та Академіка Барабашова, мікрорайони 520, 521, 522, 524, 602 та 605.",
+    "relatedPaths": [
+      "/kvartyry-saltivka",
+      "/1-kimnatni-kvartyry-harkiv",
+      "/orenda-kvartyr-saltivka",
+      "/flats"
+    ]
+  },
+  {
+    "path": "/2-kimnatni-kvartyry-saltivka",
+    "alternatePath": "/ru/2-komnatnye-kvartiry-saltovka",
+    "lang": "uk",
+    "group": "rooms_district",
+    "isCore": false,
+    "label": "2к Салтівка",
+    "deal": "sale",
+    "category": "apartment",
+    "districts": [
+      "Салтовка"
+    ],
+    "metroStations": [],
+    "subTypes": [
+      "rooms_2"
+    ],
+    "searchComplex": "",
+    "eoselia": false,
+    "erecovery": false,
+    "match": {
+      "regions": [
+        "Салтовка"
+      ],
+      "metroMregions": [],
+      "metroTextPatterns": [],
+      "rooms": 2,
+      "subType": "",
+      "complexPatterns": [],
+      "eoselia": false,
+      "erecovery": false
+    },
+    "title": "2-кімн. квартира на Салтівці | Харків Ріелтер",
+    "h1": "2-кімнатні квартири на Салтівці у Харкові",
+    "description": "Продаж 2-кімнатних квартир на Салтівці у Харкові з актуальними цінами та фото. Повний юридичний супровід, перевірка документів, єОселя та єВідновлення.",
+    "intro": "Добірка 2-кімнатних квартир на Салтівці. Поруч станції метро Салтівська, Студентська, Академіка Павлова та Академіка Барабашова, мікрорайони 520, 521, 522, 524, 602 та 605.",
+    "relatedPaths": [
+      "/kvartyry-saltivka",
+      "/2-kimnatni-kvartyry-harkiv",
+      "/orenda-kvartyr-saltivka",
+      "/flats"
+    ]
+  },
+  {
+    "path": "/3-kimnatni-kvartyry-saltivka",
+    "alternatePath": "/ru/3-komnatnye-kvartiry-saltovka",
+    "lang": "uk",
+    "group": "rooms_district",
+    "isCore": false,
+    "label": "3к Салтівка",
+    "deal": "sale",
+    "category": "apartment",
+    "districts": [
+      "Салтовка"
+    ],
+    "metroStations": [],
+    "subTypes": [
+      "rooms_3"
+    ],
+    "searchComplex": "",
+    "eoselia": false,
+    "erecovery": false,
+    "match": {
+      "regions": [
+        "Салтовка"
+      ],
+      "metroMregions": [],
+      "metroTextPatterns": [],
+      "rooms": 3,
+      "subType": "",
+      "complexPatterns": [],
+      "eoselia": false,
+      "erecovery": false
+    },
+    "title": "3-кімн. квартира на Салтівці | Харків Ріелтер",
+    "h1": "3-кімнатні квартири на Салтівці у Харкові",
+    "description": "Продаж 3-кімнатних квартир на Салтівці у Харкові з актуальними цінами та фото. Повний юридичний супровід, перевірка документів, єОселя та єВідновлення.",
+    "intro": "Добірка 3-кімнатних квартир на Салтівці. Поруч станції метро Салтівська, Студентська, Академіка Павлова та Академіка Барабашова, мікрорайони 520, 521, 522, 524, 602 та 605.",
+    "relatedPaths": [
+      "/kvartyry-saltivka",
+      "/3-kimnatni-kvartyry-harkiv",
+      "/orenda-kvartyr-saltivka",
+      "/flats"
+    ]
+  },
+  {
+    "path": "/1-kimnatni-kvartyry-centr",
+    "alternatePath": "/ru/1-komnatnye-kvartiry-centr",
+    "lang": "uk",
+    "group": "rooms_district",
+    "isCore": false,
+    "label": "1к Центр",
+    "deal": "sale",
+    "category": "apartment",
+    "districts": [
+      "Центр"
+    ],
+    "metroStations": [],
+    "subTypes": [
+      "rooms_1"
+    ],
+    "searchComplex": "",
+    "eoselia": false,
+    "erecovery": false,
+    "match": {
+      "regions": [
+        "Центр"
+      ],
+      "metroMregions": [],
+      "metroTextPatterns": [],
+      "rooms": 1,
+      "subType": "",
+      "complexPatterns": [],
+      "eoselia": false,
+      "erecovery": false
+    },
+    "title": "1-кімн. квартира в Центрі Харкова | Харків Ріелтер",
+    "h1": "1-кімнатні квартири в Центрі Харкова у Харкові",
+    "description": "Продаж 1-кімнатних квартир в Центрі Харкова у Харкові з актуальними цінами та фото. Повний юридичний супровід, перевірка документів, єОселя та єВідновлення.",
+    "intro": "Добірка 1-кімнатних квартир в Центрі Харкова. Вулиці Сумська, Пушкінська, Григорія Сковороди, просп. Науки, райони Нагірний, Держпром та метро Університет, Ярослава Мудрого, Історичний музей.",
+    "relatedPaths": [
+      "/kvartyry-centr",
+      "/1-kimnatni-kvartyry-harkiv",
+      "/orenda-kvartyr-centr",
+      "/flats"
+    ]
+  },
+  {
+    "path": "/2-kimnatni-kvartyry-centr",
+    "alternatePath": "/ru/2-komnatnye-kvartiry-centr",
+    "lang": "uk",
+    "group": "rooms_district",
+    "isCore": false,
+    "label": "2к Центр",
+    "deal": "sale",
+    "category": "apartment",
+    "districts": [
+      "Центр"
+    ],
+    "metroStations": [],
+    "subTypes": [
+      "rooms_2"
+    ],
+    "searchComplex": "",
+    "eoselia": false,
+    "erecovery": false,
+    "match": {
+      "regions": [
+        "Центр"
+      ],
+      "metroMregions": [],
+      "metroTextPatterns": [],
+      "rooms": 2,
+      "subType": "",
+      "complexPatterns": [],
+      "eoselia": false,
+      "erecovery": false
+    },
+    "title": "2-кімн. квартира в Центрі Харкова | Харків Ріелтер",
+    "h1": "2-кімнатні квартири в Центрі Харкова у Харкові",
+    "description": "Продаж 2-кімнатних квартир в Центрі Харкова у Харкові з актуальними цінами та фото. Повний юридичний супровід, перевірка документів, єОселя та єВідновлення.",
+    "intro": "Добірка 2-кімнатних квартир в Центрі Харкова. Вулиці Сумська, Пушкінська, Григорія Сковороди, просп. Науки, райони Нагірний, Держпром та метро Університет, Ярослава Мудрого, Історичний музей.",
+    "relatedPaths": [
+      "/kvartyry-centr",
+      "/2-kimnatni-kvartyry-harkiv",
+      "/orenda-kvartyr-centr",
+      "/flats"
+    ]
+  },
+  {
+    "path": "/3-kimnatni-kvartyry-centr",
+    "alternatePath": "/ru/3-komnatnye-kvartiry-centr",
+    "lang": "uk",
+    "group": "rooms_district",
+    "isCore": false,
+    "label": "3к Центр",
+    "deal": "sale",
+    "category": "apartment",
+    "districts": [
+      "Центр"
+    ],
+    "metroStations": [],
+    "subTypes": [
+      "rooms_3"
+    ],
+    "searchComplex": "",
+    "eoselia": false,
+    "erecovery": false,
+    "match": {
+      "regions": [
+        "Центр"
+      ],
+      "metroMregions": [],
+      "metroTextPatterns": [],
+      "rooms": 3,
+      "subType": "",
+      "complexPatterns": [],
+      "eoselia": false,
+      "erecovery": false
+    },
+    "title": "3-кімн. квартира в Центрі Харкова | Харків Ріелтер",
+    "h1": "3-кімнатні квартири в Центрі Харкова у Харкові",
+    "description": "Продаж 3-кімнатних квартир в Центрі Харкова у Харкові з актуальними цінами та фото. Повний юридичний супровід, перевірка документів, єОселя та єВідновлення.",
+    "intro": "Добірка 3-кімнатних квартир в Центрі Харкова. Вулиці Сумська, Пушкінська, Григорія Сковороди, просп. Науки, райони Нагірний, Держпром та метро Університет, Ярослава Мудрого, Історичний музей.",
+    "relatedPaths": [
+      "/kvartyry-centr",
+      "/3-kimnatni-kvartyry-harkiv",
+      "/orenda-kvartyr-centr",
+      "/flats"
+    ]
+  },
+  {
+    "path": "/1-kimnatni-kvartyry-novi-doma",
+    "alternatePath": "/ru/1-komnatnye-kvartiry-novye-doma",
+    "lang": "uk",
+    "group": "rooms_district",
+    "isCore": false,
+    "label": "1к Нові Будинки",
+    "deal": "sale",
+    "category": "apartment",
+    "districts": [
+      "Новые Дома"
+    ],
+    "metroStations": [],
+    "subTypes": [
+      "rooms_1"
+    ],
+    "searchComplex": "",
+    "eoselia": false,
+    "erecovery": false,
+    "match": {
+      "regions": [
+        "Новые Дома",
+        "Нов.Дома"
+      ],
+      "metroMregions": [],
+      "metroTextPatterns": [],
+      "rooms": 1,
+      "subType": "",
+      "complexPatterns": [],
+      "eoselia": false,
+      "erecovery": false
+    },
+    "title": "1-кімн. квартира на Нових Будинках | Харків Ріелтер",
+    "h1": "1-кімнатні квартири на Нових Будинках у Харкові",
+    "description": "Продаж 1-кімнатних квартир на Нових Будинках у Харкові з актуальними цінами та фото. Повний юридичний супровід, перевірка документів, єОселя та єВідновлення.",
+    "intro": "Добірка 1-кімнатних квартир на Нових Будинках. Зручний зелений район уздовж проспекту Героїв Харкова та бульвару Юр'єва біля станцій метро Палац Спорту та Армійська, а також ЖК Пролісок і ЖК Олімпійський.",
+    "relatedPaths": [
+      "/kvartyry-novi-doma",
+      "/1-kimnatni-kvartyry-harkiv",
+      "/orenda-kvartyr-novi-doma",
+      "/flats"
+    ]
+  },
+  {
+    "path": "/2-kimnatni-kvartyry-novi-doma",
+    "alternatePath": "/ru/2-komnatnye-kvartiry-novye-doma",
+    "lang": "uk",
+    "group": "rooms_district",
+    "isCore": false,
+    "label": "2к Нові Будинки",
+    "deal": "sale",
+    "category": "apartment",
+    "districts": [
+      "Новые Дома"
+    ],
+    "metroStations": [],
+    "subTypes": [
+      "rooms_2"
+    ],
+    "searchComplex": "",
+    "eoselia": false,
+    "erecovery": false,
+    "match": {
+      "regions": [
+        "Новые Дома",
+        "Нов.Дома"
+      ],
+      "metroMregions": [],
+      "metroTextPatterns": [],
+      "rooms": 2,
+      "subType": "",
+      "complexPatterns": [],
+      "eoselia": false,
+      "erecovery": false
+    },
+    "title": "2-кімн. квартира на Нових Будинках | Харків Ріелтер",
+    "h1": "2-кімнатні квартири на Нових Будинках у Харкові",
+    "description": "Продаж 2-кімнатних квартир на Нових Будинках у Харкові з актуальними цінами та фото. Повний юридичний супровід, перевірка документів, єОселя та єВідновлення.",
+    "intro": "Добірка 2-кімнатних квартир на Нових Будинках. Зручний зелений район уздовж проспекту Героїв Харкова та бульвару Юр'єва біля станцій метро Палац Спорту та Армійська, а також ЖК Пролісок і ЖК Олімпійський.",
+    "relatedPaths": [
+      "/kvartyry-novi-doma",
+      "/2-kimnatni-kvartyry-harkiv",
+      "/orenda-kvartyr-novi-doma",
+      "/flats"
+    ]
+  },
+  {
+    "path": "/3-kimnatni-kvartyry-novi-doma",
+    "alternatePath": "/ru/3-komnatnye-kvartiry-novye-doma",
+    "lang": "uk",
+    "group": "rooms_district",
+    "isCore": false,
+    "label": "3к Нові Будинки",
+    "deal": "sale",
+    "category": "apartment",
+    "districts": [
+      "Новые Дома"
+    ],
+    "metroStations": [],
+    "subTypes": [
+      "rooms_3"
+    ],
+    "searchComplex": "",
+    "eoselia": false,
+    "erecovery": false,
+    "match": {
+      "regions": [
+        "Новые Дома",
+        "Нов.Дома"
+      ],
+      "metroMregions": [],
+      "metroTextPatterns": [],
+      "rooms": 3,
+      "subType": "",
+      "complexPatterns": [],
+      "eoselia": false,
+      "erecovery": false
+    },
+    "title": "3-кімн. квартира на Нових Будинках | Харків Ріелтер",
+    "h1": "3-кімнатні квартири на Нових Будинках у Харкові",
+    "description": "Продаж 3-кімнатних квартир на Нових Будинках у Харкові з актуальними цінами та фото. Повний юридичний супровід, перевірка документів, єОселя та єВідновлення.",
+    "intro": "Добірка 3-кімнатних квартир на Нових Будинках. Зручний зелений район уздовж проспекту Героїв Харкова та бульвару Юр'єва біля станцій метро Палац Спорту та Армійська, а також ЖК Пролісок і ЖК Олімпійський.",
+    "relatedPaths": [
+      "/kvartyry-novi-doma",
+      "/3-kimnatni-kvartyry-harkiv",
+      "/orenda-kvartyr-novi-doma",
+      "/flats"
+    ]
+  },
+  {
+    "path": "/1-kimnatni-kvartyry-oleksiivka",
+    "alternatePath": "/ru/1-komnatnye-kvartiry-alekseevka",
+    "lang": "uk",
+    "group": "rooms_district",
+    "isCore": false,
+    "label": "1к Олексіївка",
+    "deal": "sale",
+    "category": "apartment",
+    "districts": [
+      "Алексеевка"
+    ],
+    "metroStations": [],
+    "subTypes": [
+      "rooms_1"
+    ],
+    "searchComplex": "",
+    "eoselia": false,
+    "erecovery": false,
+    "match": {
+      "regions": [
+        "Алексеевка"
+      ],
+      "metroMregions": [],
+      "metroTextPatterns": [],
+      "rooms": 1,
+      "subType": "",
+      "complexPatterns": [],
+      "eoselia": false,
+      "erecovery": false
+    },
+    "title": "1-кімн. квартира на Олексіївці | Харків Ріелтер",
+    "h1": "1-кімнатні квартири на Олексіївці у Харкові",
+    "description": "Продаж 1-кімнатних квартир на Олексіївці у Харкові з актуальними цінами та фото. Повний юридичний супровід, перевірка документів, єОселя та єВідновлення.",
+    "intro": "Добірка 1-кімнатних квартир на Олексіївці. Станції метро Перемога та Олексіївська, проспекти Перемоги та Людвіга Свободи, Олексіївський лісопарк, популярні чешки, польки та сучасні новобудови.",
+    "relatedPaths": [
+      "/kvartyry-oleksiivka",
+      "/1-kimnatni-kvartyry-harkiv",
+      "/orenda-kvartyr-oleksiivka",
+      "/flats"
+    ]
+  },
+  {
+    "path": "/2-kimnatni-kvartyry-oleksiivka",
+    "alternatePath": "/ru/2-komnatnye-kvartiry-alekseevka",
+    "lang": "uk",
+    "group": "rooms_district",
+    "isCore": false,
+    "label": "2к Олексіївка",
+    "deal": "sale",
+    "category": "apartment",
+    "districts": [
+      "Алексеевка"
+    ],
+    "metroStations": [],
+    "subTypes": [
+      "rooms_2"
+    ],
+    "searchComplex": "",
+    "eoselia": false,
+    "erecovery": false,
+    "match": {
+      "regions": [
+        "Алексеевка"
+      ],
+      "metroMregions": [],
+      "metroTextPatterns": [],
+      "rooms": 2,
+      "subType": "",
+      "complexPatterns": [],
+      "eoselia": false,
+      "erecovery": false
+    },
+    "title": "2-кімн. квартира на Олексіївці | Харків Ріелтер",
+    "h1": "2-кімнатні квартири на Олексіївці у Харкові",
+    "description": "Продаж 2-кімнатних квартир на Олексіївці у Харкові з актуальними цінами та фото. Повний юридичний супровід, перевірка документів, єОселя та єВідновлення.",
+    "intro": "Добірка 2-кімнатних квартир на Олексіївці. Станції метро Перемога та Олексіївська, проспекти Перемоги та Людвіга Свободи, Олексіївський лісопарк, популярні чешки, польки та сучасні новобудови.",
+    "relatedPaths": [
+      "/kvartyry-oleksiivka",
+      "/2-kimnatni-kvartyry-harkiv",
+      "/orenda-kvartyr-oleksiivka",
+      "/flats"
+    ]
+  },
+  {
+    "path": "/3-kimnatni-kvartyry-oleksiivka",
+    "alternatePath": "/ru/3-komnatnye-kvartiry-alekseevka",
+    "lang": "uk",
+    "group": "rooms_district",
+    "isCore": false,
+    "label": "3к Олексіївка",
+    "deal": "sale",
+    "category": "apartment",
+    "districts": [
+      "Алексеевка"
+    ],
+    "metroStations": [],
+    "subTypes": [
+      "rooms_3"
+    ],
+    "searchComplex": "",
+    "eoselia": false,
+    "erecovery": false,
+    "match": {
+      "regions": [
+        "Алексеевка"
+      ],
+      "metroMregions": [],
+      "metroTextPatterns": [],
+      "rooms": 3,
+      "subType": "",
+      "complexPatterns": [],
+      "eoselia": false,
+      "erecovery": false
+    },
+    "title": "3-кімн. квартира на Олексіївці | Харків Ріелтер",
+    "h1": "3-кімнатні квартири на Олексіївці у Харкові",
+    "description": "Продаж 3-кімнатних квартир на Олексіївці у Харкові з актуальними цінами та фото. Повний юридичний супровід, перевірка документів, єОселя та єВідновлення.",
+    "intro": "Добірка 3-кімнатних квартир на Олексіївці. Станції метро Перемога та Олексіївська, проспекти Перемоги та Людвіга Свободи, Олексіївський лісопарк, популярні чешки, польки та сучасні новобудови.",
+    "relatedPaths": [
+      "/kvartyry-oleksiivka",
+      "/3-kimnatni-kvartyry-harkiv",
+      "/orenda-kvartyr-oleksiivka",
+      "/flats"
+    ]
+  },
+  {
+    "path": "/1-kimnatni-kvartyry-pavlovo-pole",
+    "alternatePath": "/ru/1-komnatnye-kvartiry-pavlovo-pole",
+    "lang": "uk",
+    "group": "rooms_district",
+    "isCore": false,
+    "label": "1к Павлове Поле",
+    "deal": "sale",
+    "category": "apartment",
+    "districts": [
+      "Павлово Поле"
+    ],
+    "metroStations": [],
+    "subTypes": [
+      "rooms_1"
+    ],
+    "searchComplex": "",
+    "eoselia": false,
+    "erecovery": false,
+    "match": {
+      "regions": [
+        "Павлово Поле",
+        "П.Поле"
+      ],
+      "metroMregions": [],
+      "metroTextPatterns": [],
+      "rooms": 1,
+      "subType": "",
+      "complexPatterns": [],
+      "eoselia": false,
+      "erecovery": false
+    },
+    "title": "1-кімн. квартира на Павловому Полі | Харків Ріелтер",
+    "h1": "1-кімнатні квартири на Павловому Полі у Харкові",
+    "description": "Продаж 1-кімнатних квартир на Павловому Полі у Харкові з актуальними цінами та фото. Повний юридичний супровід, перевірка документів, єОселя та єВідновлення.",
+    "intro": "Добірка 1-кімнатних квартир на Павловому Полі. Район проспекту Науки та вулиці 23-го Серпня поруч зі станціями метро Ботанічний сад та 23 Серпня, Саржин яр, ліцеї та бізнес-центри.",
+    "relatedPaths": [
+      "/kvartyry-pavlovo-pole",
+      "/1-kimnatni-kvartyry-harkiv",
+      "/orenda-kvartyr-pavlovo-pole",
+      "/flats"
+    ]
+  },
+  {
+    "path": "/2-kimnatni-kvartyry-pavlovo-pole",
+    "alternatePath": "/ru/2-komnatnye-kvartiry-pavlovo-pole",
+    "lang": "uk",
+    "group": "rooms_district",
+    "isCore": false,
+    "label": "2к Павлове Поле",
+    "deal": "sale",
+    "category": "apartment",
+    "districts": [
+      "Павлово Поле"
+    ],
+    "metroStations": [],
+    "subTypes": [
+      "rooms_2"
+    ],
+    "searchComplex": "",
+    "eoselia": false,
+    "erecovery": false,
+    "match": {
+      "regions": [
+        "Павлово Поле",
+        "П.Поле"
+      ],
+      "metroMregions": [],
+      "metroTextPatterns": [],
+      "rooms": 2,
+      "subType": "",
+      "complexPatterns": [],
+      "eoselia": false,
+      "erecovery": false
+    },
+    "title": "2-кімн. квартира на Павловому Полі | Харків Ріелтер",
+    "h1": "2-кімнатні квартири на Павловому Полі у Харкові",
+    "description": "Продаж 2-кімнатних квартир на Павловому Полі у Харкові з актуальними цінами та фото. Повний юридичний супровід, перевірка документів, єОселя та єВідновлення.",
+    "intro": "Добірка 2-кімнатних квартир на Павловому Полі. Район проспекту Науки та вулиці 23-го Серпня поруч зі станціями метро Ботанічний сад та 23 Серпня, Саржин яр, ліцеї та бізнес-центри.",
+    "relatedPaths": [
+      "/kvartyry-pavlovo-pole",
+      "/2-kimnatni-kvartyry-harkiv",
+      "/orenda-kvartyr-pavlovo-pole",
+      "/flats"
+    ]
+  },
+  {
+    "path": "/3-kimnatni-kvartyry-pavlovo-pole",
+    "alternatePath": "/ru/3-komnatnye-kvartiry-pavlovo-pole",
+    "lang": "uk",
+    "group": "rooms_district",
+    "isCore": false,
+    "label": "3к Павлове Поле",
+    "deal": "sale",
+    "category": "apartment",
+    "districts": [
+      "Павлово Поле"
+    ],
+    "metroStations": [],
+    "subTypes": [
+      "rooms_3"
+    ],
+    "searchComplex": "",
+    "eoselia": false,
+    "erecovery": false,
+    "match": {
+      "regions": [
+        "Павлово Поле",
+        "П.Поле"
+      ],
+      "metroMregions": [],
+      "metroTextPatterns": [],
+      "rooms": 3,
+      "subType": "",
+      "complexPatterns": [],
+      "eoselia": false,
+      "erecovery": false
+    },
+    "title": "3-кімн. квартира на Павловому Полі | Харків Ріелтер",
+    "h1": "3-кімнатні квартири на Павловому Полі у Харкові",
+    "description": "Продаж 3-кімнатних квартир на Павловому Полі у Харкові з актуальними цінами та фото. Повний юридичний супровід, перевірка документів, єОселя та єВідновлення.",
+    "intro": "Добірка 3-кімнатних квартир на Павловому Полі. Район проспекту Науки та вулиці 23-го Серпня поруч зі станціями метро Ботанічний сад та 23 Серпня, Саржин яр, ліцеї та бізнес-центри.",
+    "relatedPaths": [
+      "/kvartyry-pavlovo-pole",
+      "/3-kimnatni-kvartyry-harkiv",
+      "/orenda-kvartyr-pavlovo-pole",
+      "/flats"
+    ]
+  },
+  {
+    "path": "/1-kimnatni-kvartyry-holodna-gora",
+    "alternatePath": "/ru/1-komnatnye-kvartiry-holodnaya-gora",
+    "lang": "uk",
+    "group": "rooms_district",
+    "isCore": false,
+    "label": "1к Холодна Гора",
+    "deal": "sale",
+    "category": "apartment",
+    "districts": [
+      "Хол.Гора"
+    ],
+    "metroStations": [],
+    "subTypes": [
+      "rooms_1"
+    ],
+    "searchComplex": "",
+    "eoselia": false,
+    "erecovery": false,
+    "match": {
+      "regions": [
+        "Хол.Гора"
+      ],
+      "metroMregions": [],
+      "metroTextPatterns": [],
+      "rooms": 1,
+      "subType": "",
+      "complexPatterns": [],
+      "eoselia": false,
+      "erecovery": false
+    },
+    "title": "1-кімн. квартира на Холодній Горі | Харків Ріелтер",
+    "h1": "1-кімнатні квартири на Холодній Горі у Харкові",
+    "description": "Продаж 1-кімнатних квартир на Холодній Горі у Харкові з актуальними цінами та фото. Повний юридичний супровід, перевірка документів, єОселя та єВідновлення.",
+    "intro": "Добірка 1-кімнатних квартир на Холодній Горі. Транспортний вузол західної частини Харкова уздовж вулиці Полтавський Шлях біля станції метро Холодна гора, ринок, ТРЦ та ЖК Казка.",
+    "relatedPaths": [
+      "/kvartyry-holodna-gora",
+      "/1-kimnatni-kvartyry-harkiv",
+      "/orenda-kvartyr-holodna-gora",
+      "/flats"
+    ]
+  },
+  {
+    "path": "/2-kimnatni-kvartyry-holodna-gora",
+    "alternatePath": "/ru/2-komnatnye-kvartiry-holodnaya-gora",
+    "lang": "uk",
+    "group": "rooms_district",
+    "isCore": false,
+    "label": "2к Холодна Гора",
+    "deal": "sale",
+    "category": "apartment",
+    "districts": [
+      "Хол.Гора"
+    ],
+    "metroStations": [],
+    "subTypes": [
+      "rooms_2"
+    ],
+    "searchComplex": "",
+    "eoselia": false,
+    "erecovery": false,
+    "match": {
+      "regions": [
+        "Хол.Гора"
+      ],
+      "metroMregions": [],
+      "metroTextPatterns": [],
+      "rooms": 2,
+      "subType": "",
+      "complexPatterns": [],
+      "eoselia": false,
+      "erecovery": false
+    },
+    "title": "2-кімн. квартира на Холодній Горі | Харків Ріелтер",
+    "h1": "2-кімнатні квартири на Холодній Горі у Харкові",
+    "description": "Продаж 2-кімнатних квартир на Холодній Горі у Харкові з актуальними цінами та фото. Повний юридичний супровід, перевірка документів, єОселя та єВідновлення.",
+    "intro": "Добірка 2-кімнатних квартир на Холодній Горі. Транспортний вузол західної частини Харкова уздовж вулиці Полтавський Шлях біля станції метро Холодна гора, ринок, ТРЦ та ЖК Казка.",
+    "relatedPaths": [
+      "/kvartyry-holodna-gora",
+      "/2-kimnatni-kvartyry-harkiv",
+      "/orenda-kvartyr-holodna-gora",
+      "/flats"
+    ]
+  },
+  {
+    "path": "/3-kimnatni-kvartyry-holodna-gora",
+    "alternatePath": "/ru/3-komnatnye-kvartiry-holodnaya-gora",
+    "lang": "uk",
+    "group": "rooms_district",
+    "isCore": false,
+    "label": "3к Холодна Гора",
+    "deal": "sale",
+    "category": "apartment",
+    "districts": [
+      "Хол.Гора"
+    ],
+    "metroStations": [],
+    "subTypes": [
+      "rooms_3"
+    ],
+    "searchComplex": "",
+    "eoselia": false,
+    "erecovery": false,
+    "match": {
+      "regions": [
+        "Хол.Гора"
+      ],
+      "metroMregions": [],
+      "metroTextPatterns": [],
+      "rooms": 3,
+      "subType": "",
+      "complexPatterns": [],
+      "eoselia": false,
+      "erecovery": false
+    },
+    "title": "3-кімн. квартира на Холодній Горі | Харків Ріелтер",
+    "h1": "3-кімнатні квартири на Холодній Горі у Харкові",
+    "description": "Продаж 3-кімнатних квартир на Холодній Горі у Харкові з актуальними цінами та фото. Повний юридичний супровід, перевірка документів, єОселя та єВідновлення.",
+    "intro": "Добірка 3-кімнатних квартир на Холодній Горі. Транспортний вузол західної частини Харкова уздовж вулиці Полтавський Шлях біля станції метро Холодна гора, ринок, ТРЦ та ЖК Казка.",
+    "relatedPaths": [
+      "/kvartyry-holodna-gora",
+      "/3-kimnatni-kvartyry-harkiv",
+      "/orenda-kvartyr-holodna-gora",
+      "/flats"
+    ]
+  },
+  {
+    "path": "/kvartyry-metro-studentska",
+    "alternatePath": "/ru/kvartiry-metro-studencheskaya",
+    "lang": "uk",
+    "group": "metro",
+    "isCore": false,
+    "label": "м. Студентська",
+    "deal": "sale",
+    "category": "apartment",
+    "districts": [],
+    "metroStations": [
+      "Студенческая"
+    ],
+    "subTypes": [],
+    "searchComplex": "",
+    "eoselia": false,
+    "erecovery": false,
+    "match": {
+      "regions": [],
+      "metroMregions": [
+        "522",
+        "520",
+        "521"
+      ],
+      "metroTextPatterns": [
+        "студенческ",
+        "студентськ"
+      ],
+      "rooms": 0,
+      "subType": "",
+      "complexPatterns": [],
+      "eoselia": false,
+      "erecovery": false
+    },
+    "title": "Квартири біля м. Студентська, Харків | Харків Ріелтер",
+    "h1": "Квартири біля метро Студентська у Харкові",
+    "description": "Актуальні квартири на продаж у пішій доступності до станції метро Студентська у Харкові. Перевірені документи та реальні фото.",
+    "intro": "Пропозиції нерухомості біля станції метро «Студентська» — Салтівська лінія (Салтівка, 520, 521, 522 мікрорайони). Зручна транспортна доступність та висока ліквідність житла.",
+    "relatedPaths": [
+      "/flats",
+      "/kvartyry-saltivka",
+      "/kvartyry-oleksiivka",
+      "/kvartyry-centr",
+      "/1-kimnatni-kvartyry-harkiv"
+    ]
+  },
+  {
+    "path": "/kvartyry-metro-akademika-pavlova",
+    "alternatePath": "/ru/kvartiry-metro-akademika-pavlova",
+    "lang": "uk",
+    "group": "metro",
+    "isCore": false,
+    "label": "м. Академіка Павлова",
+    "deal": "sale",
+    "category": "apartment",
+    "districts": [],
+    "metroStations": [
+      "Академика Павлова"
+    ],
+    "subTypes": [],
+    "searchComplex": "",
+    "eoselia": false,
+    "erecovery": false,
+    "match": {
+      "regions": [],
+      "metroMregions": [],
+      "metroTextPatterns": [
+        "ак. павлова",
+        "ак.павлова",
+        "академика павлова",
+        "академіка павлова"
+      ],
+      "rooms": 0,
+      "subType": "",
+      "complexPatterns": [],
+      "eoselia": false,
+      "erecovery": false
+    },
+    "title": "Квартири біля м. Академіка Павлова, Харків | Харків Ріелтер",
+    "h1": "Квартири біля метро Академіка Павлова у Харкові",
+    "description": "Актуальні квартири на продаж у пішій доступності до станції метро Академіка Павлова у Харкові. Перевірені документи та реальні фото.",
+    "intro": "Пропозиції нерухомості біля станції метро «Академіка Павлова» — Салтівська лінія (Салтівка, 520, 522, 608 мікрорайони). Зручна транспортна доступність та висока ліквідність житла.",
+    "relatedPaths": [
+      "/flats",
+      "/kvartyry-saltivka",
+      "/kvartyry-oleksiivka",
+      "/kvartyry-centr",
+      "/1-kimnatni-kvartyry-harkiv"
+    ]
+  },
+  {
+    "path": "/kvartyry-metro-saltivska",
+    "alternatePath": "/ru/kvartiry-metro-saltovskaya",
+    "lang": "uk",
+    "group": "metro",
+    "isCore": false,
+    "label": "м. Салтівська (Героїв Праці)",
+    "deal": "sale",
+    "category": "apartment",
+    "districts": [],
+    "metroStations": [
+      "Салтовская"
+    ],
+    "subTypes": [],
+    "searchComplex": "",
+    "eoselia": false,
+    "erecovery": false,
+    "match": {
+      "regions": [],
+      "metroMregions": [
+        "524",
+        "608"
+      ],
+      "metroTextPatterns": [
+        "героев труда",
+        "героїв праці",
+        "м. салтовск",
+        "м. салтівськ",
+        "м.салтовск",
+        "м.салтівськ"
+      ],
+      "rooms": 0,
+      "subType": "",
+      "complexPatterns": [],
+      "eoselia": false,
+      "erecovery": false
+    },
+    "title": "Квартири біля м. Салтівська, Харків | Харків Ріелтер",
+    "h1": "Квартири біля метро Салтівська (Героїв Праці) у Харкові",
+    "description": "Актуальні квартири на продаж у пішій доступності до станції метро Салтівська (Героїв Праці) у Харкові. Перевірені документи та реальні фото.",
+    "intro": "Пропозиції нерухомості біля станції метро «Салтівська (Героїв Праці)» — Салтівська лінія (Салтівка, ТРЦ Караван/Дафі, 524, 608 м/р). Зручна транспортна доступність та висока ліквідність житла.",
+    "relatedPaths": [
+      "/flats",
+      "/kvartyry-saltivka",
+      "/kvartyry-oleksiivka",
+      "/kvartyry-centr",
+      "/1-kimnatni-kvartyry-harkiv"
+    ]
+  },
+  {
+    "path": "/kvartyry-metro-barabashova",
+    "alternatePath": "/ru/kvartiry-metro-barabashova",
+    "lang": "uk",
+    "group": "metro",
+    "isCore": false,
+    "label": "м. Академіка Барабашова",
+    "deal": "sale",
+    "category": "apartment",
+    "districts": [],
+    "metroStations": [
+      "Академика Барабашова"
+    ],
+    "subTypes": [],
+    "searchComplex": "",
+    "eoselia": false,
+    "erecovery": false,
+    "match": {
+      "regions": [],
+      "metroMregions": [],
+      "metroTextPatterns": [
+        "барабашов"
+      ],
+      "rooms": 0,
+      "subType": "",
+      "complexPatterns": [],
+      "eoselia": false,
+      "erecovery": false
+    },
+    "title": "Квартири біля м. Академіка Барабашова, Харків | Харків Ріелтер",
+    "h1": "Квартири біля метро Академіка Барабашова у Харкові",
+    "description": "Актуальні квартири на продаж у пішій доступності до станції метро Академіка Барабашова у Харкові. Перевірені документи та реальні фото.",
+    "intro": "Пропозиції нерухомості біля станції метро «Академіка Барабашова» — Салтівська лінія (Ювілейний просп., Стара Салтівка, 602–605 м/р). Зручна транспортна доступність та висока ліквідність житла.",
+    "relatedPaths": [
+      "/flats",
+      "/kvartyry-saltivka",
+      "/kvartyry-oleksiivka",
+      "/kvartyry-centr",
+      "/1-kimnatni-kvartyry-harkiv"
+    ]
+  },
+  {
+    "path": "/kvartyry-metro-palats-sportu",
+    "alternatePath": "/ru/kvartiry-metro-dvorec-sporta",
+    "lang": "uk",
+    "group": "metro",
+    "isCore": false,
+    "label": "м. Палац Спорту",
+    "deal": "sale",
+    "category": "apartment",
+    "districts": [],
+    "metroStations": [
+      "Дворец Спорта"
+    ],
+    "subTypes": [],
+    "searchComplex": "",
+    "eoselia": false,
+    "erecovery": false,
+    "match": {
+      "regions": [],
+      "metroMregions": [
+        "Дв.Спорта"
+      ],
+      "metroTextPatterns": [
+        "дв.спорта",
+        "дворец спорта",
+        "палац спорту"
+      ],
+      "rooms": 0,
+      "subType": "",
+      "complexPatterns": [],
+      "eoselia": false,
+      "erecovery": false
+    },
+    "title": "Квартири біля м. Палац Спорту, Харків | Харків Ріелтер",
+    "h1": "Квартири біля метро Палац Спорту у Харкові",
+    "description": "Актуальні квартири на продаж у пішій доступності до станції метро Палац Спорту у Харкові. Перевірені документи та реальні фото.",
+    "intro": "Пропозиції нерухомості біля станції метро «Палац Спорту» — Холодногірсько-Заводська лінія (Нові Будинки, просп. Петра Григоренка). Зручна транспортна доступність та висока ліквідність житла.",
+    "relatedPaths": [
+      "/flats",
+      "/kvartyry-saltivka",
+      "/kvartyry-oleksiivka",
+      "/kvartyry-centr",
+      "/1-kimnatni-kvartyry-harkiv"
+    ]
+  },
+  {
+    "path": "/kvartyry-metro-htz",
+    "alternatePath": "/ru/kvartiry-metro-htz",
+    "lang": "uk",
+    "group": "metro",
+    "isCore": false,
+    "label": "м. Тракторний завод (ХТЗ)",
+    "deal": "sale",
+    "category": "apartment",
+    "districts": [],
+    "metroStations": [
+      "Тракторный завод"
+    ],
+    "subTypes": [],
+    "searchComplex": "",
+    "eoselia": false,
+    "erecovery": false,
+    "match": {
+      "regions": [],
+      "metroMregions": [
+        "м.ХТЗ"
+      ],
+      "metroTextPatterns": [
+        "м.хтз",
+        "м. хтз",
+        "тракторный завод",
+        "тракторний завод"
+      ],
+      "rooms": 0,
+      "subType": "",
+      "complexPatterns": [],
+      "eoselia": false,
+      "erecovery": false
+    },
+    "title": "Квартири біля м. Тракторний завод, Харків | Харків Ріелтер",
+    "h1": "Квартири біля метро Тракторний завод (ХТЗ) у Харкові",
+    "description": "Актуальні квартири на продаж у пішій доступності до станції метро Тракторний завод (ХТЗ) у Харкові. Перевірені документи та реальні фото.",
+    "intro": "Пропозиції нерухомості біля станції метро «Тракторний завод (ХТЗ)» — Холодногірсько-Заводська лінія (район ХТЗ, просп. Олександрівський). Зручна транспортна доступність та висока ліквідність житла.",
+    "relatedPaths": [
+      "/flats",
+      "/kvartyry-saltivka",
+      "/kvartyry-oleksiivka",
+      "/kvartyry-centr",
+      "/1-kimnatni-kvartyry-harkiv"
+    ]
+  },
+  {
+    "path": "/kvartyry-metro-holodna-gora",
+    "alternatePath": "/ru/kvartiry-metro-holodnaya-gora",
+    "lang": "uk",
+    "group": "metro",
+    "isCore": false,
+    "label": "м. Холодна гора",
+    "deal": "sale",
+    "category": "apartment",
+    "districts": [],
+    "metroStations": [
+      "Холодная гора"
+    ],
+    "subTypes": [],
+    "searchComplex": "",
+    "eoselia": false,
+    "erecovery": false,
+    "match": {
+      "regions": [],
+      "metroMregions": [],
+      "metroTextPatterns": [
+        "холодная гора",
+        "холодна гора",
+        "х.гора"
+      ],
+      "rooms": 0,
+      "subType": "",
+      "complexPatterns": [],
+      "eoselia": false,
+      "erecovery": false
+    },
+    "title": "Квартири біля м. Холодна гора, Харків | Харків Ріелтер",
+    "h1": "Квартири біля метро Холодна гора у Харкові",
+    "description": "Актуальні квартири на продаж у пішій доступності до станції метро Холодна гора у Харкові. Перевірені документи та реальні фото.",
+    "intro": "Пропозиції нерухомості біля станції метро «Холодна гора» — Холодногірсько-Заводська лінія (Полтавський Шлях, ЖК Казка). Зручна транспортна доступність та висока ліквідність житла.",
+    "relatedPaths": [
+      "/flats",
+      "/kvartyry-saltivka",
+      "/kvartyry-oleksiivka",
+      "/kvartyry-centr",
+      "/1-kimnatni-kvartyry-harkiv"
+    ]
+  },
+  {
+    "path": "/kvartyry-metro-peremoga",
+    "alternatePath": "/ru/kvartiry-metro-pobeda",
+    "lang": "uk",
+    "group": "metro",
+    "isCore": false,
+    "label": "м. Перемога",
+    "deal": "sale",
+    "category": "apartment",
+    "districts": [],
+    "metroStations": [
+      "Победа"
+    ],
+    "subTypes": [],
+    "searchComplex": "",
+    "eoselia": false,
+    "erecovery": false,
+    "match": {
+      "regions": [],
+      "metroMregions": [],
+      "metroTextPatterns": [
+        "пр. победы",
+        "просп. победы",
+        "перемог",
+        "м. победа",
+        "м.победа"
+      ],
+      "rooms": 0,
+      "subType": "",
+      "complexPatterns": [],
+      "eoselia": false,
+      "erecovery": false
+    },
+    "title": "Квартири біля м. Перемога, Харків | Харків Ріелтер",
+    "h1": "Квартири біля метро Перемога у Харкові",
+    "description": "Актуальні квартири на продаж у пішій доступності до станції метро Перемога у Харкові. Перевірені документи та реальні фото.",
+    "intro": "Пропозиції нерухомості біля станції метро «Перемога» — Олексіївська лінія (просп. Перемоги, Людвіга Свободи, Олексіївка). Зручна транспортна доступність та висока ліквідність житла.",
+    "relatedPaths": [
+      "/flats",
+      "/kvartyry-saltivka",
+      "/kvartyry-oleksiivka",
+      "/kvartyry-centr",
+      "/1-kimnatni-kvartyry-harkiv"
+    ]
+  },
+  {
+    "path": "/kvartyry-metro-23-serpnia",
+    "alternatePath": "/ru/kvartiry-metro-23-avgusta",
+    "lang": "uk",
+    "group": "metro",
+    "isCore": false,
+    "label": "м. 23 Серпня",
+    "deal": "sale",
+    "category": "apartment",
+    "districts": [],
+    "metroStations": [
+      "23 Августа"
+    ],
+    "subTypes": [],
+    "searchComplex": "",
+    "eoselia": false,
+    "erecovery": false,
+    "match": {
+      "regions": [],
+      "metroMregions": [],
+      "metroTextPatterns": [
+        "23 августа",
+        "23 серпня"
+      ],
+      "rooms": 0,
+      "subType": "",
+      "complexPatterns": [],
+      "eoselia": false,
+      "erecovery": false
+    },
+    "title": "Квартири біля м. 23 Серпня, Харків | Харків Ріелтер",
+    "h1": "Квартири біля метро 23 Серпня у Харкові",
+    "description": "Актуальні квартири на продаж у пішій доступності до станції метро 23 Серпня у Харкові. Перевірені документи та реальні фото.",
+    "intro": "Пропозиції нерухомості біля станції метро «23 Серпня» — Олексіївська лінія (Павлове Поле, вул. 23-го Серпня). Зручна транспортна доступність та висока ліквідність житла.",
+    "relatedPaths": [
+      "/flats",
+      "/kvartyry-saltivka",
+      "/kvartyry-oleksiivka",
+      "/kvartyry-centr",
+      "/1-kimnatni-kvartyry-harkiv"
+    ]
+  },
+  {
+    "path": "/kvartyry-metro-tsentralnyi-rynok",
+    "alternatePath": "/ru/kvartiry-metro-centralnyj-rynok",
+    "lang": "uk",
+    "group": "metro",
+    "isCore": false,
+    "label": "м. Центральний ринок",
+    "deal": "sale",
+    "category": "apartment",
+    "districts": [],
+    "metroStations": [
+      "Центральный рынок"
+    ],
+    "subTypes": [],
+    "searchComplex": "",
+    "eoselia": false,
+    "erecovery": false,
+    "match": {
+      "regions": [],
+      "metroMregions": [],
+      "metroTextPatterns": [
+        "центр.рынок",
+        "центральный рынок",
+        "центральний ринок"
+      ],
+      "rooms": 0,
+      "subType": "",
+      "complexPatterns": [],
+      "eoselia": false,
+      "erecovery": false
+    },
+    "title": "Квартири біля м. Центральний ринок, Харків | Харків Ріелтер",
+    "h1": "Квартири біля метро Центральний ринок у Харкові",
+    "description": "Актуальні квартири на продаж у пішій доступності до станції метро Центральний ринок у Харкові. Перевірені документи та реальні фото.",
+    "intro": "Пропозиції нерухомості біля станції метро «Центральний ринок» — Холодногірсько-Заводська лінія (вул. Клочківська, Лопанська набережна). Зручна транспортна доступність та висока ліквідність житла.",
+    "relatedPaths": [
+      "/flats",
+      "/kvartyry-saltivka",
+      "/kvartyry-oleksiivka",
+      "/kvartyry-centr",
+      "/1-kimnatni-kvartyry-harkiv"
+    ]
+  },
+  {
+    "path": "/kvartyry-metro-naukova",
+    "alternatePath": "/ru/kvartiry-metro-nauchnaya",
+    "lang": "uk",
+    "group": "metro",
+    "isCore": false,
+    "label": "м. Наукова",
+    "deal": "sale",
+    "category": "apartment",
+    "districts": [],
+    "metroStations": [
+      "Научная"
+    ],
+    "subTypes": [],
+    "searchComplex": "",
+    "eoselia": false,
+    "erecovery": false,
+    "match": {
+      "regions": [],
+      "metroMregions": [],
+      "metroTextPatterns": [
+        "научная",
+        "наукова"
+      ],
+      "rooms": 0,
+      "subType": "",
+      "complexPatterns": [],
+      "eoselia": false,
+      "erecovery": false
+    },
+    "title": "Квартири біля м. Наукова, Харків | Харків Ріелтер",
+    "h1": "Квартири біля метро Наукова у Харкові",
+    "description": "Актуальні квартири на продаж у пішій доступності до станції метро Наукова у Харкові. Перевірені документи та реальні фото.",
+    "intro": "Пропозиції нерухомості біля станції метро «Наукова» — Олексіївська лінія (просп. Науки, Шатилівка, Центр). Зручна транспортна доступність та висока ліквідність житла.",
+    "relatedPaths": [
+      "/flats",
+      "/kvartyry-saltivka",
+      "/kvartyry-oleksiivka",
+      "/kvartyry-centr",
+      "/1-kimnatni-kvartyry-harkiv"
+    ]
+  },
+  {
+    "path": "/kvartyry-metro-maselskogo",
+    "alternatePath": "/ru/kvartiry-metro-maselskogo",
+    "lang": "uk",
+    "group": "metro",
+    "isCore": false,
+    "label": "м. ім. О.С. Масельського",
+    "deal": "sale",
+    "category": "apartment",
+    "districts": [],
+    "metroStations": [
+      "Им. А. С. Масельского"
+    ],
+    "subTypes": [],
+    "searchComplex": "",
+    "eoselia": false,
+    "erecovery": false,
+    "match": {
+      "regions": [],
+      "metroMregions": [],
+      "metroTextPatterns": [
+        "масельского",
+        "масельського"
+      ],
+      "rooms": 0,
+      "subType": "",
+      "complexPatterns": [],
+      "eoselia": false,
+      "erecovery": false
+    },
+    "title": "Квартири біля м. Масельського, Харків | Харків Ріелтер",
+    "h1": "Квартири біля метро ім. О.С. Масельського у Харкові",
+    "description": "Актуальні квартири на продаж у пішій доступності до станції метро ім. О.С. Масельського у Харкові. Перевірені документи та реальні фото.",
+    "intro": "Пропозиції нерухомості біля станції метро «ім. О.С. Масельського» — Холодногірсько-Заводська лінія (Нові Будинки / ХТЗ, просп. Героїв Харкова). Зручна транспортна доступність та висока ліквідність житла.",
+    "relatedPaths": [
+      "/flats",
+      "/kvartyry-saltivka",
+      "/kvartyry-oleksiivka",
+      "/kvartyry-centr",
+      "/1-kimnatni-kvartyry-harkiv"
+    ]
+  },
+  {
+    "path": "/kvartyry-metro-oleksiivska",
+    "alternatePath": "/ru/kvartiry-metro-alekseevskaya",
+    "lang": "uk",
+    "group": "metro",
+    "isCore": false,
+    "label": "м. Олексіївська",
+    "deal": "sale",
+    "category": "apartment",
+    "districts": [],
+    "metroStations": [
+      "Алексеевская"
+    ],
+    "subTypes": [],
+    "searchComplex": "",
+    "eoselia": false,
+    "erecovery": false,
+    "match": {
+      "regions": [],
+      "metroMregions": [],
+      "metroTextPatterns": [
+        "м.алексеевская",
+        "м. алексеевская",
+        "м.олексіївська",
+        "м. олексіївська"
+      ],
+      "rooms": 0,
+      "subType": "",
+      "complexPatterns": [],
+      "eoselia": false,
+      "erecovery": false
+    },
+    "title": "Квартири біля м. Олексіївська, Харків | Харків Ріелтер",
+    "h1": "Квартири біля метро Олексіївська у Харкові",
+    "description": "Актуальні квартири на продаж у пішій доступності до станції метро Олексіївська у Харкові. Перевірені документи та реальні фото.",
+    "intro": "Пропозиції нерухомості біля станції метро «Олексіївська» — Олексіївська лінія (Олексіївка, просп. Людвіга Свободи). Зручна транспортна доступність та висока ліквідність житла.",
+    "relatedPaths": [
+      "/flats",
+      "/kvartyry-saltivka",
+      "/kvartyry-oleksiivka",
+      "/kvartyry-centr",
+      "/1-kimnatni-kvartyry-harkiv"
+    ]
+  },
+  {
+    "path": "/kvartyry-metro-botanichnyi-sad",
+    "alternatePath": "/ru/kvartiry-metro-botanicheskij-sad",
+    "lang": "uk",
+    "group": "metro",
+    "isCore": false,
+    "label": "м. Ботанічний сад",
+    "deal": "sale",
+    "category": "apartment",
+    "districts": [],
+    "metroStations": [
+      "Ботанический сад"
+    ],
+    "subTypes": [],
+    "searchComplex": "",
+    "eoselia": false,
+    "erecovery": false,
+    "match": {
+      "regions": [],
+      "metroMregions": [],
+      "metroTextPatterns": [
+        "ботан.сад",
+        "ботанический сад",
+        "ботанічний сад"
+      ],
+      "rooms": 0,
+      "subType": "",
+      "complexPatterns": [],
+      "eoselia": false,
+      "erecovery": false
+    },
+    "title": "Квартири біля м. Ботанічний сад, Харків | Харків Ріелтер",
+    "h1": "Квартири біля метро Ботанічний сад у Харкові",
+    "description": "Актуальні квартири на продаж у пішій доступності до станції метро Ботанічний сад у Харкові. Перевірені документи та реальні фото.",
+    "intro": "Пропозиції нерухомості біля станції метро «Ботанічний сад» — Олексіївська лінія (Павлове Поле, Саржин яр, вул. Отакара Яроша). Зручна транспортна доступність та висока ліквідність житла.",
+    "relatedPaths": [
+      "/flats",
+      "/kvartyry-saltivka",
+      "/kvartyry-oleksiivka",
+      "/kvartyry-centr",
+      "/1-kimnatni-kvartyry-harkiv"
+    ]
+  },
+  {
+    "path": "/kvartyry-metro-zahysnykiv-ukrainy",
+    "alternatePath": "/ru/kvartiry-metro-zashchitnikov-ukrainy",
+    "lang": "uk",
+    "group": "metro",
+    "isCore": false,
+    "label": "м. Захисників України",
+    "deal": "sale",
+    "category": "apartment",
+    "districts": [],
+    "metroStations": [
+      "Защитников Украины"
+    ],
+    "subTypes": [],
+    "searchComplex": "",
+    "eoselia": false,
+    "erecovery": false,
+    "match": {
+      "regions": [],
+      "metroMregions": [],
+      "metroTextPatterns": [
+        "пл.восстания",
+        "защитников украины",
+        "захисників україни"
+      ],
+      "rooms": 0,
+      "subType": "",
+      "complexPatterns": [],
+      "eoselia": false,
+      "erecovery": false
+    },
+    "title": "Квартири біля м. Захисників України, Харків | Харків Ріелтер",
+    "h1": "Квартири біля метро Захисників України у Харкові",
+    "description": "Актуальні квартири на продаж у пішій доступності до станції метро Захисників України у Харкові. Перевірені документи та реальні фото.",
+    "intro": "Пропозиції нерухомості біля станції метро «Захисників України» — Олексіївська лінія (Кінний ринок, просп. Героїв Харкова). Зручна транспортна доступність та висока ліквідність житла.",
+    "relatedPaths": [
+      "/flats",
+      "/kvartyry-saltivka",
+      "/kvartyry-oleksiivka",
+      "/kvartyry-centr",
+      "/1-kimnatni-kvartyry-harkiv"
+    ]
+  },
+  {
+    "path": "/kvartyry-eoselia-harkiv",
+    "alternatePath": "/ru/kvartiry-eoselya-harkov",
+    "lang": "uk",
+    "group": "programs",
+    "isCore": false,
+    "label": "Квартири під єОселя",
+    "deal": "sale",
+    "category": "apartment",
+    "districts": [],
+    "metroStations": [],
+    "subTypes": [],
+    "searchComplex": "",
+    "eoselia": true,
+    "erecovery": false,
+    "match": {
+      "regions": [],
+      "metroMregions": [],
+      "metroTextPatterns": [],
+      "rooms": 0,
+      "subType": "",
+      "complexPatterns": [],
+      "eoselia": true,
+      "erecovery": false
+    },
+    "title": "Квартири під єОселя у Харкові (3%, 7%) | Харків Ріелтер",
+    "h1": "Квартири у Харкові під іпотеку єОселя 3% і 7%",
+    "description": "Перевірена база квартир у Харкові, які підходять під державну іпотеку єОселя під 3% та 7%. Акредитовані об'єкти та повний супровід банківської угоди.",
+    "intro": "Усі квартири в цьому розділі проходять за вимогами державної програми «єОселя» (вік будинку, право власності, готовність власника до безготівкового розрахунку).",
+    "relatedPaths": [
+      "/eoselia",
+      "/kvartyry-evidnovlennya-harkiv",
+      "/evidnovlennya",
+      "/flats"
+    ]
+  },
+  {
+    "path": "/kvartyry-evidnovlennya-harkiv",
+    "alternatePath": "/ru/kvartiry-evidnovlennya-harkov",
+    "lang": "uk",
+    "group": "programs",
+    "isCore": false,
+    "label": "Житло за єВідновлення",
+    "deal": "sale",
+    "category": "apartment",
+    "districts": [],
+    "metroStations": [],
+    "subTypes": [],
+    "searchComplex": "",
+    "eoselia": false,
+    "erecovery": true,
+    "match": {
+      "regions": [],
+      "metroMregions": [],
+      "metroTextPatterns": [],
+      "rooms": 0,
+      "subType": "",
+      "complexPatterns": [],
+      "eoselia": false,
+      "erecovery": true
+    },
+    "title": "Квартири за єВідновлення у Харкові | Харків Ріелтер",
+    "h1": "Квартири у Харкові за програмою єВідновлення",
+    "description": "Понад 2 000 перевірених квартир у Харкові під житловий сертифікат єВідновлення в Дії. Бронювання коштів, перевірка документів та нотаріальна угода.",
+    "intro": "Власники об'єктів у цій добірці підтвердили готовність до продажу житла за житловим сертифікатом єВідновлення з бронюванням коштів через Дію.",
+    "relatedPaths": [
+      "/evidnovlennya",
+      "/kvartyry-eoselia-harkiv",
+      "/kvartyry-saltivka",
+      "/kvartyry-novi-doma",
+      "/flats"
+    ]
+  },
+  {
+    "path": "/kvartyry-zhk-myru-3",
+    "alternatePath": "/ru/kvartiry-zhk-mira-3",
+    "lang": "uk",
+    "group": "complex",
+    "isCore": false,
+    "label": "ЖК Миру-3",
+    "deal": "sale",
+    "category": "apartment",
+    "districts": [],
+    "metroStations": [],
+    "subTypes": [],
+    "searchComplex": "ЖК Миру-3",
+    "eoselia": false,
+    "erecovery": false,
+    "match": {
+      "regions": [],
+      "metroMregions": [],
+      "metroTextPatterns": [],
+      "rooms": 0,
+      "subType": "",
+      "complexPatterns": [
+        "мира-3",
+        "мира 3",
+        "миру-3",
+        "миру 3",
+        "жк мира",
+        "жк миру"
+      ],
+      "eoselia": false,
+      "erecovery": false
+    },
+    "title": "Купити квартиру в ЖК Миру-3, Харків | Харків Ріелтер",
+    "h1": "Квартири в ЖК Миру-3, Харків",
+    "description": "Актуальний продаж квартир у ЖК Миру-3 у Харкові: в будівельному стані та з ремонтом. Реальні ціни, поверхи та юридичний супровід.",
+    "intro": "ЖК Миру-3 — новобудова біля метро Індустріальна та ХТЗ (вул. Миру) від надійного забудовника «Житлобуд-1».",
+    "relatedPaths": [
+      "/flats",
+      "/kvartyry-eoselia-harkiv",
+      "/kvartyry-evidnovlennya-harkiv",
+      "/kvartyry-zhk-levada",
+      "/kvartyry-zhk-prolisok"
+    ]
+  },
+  {
+    "path": "/kvartyry-zhk-kazka",
+    "alternatePath": "/ru/kvartiry-zhk-skazka",
+    "lang": "uk",
+    "group": "complex",
+    "isCore": false,
+    "label": "ЖК Казка",
+    "deal": "sale",
+    "category": "apartment",
+    "districts": [],
+    "metroStations": [],
+    "subTypes": [],
+    "searchComplex": "ЖК Казка",
+    "eoselia": false,
+    "erecovery": false,
+    "match": {
+      "regions": [],
+      "metroMregions": [],
+      "metroTextPatterns": [],
+      "rooms": 0,
+      "subType": "",
+      "complexPatterns": [
+        "казка",
+        "сказка"
+      ],
+      "eoselia": false,
+      "erecovery": false
+    },
+    "title": "Купити квартиру в ЖК Казка, Харків | Харків Ріелтер",
+    "h1": "Квартири в ЖК Казка, Харків",
+    "description": "Актуальний продаж квартир у ЖК Казка у Харкові: в будівельному стані та з ремонтом. Реальні ціни, поверхи та юридичний супровід.",
+    "intro": "ЖК Казка — житловий комплекс у районі Холодної Гори (вул. Полтавський Шлях, 184) в пішій доступності до метро.",
+    "relatedPaths": [
+      "/flats",
+      "/kvartyry-eoselia-harkiv",
+      "/kvartyry-evidnovlennya-harkiv",
+      "/kvartyry-zhk-levada",
+      "/kvartyry-zhk-prolisok"
+    ]
+  },
+  {
+    "path": "/kvartyry-zhk-ptashka",
+    "alternatePath": "/ru/kvartiry-zhk-ptashka",
+    "lang": "uk",
+    "group": "complex",
+    "isCore": false,
+    "label": "ЖК Пташка",
+    "deal": "sale",
+    "category": "apartment",
+    "districts": [],
+    "metroStations": [],
+    "subTypes": [],
+    "searchComplex": "ЖК Пташка",
+    "eoselia": false,
+    "erecovery": false,
+    "match": {
+      "regions": [],
+      "metroMregions": [],
+      "metroTextPatterns": [],
+      "rooms": 0,
+      "subType": "",
+      "complexPatterns": [
+        "пташка"
+      ],
+      "eoselia": false,
+      "erecovery": false
+    },
+    "title": "Купити квартиру в ЖК Пташка, Харків | Харків Ріелтер",
+    "h1": "Квартири в ЖК Пташка, Харків",
+    "description": "Актуальний продаж квартир у ЖК Пташка у Харкові: в будівельному стані та з ремонтом. Реальні ціни, поверхи та юридичний супровід.",
+    "intro": "ЖК Пташка — масштабний житловий комплекс у районі метро Академіка Павлова (Салтівка / гідропарк).",
+    "relatedPaths": [
+      "/flats",
+      "/kvartyry-eoselia-harkiv",
+      "/kvartyry-evidnovlennya-harkiv",
+      "/kvartyry-zhk-levada",
+      "/kvartyry-zhk-prolisok"
+    ]
+  },
+  {
+    "path": "/kvartyry-zhk-prolisok",
+    "alternatePath": "/ru/kvartiry-zhk-prolisok",
+    "lang": "uk",
+    "group": "complex",
+    "isCore": false,
+    "label": "ЖК Пролісок",
+    "deal": "sale",
+    "category": "apartment",
+    "districts": [],
+    "metroStations": [],
+    "subTypes": [],
+    "searchComplex": "ЖК Пролісок",
+    "eoselia": false,
+    "erecovery": false,
+    "match": {
+      "regions": [],
+      "metroMregions": [],
+      "metroTextPatterns": [],
+      "rooms": 0,
+      "subType": "",
+      "complexPatterns": [
+        "пролисок",
+        "пролісок"
+      ],
+      "eoselia": false,
+      "erecovery": false
+    },
+    "title": "Купити квартиру в ЖК Пролісок, Харків | Харків Ріелтер",
+    "h1": "Квартири в ЖК Пролісок, Харків",
+    "description": "Актуальний продаж квартир у ЖК Пролісок у Харкові: в будівельному стані та з ремонтом. Реальні ціни, поверхи та юридичний супровід.",
+    "intro": "ЖК Пролісок — житловий комплекс комфорт-класу на Нових Будинках поруч зі станцією метро Палац Спорту.",
+    "relatedPaths": [
+      "/flats",
+      "/kvartyry-eoselia-harkiv",
+      "/kvartyry-evidnovlennya-harkiv",
+      "/kvartyry-zhk-levada",
+      "/kvartyry-zhk-prolisok"
+    ]
+  },
+  {
+    "path": "/kvartyry-zhk-levada",
+    "alternatePath": "/ru/kvartiry-zhk-levada",
+    "lang": "uk",
+    "group": "complex",
+    "isCore": false,
+    "label": "ЖК Левада",
+    "deal": "sale",
+    "category": "apartment",
+    "districts": [],
+    "metroStations": [],
+    "subTypes": [],
+    "searchComplex": "ЖК Левада",
+    "eoselia": false,
+    "erecovery": false,
+    "match": {
+      "regions": [],
+      "metroMregions": [],
+      "metroTextPatterns": [],
+      "rooms": 0,
+      "subType": "",
+      "complexPatterns": [
+        "жк левада",
+        "жк «левада",
+        "жк \"левада"
+      ],
+      "eoselia": false,
+      "erecovery": false
+    },
+    "title": "Купити квартиру в ЖК Левада, Харків | Харків Ріелтер",
+    "h1": "Квартири в ЖК Левада, Харків",
+    "description": "Актуальний продаж квартир у ЖК Левада у Харкові: в будівельному стані та з ремонтом. Реальні ціни, поверхи та юридичний супровід.",
+    "intro": "ЖК Левада — популярний житловий комплекс поруч зі станцією метро Левада та історичним центром Харкова.",
+    "relatedPaths": [
+      "/flats",
+      "/kvartyry-eoselia-harkiv",
+      "/kvartyry-evidnovlennya-harkiv",
+      "/kvartyry-zhk-levada",
+      "/kvartyry-zhk-prolisok"
+    ]
+  },
+  {
+    "path": "/kvartyry-zhk-sportyvnyi",
+    "alternatePath": "/ru/kvartiry-zhk-sportivnyj",
+    "lang": "uk",
+    "group": "complex",
+    "isCore": false,
+    "label": "ЖК Спортивний",
+    "deal": "sale",
+    "category": "apartment",
+    "districts": [],
+    "metroStations": [],
+    "subTypes": [],
+    "searchComplex": "ЖК Спортивний",
+    "eoselia": false,
+    "erecovery": false,
+    "match": {
+      "regions": [],
+      "metroMregions": [],
+      "metroTextPatterns": [],
+      "rooms": 0,
+      "subType": "",
+      "complexPatterns": [
+        "спортивный",
+        "спортивний"
+      ],
+      "eoselia": false,
+      "erecovery": false
+    },
+    "title": "Купити квартиру в ЖК Спортивний, Харків | Харків Ріелтер",
+    "h1": "Квартири в ЖК Спортивний, Харків",
+    "description": "Актуальний продаж квартир у ЖК Спортивний у Харкові: в будівельному стані та з ремонтом. Реальні ціни, поверхи та юридичний супровід.",
+    "intro": "ЖК Спортивний — житловий комплекс біля метро Спортивна та Метробудівників із закритою територією та паркінгом.",
+    "relatedPaths": [
+      "/flats",
+      "/kvartyry-eoselia-harkiv",
+      "/kvartyry-evidnovlennya-harkiv",
+      "/kvartyry-zhk-levada",
+      "/kvartyry-zhk-prolisok"
+    ]
+  },
+  {
+    "path": "/kvartyry-zhk-oazys",
+    "alternatePath": "/ru/kvartiry-zhk-oazis",
+    "lang": "uk",
+    "group": "complex",
+    "isCore": false,
+    "label": "ЖК Оазис",
+    "deal": "sale",
+    "category": "apartment",
+    "districts": [],
+    "metroStations": [],
+    "subTypes": [],
+    "searchComplex": "ЖК Оазис",
+    "eoselia": false,
+    "erecovery": false,
+    "match": {
+      "regions": [],
+      "metroMregions": [],
+      "metroTextPatterns": [],
+      "rooms": 0,
+      "subType": "",
+      "complexPatterns": [
+        "оазис"
+      ],
+      "eoselia": false,
+      "erecovery": false
+    },
+    "title": "Купити квартиру в ЖК Оазис, Харків | Харків Ріелтер",
+    "h1": "Квартири в ЖК Оазис, Харків",
+    "description": "Актуальний продаж квартир у ЖК Оазис у Харкові: в будівельному стані та з ремонтом. Реальні ціни, поверхи та юридичний супровід.",
+    "intro": "ЖК Оазис — житловий комплекс біля Журавлівського гідропарку та станції метро Салтівська.",
+    "relatedPaths": [
+      "/flats",
+      "/kvartyry-eoselia-harkiv",
+      "/kvartyry-evidnovlennya-harkiv",
+      "/kvartyry-zhk-levada",
+      "/kvartyry-zhk-prolisok"
+    ]
+  },
+  {
+    "path": "/kvartyry-zhk-shekspira",
+    "alternatePath": "/ru/kvartiry-zhk-shekspira",
+    "lang": "uk",
+    "group": "complex",
+    "isCore": false,
+    "label": "ЖК Шекспіра",
+    "deal": "sale",
+    "category": "apartment",
+    "districts": [],
+    "metroStations": [],
+    "subTypes": [],
+    "searchComplex": "ЖК Шекспіра",
+    "eoselia": false,
+    "erecovery": false,
+    "match": {
+      "regions": [],
+      "metroMregions": [],
+      "metroTextPatterns": [],
+      "rooms": 0,
+      "subType": "",
+      "complexPatterns": [
+        "шекспир",
+        "шекспір"
+      ],
+      "eoselia": false,
+      "erecovery": false
+    },
+    "title": "Купити квартиру в ЖК Шекспіра, Харків | Харків Ріелтер",
+    "h1": "Квартири в ЖК Шекспіра, Харків",
+    "description": "Актуальний продаж квартир у ЖК Шекспіра у Харкові: в будівельному стані та з ремонтом. Реальні ціни, поверхи та юридичний супровід.",
+    "intro": "ЖК Шекспіра — житловий комплекс на Павловому Полі біля станції метро 23 Серпня.",
+    "relatedPaths": [
+      "/flats",
+      "/kvartyry-eoselia-harkiv",
+      "/kvartyry-evidnovlennya-harkiv",
+      "/kvartyry-zhk-levada",
+      "/kvartyry-zhk-prolisok"
+    ]
+  },
+  {
+    "path": "/kvartyry-zhk-merydian",
+    "alternatePath": "/ru/kvartiry-zhk-meridian",
+    "lang": "uk",
+    "group": "complex",
+    "isCore": false,
+    "label": "ЖК Меридіан",
+    "deal": "sale",
+    "category": "apartment",
+    "districts": [],
+    "metroStations": [],
+    "subTypes": [],
+    "searchComplex": "ЖК Меридіан",
+    "eoselia": false,
+    "erecovery": false,
+    "match": {
+      "regions": [],
+      "metroMregions": [],
+      "metroTextPatterns": [],
+      "rooms": 0,
+      "subType": "",
+      "complexPatterns": [
+        "меридиан",
+        "меридіан"
+      ],
+      "eoselia": false,
+      "erecovery": false
+    },
+    "title": "Купити квартиру в ЖК Меридіан, Харків | Харків Ріелтер",
+    "h1": "Квартири в ЖК Меридіан, Харків",
+    "description": "Актуальний продаж квартир у ЖК Меридіан у Харкові: в будівельному стані та з ремонтом. Реальні ціни, поверхи та юридичний супровід.",
+    "intro": "ЖК Меридіан — сучасний житловий комплекс на Північній Салтівці (вул. Гвардійців-Широнінців).",
+    "relatedPaths": [
+      "/flats",
+      "/kvartyry-eoselia-harkiv",
+      "/kvartyry-evidnovlennya-harkiv",
+      "/kvartyry-zhk-levada",
+      "/kvartyry-zhk-prolisok"
+    ]
+  },
+  {
+    "path": "/budynky-saltivka",
+    "alternatePath": "/ru/doma-saltovka",
+    "lang": "uk",
+    "group": "houses_district",
+    "isCore": false,
+    "label": "Будинки — на Салтівці",
+    "deal": "sale",
+    "category": "house",
+    "districts": [
+      "Салтовка"
+    ],
+    "metroStations": [],
+    "subTypes": [],
+    "searchComplex": "",
+    "eoselia": false,
+    "erecovery": false,
+    "match": {
+      "regions": [
+        "Салтовка"
+      ],
+      "metroMregions": [],
+      "metroTextPatterns": [],
+      "rooms": 0,
+      "subType": "",
+      "complexPatterns": [],
+      "eoselia": false,
+      "erecovery": false
+    },
+    "title": "Купити будинок на Салтівці в Харкові | Харків Ріелтер",
+    "h1": "Продаж будинків на Салтівці у Харкові",
+    "description": "Купити приватний будинок, котедж або ділянку на Салтівці у Харкові. Перевірений кадастровий номер, документи на землю та безпечна угода.",
+    "intro": "Актуальні будинки на продаж на Салтівці: приватні будинки та котеджі на Старій Салтівці, Тюрінці та біля Київської й Академіка Барабашова.",
+    "relatedPaths": [
+      "/houses",
+      "/orenda-budynkiv",
+      "/budynky-holodna-gora",
+      "/budynky-bavaria"
+    ]
+  },
+  {
+    "path": "/budynky-holodna-gora",
+    "alternatePath": "/ru/doma-holodnaya-gora",
+    "lang": "uk",
+    "group": "houses_district",
+    "isCore": false,
+    "label": "Будинки — на Холодній Горі",
+    "deal": "sale",
+    "category": "house",
+    "districts": [
+      "Хол.Гора"
+    ],
+    "metroStations": [],
+    "subTypes": [],
+    "searchComplex": "",
+    "eoselia": false,
+    "erecovery": false,
+    "match": {
+      "regions": [
+        "Хол.Гора"
+      ],
+      "metroMregions": [],
+      "metroTextPatterns": [],
+      "rooms": 0,
+      "subType": "",
+      "complexPatterns": [],
+      "eoselia": false,
+      "erecovery": false
+    },
+    "title": "Купити будинок на Холодній Горі в Харкові | Харків Ріелтер",
+    "h1": "Продаж будинків на Холодній Горі у Харкові",
+    "description": "Купити приватний будинок, котедж або ділянку на Холодній Горі у Харкові. Перевірений кадастровий номер, документи на землю та безпечна угода.",
+    "intro": "Актуальні будинки на продаж на Холодній Горі: житлові будинки та ділянки в пішій та транспортній доступності до метро Холодна гора.",
+    "relatedPaths": [
+      "/houses",
+      "/orenda-budynkiv",
+      "/budynky-saltivka",
+      "/budynky-bavaria"
+    ]
+  },
+  {
+    "path": "/budynky-bavaria",
+    "alternatePath": "/ru/doma-bavariya",
+    "lang": "uk",
+    "group": "houses_district",
+    "isCore": false,
+    "label": "Будинки — на Новій Баварії",
+    "deal": "sale",
+    "category": "house",
+    "districts": [
+      "Бавария"
+    ],
+    "metroStations": [],
+    "subTypes": [],
+    "searchComplex": "",
+    "eoselia": false,
+    "erecovery": false,
+    "match": {
+      "regions": [
+        "Бавария",
+        "Н.Бавария",
+        "Новая Бавария"
+      ],
+      "metroMregions": [],
+      "metroTextPatterns": [],
+      "rooms": 0,
+      "subType": "",
+      "complexPatterns": [],
+      "eoselia": false,
+      "erecovery": false
+    },
+    "title": "Купити будинок на Новій Баварії в Харкові | Харків Ріелтер",
+    "h1": "Продаж будинків на Новій Баварії у Харкові",
+    "description": "Купити приватний будинок, котедж або ділянку на Новій Баварії у Харкові. Перевірений кадастровий номер, документи на землю та безпечна угода.",
+    "intro": "Актуальні будинки на продаж на Новій Баварії: затишний приватний сектор на Новій Баварії та Пилипівці поруч із лісом і річкою.",
+    "relatedPaths": [
+      "/houses",
+      "/orenda-budynkiv",
+      "/budynky-saltivka",
+      "/budynky-holodna-gora"
+    ]
+  },
+  {
+    "path": "/budynky-odeska",
+    "alternatePath": "/ru/doma-odesskaya",
+    "lang": "uk",
+    "group": "houses_district",
+    "isCore": false,
+    "label": "Будинки — на Одеській",
+    "deal": "sale",
+    "category": "house",
+    "districts": [
+      "Одесская"
+    ],
+    "metroStations": [],
+    "subTypes": [],
+    "searchComplex": "",
+    "eoselia": false,
+    "erecovery": false,
+    "match": {
+      "regions": [
+        "Одесская"
+      ],
+      "metroMregions": [],
+      "metroTextPatterns": [],
+      "rooms": 0,
+      "subType": "",
+      "complexPatterns": [],
+      "eoselia": false,
+      "erecovery": false
+    },
+    "title": "Купити будинок на Одеській в Харкові | Харків Ріелтер",
+    "h1": "Продаж будинків на Одеській у Харкові",
+    "description": "Купити приватний будинок, котедж або ділянку на Одеській у Харкові. Перевірений кадастровий номер, документи на землю та безпечна угода.",
+    "intro": "Актуальні будинки на продаж на Одеській: приватні будинки та дуплекси у районі Аерокосмічного проспекту та просп. Байрона.",
+    "relatedPaths": [
+      "/houses",
+      "/orenda-budynkiv",
+      "/budynky-saltivka",
+      "/budynky-holodna-gora",
+      "/budynky-bavaria"
+    ]
+  }
+]

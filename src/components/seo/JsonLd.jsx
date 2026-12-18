@@ -1,4 +1,11 @@
 import { MAIN_PHONE_RAW, GENERAL_EMAIL } from '@/data/offices'
+import { isValidStatPrice } from '@/lib/priceStats'
+
+const stripHtmlTags = (value) =>
+  String(value || '')
+    .replace(/<[^>]+>/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim()
 
 const JsonLd = ({ data }) => {
   if (!data) return null
@@ -35,26 +42,32 @@ export const generateRealEstateSchema = (property, url) => {
   const roomsPart = property.rooms ? `${property.rooms}-кімнатна` : ''
   const typePart = property.type === 'house' ? 'будинок' : property.type === 'commercial' ? 'комерційна нерухомість' : 'квартира'
   const fallbackName = [roomsPart, typePart, areaPart].filter(Boolean).join(' ')
+  const cleanDescription = stripHtmlTags(property.description) || fallbackName
+  const safeBuilding = property.type === 'house' ? '' : (property.building || '')
+  const streetAddress = [property.street, safeBuilding].filter(Boolean).join(', ') || 'Харків'
 
   return {
     '@context': 'https://schema.org',
     '@type': 'RealEstateListing',
     name: property.title || fallbackName,
-    description: property.description || fallbackName,
+    description: cleanDescription,
     url,
-    image: property.images && property.images.length > 0 ? property.images : 'https://kharkov-realter.com.ua/images/brand/og-image.webp',
+    image: property.images && property.images.length > 0 ? property.images : 'https://kharkov-realter.com.ua/images/brand/og-image.jpg',
     offers: {
       '@type': 'Offer',
       price: property.price,
       priceCurrency: property.deal === 'rent' ? 'UAH' : 'USD',
       availability: property.is_sold ? 'https://schema.org/SoldOut' : 'https://schema.org/InStock',
+      seller: {
+        '@id': 'https://kharkov-realter.com.ua/#organization',
+      },
     },
     address: {
       '@type': 'PostalAddress',
-      addressLocality: 'Kharkiv',
-      addressRegion: 'Kharkiv Oblast',
+      addressLocality: 'Харків',
+      addressRegion: 'Харківська область',
       addressCountry: 'UA',
-      streetAddress: property.street || property.building || 'Харків',
+      streetAddress,
     },
     accommodationCategory: property.type === 'apartment' ? 'Apartment' : property.type === 'house' ? 'House' : 'Commercial',
     floorSize: property.area ? {
@@ -66,42 +79,179 @@ export const generateRealEstateSchema = (property, url) => {
   }
 }
 
-export const generateLocalBusinessSchema = () => {
-  return {
-    '@context': 'https://schema.org',
+const AGENCY_SAME_AS = [
+  'https://www.instagram.com/kharkov_realter/',
+  'https://www.facebook.com/people/%D0%90%D0%9D-%D0%A5%D0%B0%D1%80%D0%BA%D1%96%D0%B2-%D0%A0%D1%96%D0%B5%D0%BB%D1%82%D0%B5%D1%80/100057161062343/',
+  'https://t.me/kharkov_realter',
+  'https://www.tiktok.com/@kharkiv.realter',
+  'https://dom.ria.com/uk/agency-48804.html',
+  'https://0669095104.rieltor.ua/',
+  'https://top20.ua/kh/biznes-poslugi/agentstva-neruhomosti/harkov-rielter-agentstvo-nedvizhimosti.html',
+  'https://www.work.ua/jobs/by-company/1010902/',
+]
+
+export const generateLocalBusinessSchema = () => ({
+  '@context': 'https://schema.org',
+  '@type': 'RealEstateAgent',
+  name: 'Харків Ріелтер',
+  alternateName: 'Корпорація нерухомості Харків-Ріелтер',
+  url: 'https://kharkov-realter.com.ua',
+  logo: 'https://kharkov-realter.com.ua/images/brand/logo.png',
+  image: 'https://kharkov-realter.com.ua/images/brand/og-image.jpg',
+  telephone: MAIN_PHONE_RAW,
+  email: GENERAL_EMAIL,
+  address: {
+    '@type': 'PostalAddress',
+    addressLocality: 'Харків',
+    addressRegion: 'Харківська область',
+    addressCountry: 'UA',
+  },
+  sameAs: AGENCY_SAME_AS,
+  priceRange: '$$',
+  foundingDate: '1996',
+  numberOfEmployees: '100+',
+})
+
+export const generateRealEstateAgentSchema = generateLocalBusinessSchema
+
+export const generateOfficesSchema = (offices = []) => ({
+  '@context': 'https://schema.org',
+  '@graph': offices.map((office) => ({
     '@type': 'RealEstateAgent',
-    name: 'Харків Ріелтер',
-    alternateName: 'Корпорація нерухомості Харків-Ріелтер',
-    url: 'https://kharkov-realter.com.ua',
-    logo: 'https://kharkov-realter.com.ua/images/brand/logo.png',
-    image: 'https://kharkov-realter.com.ua/images/brand/og-image.webp',
-    telephone: MAIN_PHONE_RAW,
+    '@id': `https://kharkov-realter.com.ua/kontakty#${office.id}`,
+    name: `АН "Харків-Ріелтер" ${office.name}`,
+    url: 'https://kharkov-realter.com.ua/kontakty',
+    image: 'https://kharkov-realter.com.ua/images/brand/og-image.jpg',
+    priceRange: '$$',
+    telephone: office.phones?.length ? office.phones : [MAIN_PHONE_RAW],
     email: GENERAL_EMAIL,
+    sameAs: AGENCY_SAME_AS,
+    parentOrganization: {
+      '@id': 'https://kharkov-realter.com.ua/#organization',
+    },
+    address: {
+      '@type': 'PostalAddress',
+      streetAddress: office.address || office.shortAddress,
+      addressLocality: 'Харків',
+      addressRegion: 'Харківська область',
+      postalCode: '61000',
+      addressCountry: 'UA',
+    },
+    openingHoursSpecification: {
+      '@type': 'OpeningHoursSpecification',
+      dayOfWeek: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'],
+      opens: office.id === 'khtz' ? '09:00' : '10:00',
+      closes: office.id === 'khtz' ? '17:00' : '18:00',
+    },
+  })),
+})
+
+export const generateAgentsSchema = (agents = []) => ({
+  '@context': 'https://schema.org',
+  '@graph': agents.map((agent) => ({
+    '@type': 'Person',
+    name: agent.name,
+    jobTitle: agent.role,
+    description: agent.bio,
+    telephone: agent.phone,
+    image: agent.photo ? `https://kharkov-realter.com.ua${agent.photo}` : undefined,
+    worksFor: {
+      '@id': 'https://kharkov-realter.com.ua/#organization',
+    },
+    sameAs: [agent.telegram, agent.instagram, agent.tiktok].filter(Boolean),
+  })),
+})
+
+export const generateVacancySchema = () => ({
+  '@context': 'https://schema.org',
+  '@type': 'JobPosting',
+  title: 'Рієлтор / Експерт з нерухомості',
+  description: 'Робота рієлтором у Харкові з безкоштовним навчанням, наставником, вхідними заявками та доходом 50–60% від комісії.',
+  employmentType: 'FULL_TIME',
+  datePosted: '2026-12-01',
+  hiringOrganization: {
+    '@type': 'Organization',
+    '@id': 'https://kharkov-realter.com.ua/#organization',
+    name: 'Харків Ріелтер',
+    sameAs: 'https://kharkov-realter.com.ua/',
+  },
+  jobLocation: {
+    '@type': 'Place',
     address: {
       '@type': 'PostalAddress',
       addressLocality: 'Харків',
       addressRegion: 'Харківська область',
       addressCountry: 'UA',
     },
-    priceRange: '$$',
-    foundingDate: '1996',
-    numberOfEmployees: '100+',
+  },
+  baseSalary: {
+    '@type': 'MonetaryAmount',
+    currency: 'UAH',
+    value: {
+      '@type': 'QuantitativeValue',
+      minValue: 30000,
+      maxValue: 150000,
+      unitText: 'MONTH',
+    },
+  },
+})
+
+export const generateAggregateOfferSchema = ({ name, description, url, deal = 'sale', category = '', items = [] }) => {
+  const prices = (Array.isArray(items) ? items : [])
+    .filter((item) => isValidStatPrice(item, deal, category))
+    .map((item) => Number(item.price))
+
+  if (prices.length === 0) return null
+
+  const lowPrice = Math.min(...prices)
+  const highPrice = Math.max(...prices)
+
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'Product',
+    name,
+    description,
+    url,
+    offers: {
+      '@type': 'AggregateOffer',
+      priceCurrency: deal === 'rent' ? 'UAH' : 'USD',
+      lowPrice,
+      highPrice,
+      offerCount: prices.length,
+      availability: 'https://schema.org/InStock',
+    },
   }
 }
 
-export const generateRealEstateAgentSchema = generateLocalBusinessSchema
+export const generateFaqSchema = (faqs = []) => {
+  const validFaqs = (Array.isArray(faqs) ? faqs : []).filter(
+    (item) => item && item.question && item.answer
+  )
+  if (validFaqs.length === 0) return null
 
-export const generateBreadcrumbSchema = (crumbs = []) => {
   return {
     '@context': 'https://schema.org',
-    '@type': 'BreadcrumbList',
-    itemListElement: crumbs.map((crumb, index) => ({
-      '@type': 'ListItem',
-      position: index + 1,
-      name: crumb.name,
-      item: `https://kharkov-realter.com.ua${crumb.url}`,
+    '@type': 'FAQPage',
+    mainEntity: validFaqs.map((item) => ({
+      '@type': 'Question',
+      name: item.question,
+      acceptedAnswer: {
+        '@type': 'Answer',
+        text: item.answer,
+      },
     })),
   }
 }
+
+export const generateBreadcrumbSchema = (crumbs = []) => ({
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: crumbs.map((crumb, index) => ({
+    '@type': 'ListItem',
+    position: index + 1,
+    name: crumb.name,
+    item: crumb.url === '/' ? 'https://kharkov-realter.com.ua/' : `https://kharkov-realter.com.ua${crumb.url}`,
+  })),
+})
 
 export default JsonLd

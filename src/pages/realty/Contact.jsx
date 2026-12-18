@@ -1,10 +1,13 @@
 import { useState, useMemo } from 'react'
 import { motion } from 'framer-motion'
-import { Phone, Mail, MapPin, Clock, Send, CheckCircle, AlertCircle, MessageSquare, Bot } from 'lucide-react'
+import { Phone, Mail, MapPin, Clock, Send, CheckCircle, AlertCircle, MessageSquare, Bot, ShieldCheck } from 'lucide-react'
 import { formatPhone, cn } from '@/lib/utils'
 import { submitLead } from '@/lib/leadService'
 import { getPhoneLink, getPhonesForToday } from '@/lib/phones'
 import { OFFICES, GENERAL_EMAIL } from '@/data/offices'
+import SeoMeta from '@/components/seo/SeoMeta'
+import JsonLd, { generateBreadcrumbSchema, generateOfficesSchema } from '@/components/seo/JsonLd'
+import HoneypotField, { readHoneypot } from '@/components/realty/HoneypotField'
 
 const RED_LINE_STATIONS = new Set(['Левада', 'Палац Спорту', 'Холодна Гора', 'Тракторний Завод'])
 const BLUE_LINE_STATIONS = new Set(['Ярослава Мудрого', 'Університет', 'Салтівська', 'Академіка Барабашова'])
@@ -23,8 +26,15 @@ const getMetroBadgeStyle = (station) => {
   return { pill: 'bg-muted text-foreground/80 border-border', dot: 'bg-muted-foreground' }
 }
 
+const SUBMIT_CTA_BY_TYPE = {
+  buy: 'Отримати підбір варіантів',
+  rent: 'Підібрати варіанти оренди',
+  sell: "Оцінити та продати об'єкт",
+  consult: 'Отримати безкоштовну консультацію',
+}
+
 const ContactPage = () => {
-  const [form, setForm] = useState({ name: '', phone: '', email: '', message: '', type: 'buy' })
+  const [form, setForm] = useState({ name: '', phone: '', message: '', type: 'buy' })
   const [sent, setSent] = useState(false)
   const [sending, setSending] = useState(false)
   const [errorMessage, setErrorMessage] = useState('')
@@ -40,8 +50,8 @@ const ContactPage = () => {
       type: form.type,
       name: form.name,
       phone: form.phone,
-      email: form.email,
-      message: form.message
+      message: form.message,
+      honeypot: readHoneypot(e)
     })
 
     setSending(false)
@@ -56,6 +66,18 @@ const ContactPage = () => {
 
   return (
     <div className="pt-24 pb-20">
+      <SeoMeta
+        title="Контакти та адреси 13 філій у Харкові"
+        description="Адреси, графік роботи та телефони 13 офісів агентства нерухомості «Харків Ріелтер» поруч зі станціями метро Харкова. Безкоштовна консультація рієлтора."
+        url="/kontakty"
+      />
+      <JsonLd
+        data={generateBreadcrumbSchema([
+          { name: 'Головна', url: '/' },
+          { name: 'Контакти', url: '/kontakty' },
+        ])}
+      />
+      <JsonLd data={generateOfficesSchema(OFFICES)} />
       {/* Header */}
       <section className="max-w-7xl mx-auto px-4 sm:px-6 py-12 sm:py-16 border-b border-border mb-12">
         <p className="text-xs tracking-[0.4em] uppercase text-gold mb-3 font-inter font-semibold">Зворотній зв'язок</p>
@@ -78,17 +100,18 @@ const ContactPage = () => {
                 </p>
                 <button
                   type="button"
-                  onClick={() => { setSent(false); setForm({ name: '', phone: '', email: '', message: '', type: 'buy' }) }}
+                  onClick={() => { setSent(false); setForm({ name: '', phone: '', message: '', type: 'buy' }) }}
                   className="mt-8 text-sm text-gold hover:text-gold/80 transition-colors font-inter font-semibold"
                 >
-                  Відправити ще одне повідомлення
+                  Надіслати ще одне повідомлення
                 </button>
               </div>
             ) : (
-              <form onSubmit={handleSubmit} className="space-y-5 bg-card p-6 sm:p-8 rounded-3xl border border-border shadow-sm">
+              <form onSubmit={handleSubmit} className="relative space-y-5 surface-card p-6 sm:p-8 rounded-2xl">
+                <HoneypotField />
                 <div>
-                  <p className="text-[10px] tracking-[0.2em] uppercase text-muted-foreground mb-3 font-inter font-semibold">Тема звернення</p>
-                  <div className="grid grid-cols-2 sm:grid-cols-4 gap-1.5 bg-muted p-1.5 rounded-2xl">
+                  <p className="text-[11px] tracking-[0.2em] uppercase text-muted-foreground mb-3 font-inter font-semibold">Тема звернення</p>
+                  <div className="grid grid-cols-2 sm:grid-cols-4 gap-1.5 bg-muted p-1 rounded-xl">
                     {[
                       ['buy', 'Купівля'],
                       ['rent', 'Оренда'],
@@ -100,7 +123,7 @@ const ContactPage = () => {
                         type="button"
                         onClick={() => setForm((prev) => ({ ...prev, type: v }))}
                         className={cn(
-                          'py-2.5 text-[11px] tracking-wider uppercase font-inter rounded-xl transition-all duration-200 font-semibold',
+                          'py-2.5 text-[11px] tracking-wider uppercase font-inter rounded-lg transition-all duration-200 font-semibold',
                           form.type === v ? 'gradient-gold text-white shadow-sm' : 'text-muted-foreground hover:text-foreground'
                         )}
                       >
@@ -112,47 +135,38 @@ const ContactPage = () => {
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div>
-                    <label className="text-[10px] tracking-widest uppercase text-muted-foreground font-inter block mb-1.5 font-semibold">Ім'я *</label>
+                    <label className="text-[11px] tracking-widest uppercase text-muted-foreground font-inter block mb-1.5 font-semibold">Ім'я *</label>
                     <input
                       required
                       type="text"
                       value={form.name}
                       onChange={(e) => setForm((prev) => ({ ...prev, name: e.target.value }))}
-                      className="w-full border border-border bg-card text-foreground px-4 py-3.5 text-sm outline-none focus:ring-2 focus:ring-navy/20 transition-all font-inter placeholder:text-muted-foreground rounded-2xl"
+                      className="w-full border border-border bg-card text-foreground px-4 py-3.5 text-sm outline-none focus:ring-2 focus:ring-navy/20 transition-all font-inter placeholder:text-muted-foreground rounded-xl"
                       placeholder="Ваше ім'я"
                     />
                   </div>
                   <div>
-                    <label className="text-[10px] tracking-widest uppercase text-muted-foreground font-inter block mb-1.5 font-semibold">Телефон *</label>
+                    <label className="text-[11px] tracking-widest uppercase text-muted-foreground font-inter block mb-1.5 font-semibold">Телефон *</label>
                     <input
                       required
                       type="tel"
+                      inputMode="tel"
+                      autoComplete="tel"
                       value={form.phone}
-                      onChange={(e) => setForm((prev) => ({ ...prev, phone: formatPhone(e.target.value) }))}
-                      className="w-full border border-border bg-card text-foreground px-4 py-3.5 text-sm outline-none focus:ring-2 focus:ring-navy/20 transition-all font-inter placeholder:text-muted-foreground rounded-2xl"
+                      onChange={(e) => setForm((prev) => ({ ...prev, phone: formatPhone(e.target.value, prev.phone) }))}
+                      className="w-full border border-border bg-card text-foreground px-4 py-3.5 text-sm outline-none focus:ring-2 focus:ring-navy/20 transition-all font-inter placeholder:text-muted-foreground rounded-xl"
                       placeholder="+380 (50) 000-00-00"
                     />
                   </div>
                 </div>
 
                 <div>
-                  <label className="text-[10px] tracking-widest uppercase text-muted-foreground font-inter block mb-1.5 font-semibold">Email (необов'язково)</label>
-                  <input
-                    type="email"
-                    value={form.email}
-                    onChange={(e) => setForm((prev) => ({ ...prev, email: e.target.value }))}
-                    className="w-full border border-border bg-card text-foreground px-4 py-3.5 text-sm outline-none focus:ring-2 focus:ring-navy/20 transition-all font-inter placeholder:text-muted-foreground rounded-2xl"
-                    placeholder="email@example.com"
-                  />
-                </div>
-
-                <div>
-                  <label className="text-[10px] tracking-widest uppercase text-muted-foreground font-inter block mb-1.5 font-semibold">Повідомлення або побажання</label>
+                  <label className="text-[11px] tracking-widest uppercase text-muted-foreground font-inter block mb-1.5 font-semibold">Повідомлення або побажання</label>
                   <textarea
                     value={form.message}
                     onChange={(e) => setForm((prev) => ({ ...prev, message: e.target.value }))}
                     rows={4}
-                    className="w-full border border-border bg-card text-foreground px-4 py-3.5 text-sm outline-none focus:ring-2 focus:ring-navy/20 transition-all font-inter placeholder:text-muted-foreground resize-none rounded-2xl"
+                    className="w-full border border-border bg-card text-foreground px-4 py-3.5 text-sm outline-none focus:ring-2 focus:ring-navy/20 transition-all font-inter placeholder:text-muted-foreground resize-none rounded-xl"
                     placeholder="Опишіть бажаний район, кількість кімнат або орієнтовний бюджет..."
                   />
                 </div>
@@ -177,12 +191,17 @@ const ContactPage = () => {
                   ) : (
                     <>
                       <Send className="w-4 h-4" />
-                      <span>Відправити заявку</span>
+                      <span>{SUBMIT_CTA_BY_TYPE[form.type] || 'Отримати консультацію'}</span>
                     </>
                   )}
                 </button>
 
-                <p className="text-[10px] text-muted-foreground font-inter text-center">
+                <p className="text-xs text-emerald-800 font-inter flex items-center justify-center gap-1.5 pt-1 font-medium">
+                  <ShieldCheck className="w-4 h-4 text-emerald-700 shrink-0" aria-hidden="true" />
+                  <span>Без спаму — відповість профільний експерт за 15 хв</span>
+                </p>
+
+                <p className="text-[11px] text-muted-foreground font-inter text-center">
                   Натискаючи кнопку, ви погоджуєтеся з обробкою персональних даних
                 </p>
               </form>
@@ -191,11 +210,11 @@ const ContactPage = () => {
 
           {/* Info */}
           <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.1 }} className="space-y-8">
-            <div className="bg-card border border-border rounded-3xl shadow-sm overflow-hidden divide-y divide-border">
+            <div className="surface-card rounded-2xl overflow-hidden divide-y divide-border">
               {/* Phones */}
               <div className="p-5 sm:p-6">
                 <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
-                  <p className="text-[10px] tracking-[0.2em] uppercase text-gold font-inter font-semibold">
+                  <p className="text-[11px] tracking-[0.2em] uppercase text-gold font-inter font-semibold">
                     Консультація та підбір об&apos;єктів
                   </p>
                   <span className="text-[11px] text-muted-foreground font-inter">Щодня без вихідних</span>
@@ -208,7 +227,7 @@ const ContactPage = () => {
                       href={getPhoneLink(phone)}
                       tabIndex={0}
                       aria-label={`Зателефонувати за номером ${phone}`}
-                      className="flex items-center gap-3 p-3.5 rounded-2xl border border-border/80 bg-muted/25 hover:border-navy/30 hover:bg-muted/50 transition-colors group min-w-0"
+                      className="flex items-center gap-3 p-3.5 rounded-xl border border-border/80 bg-muted/25 hover:border-navy/30 hover:bg-muted/50 transition-colors group min-w-0"
                     >
                       <div className="w-9 h-9 rounded-full bg-navy/10 text-navy group-hover:bg-navy group-hover:text-white flex items-center justify-center shrink-0 transition-colors">
                         <Phone className="w-4 h-4" />
@@ -231,7 +250,7 @@ const ContactPage = () => {
                 >
                   <Mail className="w-4.5 h-4.5 text-muted-foreground group-hover:text-navy shrink-0 transition-colors" />
                   <div className="min-w-0">
-                    <p className="text-[10px] tracking-widest uppercase text-muted-foreground font-inter font-semibold">Email</p>
+                    <p className="text-[11px] tracking-widest uppercase text-muted-foreground font-inter font-semibold">Email</p>
                     <p className="font-inter font-semibold text-sm text-foreground truncate">{GENERAL_EMAIL}</p>
                   </div>
                 </a>
@@ -239,7 +258,7 @@ const ContactPage = () => {
                 <div className="flex items-center gap-3.5 p-5">
                   <Clock className="w-4.5 h-4.5 text-muted-foreground shrink-0" />
                   <div>
-                    <p className="text-[10px] tracking-widest uppercase text-muted-foreground font-inter font-semibold">Графік роботи</p>
+                    <p className="text-[11px] tracking-widest uppercase text-muted-foreground font-inter font-semibold">Графік роботи</p>
                     <p className="font-inter font-semibold text-sm text-foreground">Пн–Пт: 10:00 – 18:00</p>
                   </div>
                 </div>
@@ -248,7 +267,7 @@ const ContactPage = () => {
               {/* Telegram */}
               <div className="p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-muted/15">
                 <div>
-                  <p className="text-[10px] tracking-widest uppercase text-muted-foreground font-inter font-semibold">Ми у Telegram</p>
+                  <p className="text-[11px] tracking-widest uppercase text-muted-foreground font-inter font-semibold">Ми у Telegram</p>
                   <p className="text-xs text-muted-foreground font-inter mt-0.5">
                     Свіжі об&apos;єкти у каналі та підбір у боті
                   </p>
@@ -283,7 +302,7 @@ const ContactPage = () => {
             {/* Offices list */}
             <div>
               <div className="flex items-center justify-between mb-4">
-                <p className="text-[10px] tracking-[0.2em] uppercase text-muted-foreground font-inter font-semibold">13 відділень у Харкові</p>
+                <p className="text-[11px] tracking-[0.2em] uppercase text-muted-foreground font-inter font-semibold">13 відділень у Харкові</p>
                 <span className="text-xs text-gold font-inter font-semibold">Поруч з кожним метро</span>
               </div>
 
@@ -291,7 +310,7 @@ const ContactPage = () => {
                 {OFFICES.map((o) => (
                   <div
                     key={o.id}
-                    className="p-4 border border-border bg-card rounded-2xl hover:border-navy/40 transition-all shadow-sm"
+                    className="p-4 surface-card surface-card-hover rounded-2xl"
                   >
                     <div className="flex items-start justify-between gap-2">
                       <div className="flex items-start gap-2.5">
@@ -304,7 +323,7 @@ const ContactPage = () => {
                             return (
                               <span
                                 className={cn(
-                                  'inline-flex items-center gap-1.5 mt-1.5 text-[10px] font-semibold px-2.5 py-0.5 rounded-full border font-inter',
+                                  'inline-flex items-center gap-1.5 mt-1.5 text-[11px] font-semibold px-2.5 py-0.5 rounded-full border font-inter',
                                   metroStyle.pill
                                 )}
                               >

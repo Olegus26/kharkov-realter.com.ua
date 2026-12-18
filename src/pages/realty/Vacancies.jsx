@@ -7,7 +7,6 @@ import {
   Send,
   ArrowRight,
   Check,
-  Sparkles,
   DollarSign,
   Coffee,
   Car,
@@ -19,12 +18,23 @@ import {
   Flame,
   Zap,
   Briefcase,
-  Mail
+  Mail,
+  Calculator,
+  FileText,
+  Award,
+  Medal,
+  Crown,
+  Rocket,
+  Lightbulb,
+  AlertCircle
 } from 'lucide-react'
 import VacancyForm from '@/components/realty/VacancyForm'
 import SeoMeta from '@/components/seo/SeoMeta'
+import JsonLd, { generateBreadcrumbSchema, generateVacancySchema } from '@/components/seo/JsonLd'
+import GlassBanner from '@/components/realty/GlassBanner'
 import {
   GENERAL_EMAIL,
+  USD_TO_UAH_RATE,
   HR_NAME,
   HR_PHONE,
   HR_PHONE_RAW,
@@ -32,49 +42,47 @@ import {
   HR_TELEGRAM_URL,
 } from '@/data/offices'
 
-const USD_TO_UAH_RATE = 45
-
 const DAILY_SCHEDULE = [
   {
     time: '10:00',
     title: 'Ранкова кава & свіжі ліди',
     icon: Coffee,
-    color: 'text-amber-500 bg-amber-500/10 border-amber-500/30',
+    color: 'text-amber-700 bg-amber-500/10 border-amber-500/25',
     desc: 'Зустрічаємося в комфортному офісі поруч з метро. Переглядаємо нові заявки покупців з CRM-системи, п’ємо каву та плануємо покази на день разом з наставником.'
   },
   {
     time: '11:30',
     title: 'Робота з базою та дзвінки',
     icon: Zap,
-    color: 'text-blue-500 bg-blue-500/10 border-blue-500/30',
+    color: 'text-sky-700 bg-sky-500/10 border-sky-500/25',
     desc: 'Домовляємося про перегляди об’єктів. Наша база автоматично підбирає варіанти під бюджет клієнта за 2 кліки — нічого не потрібно шукати вручну.'
   },
   {
     time: '13:30',
     title: 'Виїзний показ на локації',
     icon: Car,
-    color: 'text-purple-500 bg-purple-500/10 border-purple-500/30',
+    color: 'text-emerald-700 bg-emerald-500/10 border-emerald-500/25',
     desc: 'Зустрічаємося з покупцями біля квартири або ЖК. Показуємо переваги району, вид з вікна та планування. Клієнти закохуються у житло!'
   },
   {
     time: '15:30',
     title: 'Юридичний супровід та завдаток',
     icon: ShieldCheck,
-    color: 'text-emerald-500 bg-emerald-500/10 border-emerald-500/30',
+    color: 'text-[#16325B] bg-[#16325B]/10 border-[#16325B]/25',
     desc: 'Корпоративний юрист агентства бере перевірку права власності та складання договору на себе. Ти лише фіксуєш домовленість сторін.'
   },
   {
     time: '17:00',
     title: 'Закриття угоди & виплата комісії',
     icon: Trophy,
-    color: 'text-yellow-500 bg-yellow-500/10 border-yellow-500/30',
+    color: 'text-amber-700 bg-amber-500/10 border-amber-500/25',
     desc: 'Угода підписана у нотаріуса! Твоя винагорода (від $1 000 до $2 500 з однієї угоди) виплачується відразу в касі. Вітання від колег!'
   },
   {
     time: '18:30',
     title: 'Вільний вечір для себе',
-    icon: Sparkles,
-    color: 'text-indigo-500 bg-indigo-500/10 border-indigo-500/30',
+    icon: CheckCircle2,
+    color: 'text-purple-700 bg-purple-500/10 border-purple-500/25',
     desc: 'Жодних нічних змін і сидіння в офісі до ночі. Вечір належить тобі: тренування, вечеря з друзями або відпочинок.'
   }
 ]
@@ -86,7 +94,7 @@ const CAREER_LADDER = [
     period: '1–2 місяці',
     income: '15 000 – 30 000 ₴',
     desc: 'Безкоштовна «Школа рієлтора», персональний ментор 24/7, спільні покази та перші успішні закриття угод під наглядом керівника.',
-    color: 'border-blue-500/40 bg-blue-500/5 text-blue-600'
+    color: 'border-sky-500/25 bg-sky-50 text-sky-800'
   },
   {
     step: '02',
@@ -94,7 +102,7 @@ const CAREER_LADDER = [
     period: '3–12 місяців',
     income: '30 000 – 60 000 ₴',
     desc: 'Власна база постійних клієнтів, рекомендації, стабільні 2–3 угоди на місяць, підвищений відсоток комісії.',
-    color: 'border-emerald-500/40 bg-emerald-500/5 text-emerald-600'
+    color: 'border-emerald-500/25 bg-emerald-50 text-emerald-800'
   },
   {
     step: '03',
@@ -102,7 +110,7 @@ const CAREER_LADDER = [
     period: '1–2 роки',
     income: '60 000 – 100 000+ ₴',
     desc: 'Елітні квартири, пентхауси, комерційна нерухомість, інвестиційні пули. Ти формуєш особистий бренд та навчаєш новачків.',
-    color: 'border-amber-500/40 bg-amber-500/5 text-amber-600'
+    color: 'border-amber-500/30 bg-amber-50 text-amber-900'
   },
   {
     step: '04',
@@ -110,7 +118,7 @@ const CAREER_LADDER = [
     period: 'від 2 років',
     income: '100 000+ ₴',
     desc: 'Керівництво одним із 13 офісів у Харкові, формування власної команди та отримання пасивного % від обороту відділення.',
-    color: 'border-purple-500/40 bg-purple-500/5 text-purple-600'
+    color: 'border-purple-500/25 bg-purple-50 text-purple-900'
   }
 ]
 
@@ -122,12 +130,12 @@ const QUIZ_QUESTIONS = [
       {
         text: 'Скажу, що таких цін давно немає, і закрию діалог',
         isCorrect: false,
-        reaction: 'Занадто швидко здався! Гроші клієнта підуть іншому агенту 🤷‍♂️'
+        reaction: 'Занадто швидко здався! Гроші клієнта підуть іншому агенту.'
       },
       {
         text: 'Знайду затишну смарт-квартиру біля метро або розтермінування від забудовника та закрию угоду!',
         isCorrect: true,
-        reaction: 'Бінго! Справжній брокер бачить рішення там, де інші бачать перешкоду 🎯'
+        reaction: 'Бінго! Справжній брокер бачить рішення там, де інші бачать перешкоду.'
       }
     ]
   },
@@ -138,12 +146,12 @@ const QUIZ_QUESTIONS = [
       {
         text: 'Одягаюся, замовляю таксі — це мій гарячий чек на $1 200 комісії!',
         isCorrect: true,
-        reaction: 'Круто! Саме така швидкість робить наших рієлторів найбагатшими у Харкові 🔥'
+        reaction: 'Круто! Саме така швидкість робить наших рієлторів найбагатшими у Харкові.'
       },
       {
         text: '«У мене вихідний, наберіть у понеділок з 10:00»',
         isCorrect: false,
-        reaction: 'Поки ти чекав понеділка, об’єкт купили через іншого рієлтора 😬'
+        reaction: 'Поки ти чекав понеділка, об’єкт купили через іншого рієлтора.'
       }
     ]
   },
@@ -154,12 +162,12 @@ const QUIZ_QUESTIONS = [
       {
         text: 'Сидіти на ставці від дзвінка до дзвінка і чекати 18:00',
         isCorrect: false,
-        reaction: 'Це стабільно, але заробити на власну квартиру на ставці майже нереально 📉'
+        reaction: 'Це стабільно, але заробити на власну квартиру на ставці майже нереально.'
       },
       {
         text: 'Свобода, гнучкий графік і дохід без стелі, який залежить від моїх результатів',
         isCorrect: true,
-        reaction: 'Ти наш кандидат на 100%! Саме таких людей ми шукаємо 🚀'
+        reaction: 'Ти наш кандидат на 100%! Саме таких людей ми шукаємо.'
       }
     ]
   }
@@ -185,22 +193,26 @@ const VacanciesPage = () => {
     const agentUsd = Math.round(totalAgencyCommission * agentSplit)
     const agentUah = Math.round(agentUsd * USD_TO_UAH_RATE)
 
-    let rank = '🥉 Швидкий старт'
+    let rank = 'Швидкий старт'
     let rankDesc = 'Новачок з першого місяця. Впевнені гроші та перший досвід.'
-    let rankBadgeColor = 'bg-amber-500/15 text-amber-600 border-amber-500/30'
+    let rankBadgeColor = 'bg-amber-100 text-amber-950 border-amber-200 shadow-sm'
+    let RankIcon = Award
 
     if (dealsCount >= 6) {
-      rank = '👑 Легенда нерухомості'
+      rank = 'Легенда нерухомості'
       rankDesc = 'Твій заробіток перевищує зарплати сеньйор-айтівців! Рівень партнера.'
-      rankBadgeColor = 'bg-purple-500/15 text-purple-600 border-purple-500/30'
+      rankBadgeColor = 'bg-purple-100 text-purple-950 border-purple-200 shadow-sm'
+      RankIcon = Crown
     } else if (dealsCount >= 4) {
-      rank = '🥇 Топ-брокер Харкова'
+      rank = 'Топ-брокер Харкова'
       rankDesc = 'Еліта компанії. Черга з клієнтів за рекомендаціями.'
-      rankBadgeColor = 'bg-emerald-500/15 text-emerald-600 border-emerald-500/30'
+      rankBadgeColor = 'bg-emerald-100 text-emerald-950 border-emerald-200 shadow-sm'
+      RankIcon = Trophy
     } else if (dealsCount >= 2) {
-      rank = '🥈 Профі переговорів'
+      rank = 'Профі переговорів'
       rankDesc = 'Стабільний високий дохід та повний контроль свого часу.'
-      rankBadgeColor = 'bg-blue-500/15 text-blue-600 border-blue-500/30'
+      rankBadgeColor = 'bg-sky-100 text-[#16325B] border-sky-200 shadow-sm'
+      RankIcon = Medal
     }
 
     return {
@@ -208,7 +220,8 @@ const VacanciesPage = () => {
       agentUah,
       rank,
       rankDesc,
-      rankBadgeColor
+      rankBadgeColor,
+      RankIcon
     }
   }, [dealsCount, avgPrice])
 
@@ -265,13 +278,19 @@ const VacanciesPage = () => {
         description="Робота рієлтором у Харкові з безкоштовним навчанням та доходом від 45 000 до 150 000+ ₴. 13 офісів поруч з домом, підтримка наставника."
         url="/vakansii"
       />
+      <JsonLd
+        data={generateBreadcrumbSchema([
+          { name: 'Головна', url: '/' },
+          { name: 'Вакансії', url: '/vakansii' },
+        ])}
+      />
+      <JsonLd data={generateVacancySchema()} />
 
       {/* Header */}
       <section className="max-w-7xl mx-auto px-4 sm:px-6 py-12 sm:py-16 border-b border-border">
-        <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-gold/10 text-gold text-xs tracking-widest uppercase font-inter font-semibold mb-4">
-          <Sparkles className="w-3.5 h-3.5" />
-          <span>Кар'єра без меж · 13 філій у Харкові</span>
-        </div>
+        <p className="text-xs tracking-[0.25em] uppercase text-gold font-inter font-semibold mb-3">
+          Кар&apos;єра · 13 філій у Харкові
+        </p>
         <h1 className="font-cormorant font-extrabold tracking-tight text-5xl sm:text-7xl mb-6 text-foreground">
           Вакансії та кар'єра в нерухомості
         </h1>
@@ -280,31 +299,35 @@ const VacanciesPage = () => {
           персонального наставника та щогодинний потік ліквідних об'єктів.
         </p>
 
-        {/* Quick navigation anchor pills */}
+        {/* Quick navigation anchor pills: 1 clear primary CTA + 3 uniform secondary links */}
         <div className="flex flex-wrap gap-2.5 mt-8 font-inter">
           <a
-            href="#simulator"
-            className="px-4 py-2 rounded-full bg-navy text-white text-xs font-semibold hover:bg-navy/90 transition-colors flex items-center gap-2 shadow-sm"
+            href="#apply"
+            className="px-5 py-2.5 rounded-xl gradient-gold text-white text-xs font-semibold hover:opacity-90 transition-opacity inline-flex items-center gap-2 shadow-sm"
           >
-            <span>🎮 Калькулятор доходу</span>
+            <FileText className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+            <span>Подати анкету</span>
+          </a>
+          <a
+            href="#simulator"
+            className="px-4 py-2.5 rounded-xl bg-white border border-slate-200/90 text-[#16325B] text-xs font-semibold hover:bg-slate-50 transition-colors inline-flex items-center gap-2 shadow-[0_1px_3px_rgba(22,50,91,0.04)]"
+          >
+            <Calculator className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+            <span>Калькулятор доходу</span>
           </a>
           <a
             href="#quiz"
-            className="px-4 py-2 rounded-full bg-amber-500/15 text-amber-900 text-xs font-semibold hover:bg-amber-500/25 transition-colors flex items-center gap-2"
+            className="px-4 py-2.5 rounded-xl bg-white border border-slate-200/90 text-[#16325B] text-xs font-semibold hover:bg-slate-50 transition-colors inline-flex items-center gap-2 shadow-[0_1px_3px_rgba(22,50,91,0.04)]"
           >
-            <span>⚡ Тест на рієлтора (60 сек)</span>
+            <Zap className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+            <span>Тест на рієлтора (60 сек)</span>
           </a>
           <a
             href="#day"
-            className="px-4 py-2 rounded-full bg-muted text-foreground text-xs font-semibold hover:bg-muted/80 transition-colors flex items-center gap-2"
+            className="px-4 py-2.5 rounded-xl bg-white border border-slate-200/90 text-[#16325B] text-xs font-semibold hover:bg-slate-50 transition-colors inline-flex items-center gap-2 shadow-[0_1px_3px_rgba(22,50,91,0.04)]"
           >
-            <span>☕ Один день з життя</span>
-          </a>
-          <a
-            href="#apply"
-            className="px-4 py-2 rounded-full gradient-gold text-white text-xs font-semibold hover:opacity-90 transition-opacity flex items-center gap-2 shadow-sm"
-          >
-            <span>📝 Подати анкету</span>
+            <Coffee className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+            <span>Один день з життя</span>
           </a>
         </div>
       </section>
@@ -315,14 +338,11 @@ const VacanciesPage = () => {
           initial={{ opacity: 0, y: 20 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
-          className="relative overflow-hidden bg-gradient-to-br from-[#0e1e38] via-[#1a365d] to-[#0f2444] rounded-3xl p-8 sm:p-14 text-white shadow-2xl border border-white/10"
         >
-          <div className="absolute -top-32 -right-32 w-96 h-96 bg-gold/10 rounded-full blur-3xl pointer-events-none" />
-          <div className="absolute -bottom-32 -left-32 w-96 h-96 bg-blue-500/10 rounded-full blur-3xl pointer-events-none" />
-
+          <GlassBanner glassClassName="p-6 sm:p-11 text-left">
           <div className="relative z-10 max-w-3xl">
-            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/10 border border-white/15 backdrop-blur-md text-amber-300 text-xs font-semibold uppercase tracking-wider mb-5">
-              <Flame className="w-3.5 h-3.5" />
+            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/15 border border-white/25 backdrop-blur-md text-white text-xs font-semibold uppercase tracking-wider mb-5">
+              <Flame className="w-3.5 h-3.5 text-amber-300" />
               <span>Відкритий набір · Менеджер з продажу</span>
             </div>
 
@@ -330,48 +350,49 @@ const VacanciesPage = () => {
               Стань господарем свого часу та доходу у Харкові
             </h2>
 
-            <p className="text-white/80 font-inter text-sm sm:text-base leading-relaxed mb-8">
+            <p className="text-blue-50/85 font-inter text-sm sm:text-base leading-relaxed mb-8">
               У нас немає нудної бюрократії, душних кабінетів та мікроменеджменту. Ми вчимо тебе перемагати на ринку нерухомості,
-              допомагати сім'ям знаходити затишний дім та отримувати гідну винагороду за кожну угоду.
+              допомагати сім&apos;ям знаходити затишний дім та отримувати гідну винагороду за кожну угоду.
             </p>
 
             {/* Metric counters grid */}
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 mb-8">
-              <div className="p-4 rounded-2xl bg-white/5 border border-white/10 backdrop-blur-sm">
+              <div className="p-4 rounded-xl bg-white/10 border border-white/20 backdrop-blur-sm">
                 <p className="text-2xl sm:text-3xl font-extrabold text-amber-300 font-cormorant">50-60%</p>
-                <p className="text-[11px] text-white/70 font-inter mt-1">комісії виплачується агенту</p>
+                <p className="text-[11px] text-blue-100/85 font-inter mt-1">комісії виплачується агенту</p>
               </div>
-              <div className="p-4 rounded-2xl bg-white/5 border border-white/10 backdrop-blur-sm">
+              <div className="p-4 rounded-xl bg-white/10 border border-white/20 backdrop-blur-sm">
                 <p className="text-2xl sm:text-3xl font-extrabold text-emerald-300 font-cormorant">13 філій</p>
-                <p className="text-[11px] text-white/70 font-inter mt-1">у всіх районах Харкова</p>
+                <p className="text-[11px] text-blue-100/85 font-inter mt-1">у всіх районах Харкова</p>
               </div>
-              <div className="p-4 rounded-2xl bg-white/5 border border-white/10 backdrop-blur-sm">
+              <div className="p-4 rounded-xl bg-white/10 border border-white/20 backdrop-blur-sm">
                 <p className="text-2xl sm:text-3xl font-extrabold text-sky-300 font-cormorant">0 грн</p>
-                <p className="text-[11px] text-white/70 font-inter mt-1">вартість навчання з ментором</p>
+                <p className="text-[11px] text-blue-100/85 font-inter mt-1">вартість навчання з ментором</p>
               </div>
-              <div className="p-4 rounded-2xl bg-white/5 border border-white/10 backdrop-blur-sm">
-                <p className="text-2xl sm:text-3xl font-extrabold text-purple-300 font-cormorant">24/7</p>
-                <p className="text-[11px] text-white/70 font-inter mt-1">юридична підтримка угод</p>
+              <div className="p-4 rounded-xl bg-white/10 border border-white/20 backdrop-blur-sm">
+                <p className="text-2xl sm:text-3xl font-extrabold text-amber-200 font-cormorant">24/7</p>
+                <p className="text-[11px] text-blue-100/85 font-inter mt-1">юридична підтримка угод</p>
               </div>
             </div>
 
             <div className="flex flex-col sm:flex-row gap-3">
               <a
                 href="#simulator"
-                className="inline-flex items-center justify-center gap-2.5 px-8 py-4 bg-white text-navy font-bold rounded-full text-xs tracking-wider uppercase font-inter hover:bg-cream transition-colors shadow-lg"
+                className="inline-flex items-center justify-center gap-2.5 px-8 py-4 bg-white text-[#16325B] font-bold rounded-full text-xs tracking-wider uppercase font-inter hover:-translate-y-0.5 hover:shadow-lg transition-all shadow-md"
               >
                 <span>Розрахувати свій дохід</span>
                 <ArrowRight className="w-4 h-4" />
               </a>
               <a
                 href={`tel:${HR_PHONE_RAW}`}
-                className="inline-flex items-center justify-center gap-2.5 px-8 py-4 rounded-full border border-white/20 bg-white/5 hover:bg-white/10 text-white text-xs tracking-wider uppercase font-inter font-semibold transition-colors"
+                className="inline-flex items-center justify-center gap-2.5 px-8 py-4 rounded-full border border-white/25 bg-white/10 hover:bg-white/20 text-white text-xs tracking-wider uppercase font-inter font-semibold transition-colors"
               >
                 <Phone className="w-4 h-4 text-amber-300" />
                 <span>HR {HR_NAME} · 095 172 59 04</span>
               </a>
             </div>
           </div>
+          </GlassBanner>
         </motion.div>
       </section>
 
@@ -392,7 +413,7 @@ const VacanciesPage = () => {
 
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-stretch">
           {/* Sliders Box */}
-          <div className="lg:col-span-7 bg-card border border-border rounded-3xl p-6 sm:p-10 shadow-lg flex flex-col justify-between">
+          <div className="lg:col-span-7 surface-card rounded-2xl p-6 sm:p-10 flex flex-col justify-between">
             <div className="space-y-8">
               {/* Slider 1: Deals */}
               <div>
@@ -481,32 +502,29 @@ const VacanciesPage = () => {
           </div>
 
           {/* Result Card */}
-          <div className="lg:col-span-5 bg-gradient-to-br from-[#0f1d33] to-[#1a365d] rounded-3xl p-8 sm:p-10 text-white shadow-xl flex flex-col justify-between border border-gold/30 relative overflow-hidden">
-            <div className="absolute top-0 right-0 p-8 opacity-10 pointer-events-none">
-              <Trophy className="w-48 h-48 text-gold" />
-            </div>
-
+          <GlassBanner compact className="lg:col-span-5 flex" glassClassName="w-full p-6 sm:p-8 flex flex-col justify-between text-white">
             <div>
               <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
-                <span className="text-[11px] font-bold uppercase tracking-widest text-white/60 font-inter">
+                <span className="text-[11px] font-bold uppercase tracking-widest text-blue-100/80 font-inter">
                   Твій прогноз доходу:
                 </span>
-                <span className={`px-3 py-1 rounded-full text-xs font-bold border font-inter ${calculatedIncome.rankBadgeColor}`}>
-                  {calculatedIncome.rank}
+                <span className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold border font-inter ${calculatedIncome.rankBadgeColor}`}>
+                  <calculatedIncome.RankIcon className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                  <span>{calculatedIncome.rank}</span>
                 </span>
               </div>
 
               <div className="mb-6">
-                <p className="font-cormorant font-extrabold text-5xl sm:text-6xl text-amber-300 tracking-tight leading-none">
+                <p className="font-cormorant font-extrabold text-5xl sm:text-6xl text-white tracking-tight leading-none">
                   {calculatedIncome.agentUah.toLocaleString('uk-UA')} ₴
                 </p>
-                <p className="text-xl sm:text-2xl font-bold text-white/90 font-inter mt-2">
+                <p className="text-xl sm:text-2xl font-bold text-amber-300 font-inter mt-2">
                   ≈ ${calculatedIncome.agentUsd.toLocaleString('en-US')} / місяць
                 </p>
               </div>
 
               <div className="p-4 rounded-2xl bg-white/10 border border-white/15 backdrop-blur-md mb-6">
-                <p className="text-xs text-white/90 font-inter leading-relaxed">
+                <p className="text-xs text-blue-50/90 font-inter leading-relaxed">
                   {calculatedIncome.rankDesc}
                 </p>
               </div>
@@ -516,16 +534,16 @@ const VacanciesPage = () => {
               <button
                 type="button"
                 onClick={handleApplyWithIncome}
-                className="w-full py-4 gradient-gold text-white font-bold rounded-2xl text-xs tracking-wider uppercase font-inter hover:opacity-95 transition-opacity shadow-lg flex items-center justify-center gap-2 group"
+                className="w-full py-4 bg-white text-[#16325B] font-bold rounded-full text-xs tracking-wider uppercase font-inter hover:-translate-y-0.5 hover:shadow-lg transition-all shadow-md flex items-center justify-center gap-2 group cursor-pointer"
               >
                 <span>Хочу такий дохід — Подати анкету</span>
                 <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
               </button>
-              <p className="text-[10px] text-white/50 text-center mt-3 font-inter">
+              <p className="text-[11px] text-blue-100/75 text-center mt-3 font-inter">
                 Безкоштовно навчимо закривати угоди за 10 днів
               </p>
             </div>
-          </div>
+          </GlassBanner>
         </div>
       </section>
 
@@ -533,7 +551,7 @@ const VacanciesPage = () => {
       <section id="quiz" className="bg-secondary/30 py-20 sm:py-24 scroll-mt-24 border-y border-border">
         <div className="max-w-4xl mx-auto px-6">
           <div className="text-center max-w-xl mx-auto mb-12">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-500/15 text-amber-900 text-xs uppercase font-inter font-bold tracking-wider mb-3">
+            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#16325B]/10 text-[#16325B] text-xs uppercase font-inter font-bold tracking-wider mb-3">
               <Zap className="w-3.5 h-3.5" />
               <span>Експрес-тест за 60 секунд</span>
             </div>
@@ -553,7 +571,7 @@ const VacanciesPage = () => {
               return (
                 <div
                   key={q.id}
-                  className="bg-card border border-border rounded-3xl p-6 sm:p-8 shadow-sm transition-all"
+                  className="surface-card rounded-2xl p-6 sm:p-8 transition-all"
                 >
                   <div className="flex items-center gap-3 mb-4">
                     <span className="w-7 h-7 rounded-full bg-navy text-white text-xs font-bold flex items-center justify-center shrink-0 font-inter">
@@ -573,7 +591,7 @@ const VacanciesPage = () => {
                           key={optIndex}
                           type="button"
                           onClick={() => handleSelectQuizOption(q.id, optIndex)}
-                          className={`p-4 rounded-2xl text-left font-inter text-sm transition-all border ${
+                          className={`p-4 rounded-xl text-left font-inter text-sm transition-all border ${
                             isChosen
                               ? opt.isCorrect
                                 ? 'bg-emerald-500/15 border-emerald-500 text-emerald-950 font-semibold ring-2 ring-emerald-500/30'
@@ -596,13 +614,18 @@ const VacanciesPage = () => {
                     <motion.div
                       initial={{ opacity: 0, y: 5 }}
                       animate={{ opacity: 1, y: 0 }}
-                      className={`mt-4 p-3.5 rounded-xl text-xs font-inter leading-relaxed ${
+                      className={`mt-4 p-3.5 rounded-xl text-xs font-inter leading-relaxed flex items-start gap-2.5 ${
                         q.options[selectedOption].isCorrect
-                          ? 'bg-emerald-50 text-emerald-800 border border-emerald-200'
-                          : 'bg-amber-50 text-amber-800 border border-amber-200'
+                          ? 'bg-emerald-50 text-emerald-900 border border-emerald-200'
+                          : 'bg-amber-50 text-amber-900 border border-amber-200'
                       }`}
                     >
-                      {q.options[selectedOption].reaction}
+                      {q.options[selectedOption].isCorrect ? (
+                        <CheckCircle2 className="w-4 h-4 text-emerald-700 shrink-0 mt-0.5" aria-hidden="true" />
+                      ) : (
+                        <AlertCircle className="w-4 h-4 text-amber-700 shrink-0 mt-0.5" aria-hidden="true" />
+                      )}
+                      <span>{q.options[selectedOption].reaction}</span>
                     </motion.div>
                   )}
                 </div>
@@ -615,18 +638,24 @@ const VacanciesPage = () => {
             <motion.div
               initial={{ opacity: 0, scale: 0.95 }}
               animate={{ opacity: 1, scale: 1 }}
-              className="mt-10 p-8 sm:p-10 rounded-3xl bg-gradient-to-br from-amber-500/15 via-gold/10 to-amber-500/5 border border-gold/40 text-center shadow-xl"
+              className="mt-10 p-8 sm:p-10 rounded-2xl bg-gradient-to-b from-white via-[#F8FBFF] to-[#EEF5FC] border border-slate-200/90 text-center shadow-[0_8px_28px_rgba(22,50,91,0.08)]"
             >
-              <Trophy className="w-14 h-14 text-gold mx-auto mb-4" />
+              {quizScore === 3 ? (
+                <Flame className="w-12 h-12 text-amber-700 mx-auto mb-4" aria-hidden="true" />
+              ) : quizScore === 2 ? (
+                <Rocket className="w-12 h-12 text-navy mx-auto mb-4" aria-hidden="true" />
+              ) : (
+                <Lightbulb className="w-12 h-12 text-amber-700 mx-auto mb-4" aria-hidden="true" />
+              )}
               <p className="text-xs font-bold uppercase tracking-widest text-gold font-inter mb-2">
                 Тест пройдено! Твій результат:
               </p>
               <h3 className="font-cormorant font-extrabold text-3xl sm:text-4xl text-foreground mb-3">
                 {quizScore === 3
-                  ? '🔥 100% Природжений топ-брокер!'
+                  ? '100% Природжений топ-брокер!'
                   : quizScore === 2
-                  ? '🚀 Відмінний потенціал у продажах!'
-                  : '💡 Тобі потрібен сильний наставник!'}
+                  ? 'Відмінний потенціал у продажах!'
+                  : 'Тобі потрібен сильний наставник!'}
               </h3>
               <p className="text-muted-foreground font-inter text-sm max-w-lg mx-auto mb-6 leading-relaxed">
                 {quizScore === 3
@@ -694,7 +723,7 @@ const VacanciesPage = () => {
         </div>
 
         {/* Active Schedule Card */}
-        <div className="max-w-3xl mx-auto bg-card border border-border rounded-3xl p-8 sm:p-12 shadow-xl relative overflow-hidden">
+        <div className="max-w-3xl mx-auto surface-card rounded-2xl p-8 sm:p-12 relative overflow-hidden">
           <AnimatePresence mode="wait">
             {(() => {
               const current = DAILY_SCHEDULE[activeTimeIndex]
@@ -712,7 +741,7 @@ const VacanciesPage = () => {
                     <span className="font-cormorant font-extrabold text-4xl sm:text-5xl text-gold">
                       {current.time}
                     </span>
-                    <div className={`w-12 h-12 rounded-2xl flex items-center justify-center border ${current.color}`}>
+                    <div className={`w-12 h-12 rounded-xl flex items-center justify-center border ${current.color}`}>
                       <IconComp className="w-6 h-6" />
                     </div>
                   </div>
@@ -778,11 +807,11 @@ const VacanciesPage = () => {
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true }}
                 transition={{ delay: i * 0.1 }}
-                className="bg-card border border-border rounded-3xl p-6 sm:p-8 shadow-sm flex flex-col justify-between hover:shadow-xl transition-all group"
+                className="surface-card surface-card-hover rounded-2xl p-6 sm:p-8 flex flex-col justify-between group"
               >
                 <div>
                   <div className="flex items-center justify-between mb-4">
-                    <span className="font-cormorant font-extrabold text-3xl text-gold/40 group-hover:text-gold transition-colors">
+                    <span className="font-cormorant font-extrabold text-3xl text-gold/75 group-hover:text-gold transition-colors">
                       {item.step}
                     </span>
                     <span className="text-[11px] font-semibold text-muted-foreground font-inter px-2.5 py-1 bg-muted rounded-full">
@@ -833,7 +862,7 @@ const VacanciesPage = () => {
               </div>
 
               {/* HR Card */}
-              <div className="p-6 rounded-3xl bg-card border border-border shadow-sm space-y-4 font-inter">
+              <div className="p-6 rounded-2xl surface-card space-y-4 font-inter">
                 <div className="flex items-center gap-3">
                   <div className="w-12 h-12 rounded-full gradient-gold flex items-center justify-center text-white font-bold text-lg">
                     HR
@@ -873,7 +902,7 @@ const VacanciesPage = () => {
             </div>
 
             {/* Right: Form */}
-            <div className="lg:col-span-7 bg-card border border-border rounded-3xl p-6 sm:p-10 shadow-xl">
+            <div className="lg:col-span-7 surface-card rounded-2xl p-6 sm:p-10">
               <h3 className="font-cormorant font-bold text-2xl sm:text-3xl text-foreground mb-2">
                 Анкета кандидата
               </h3>

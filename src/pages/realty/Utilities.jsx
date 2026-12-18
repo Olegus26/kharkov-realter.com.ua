@@ -3,6 +3,8 @@ import { AlertTriangle } from 'lucide-react'
 import UtilityCard from '@/components/realty/UtilityCard'
 import { utilities } from '@/data/utilityData'
 import SeoMeta from '@/components/seo/SeoMeta'
+import JsonLd, { generateBreadcrumbSchema } from '@/components/seo/JsonLd'
+import GlassBanner from '@/components/realty/GlassBanner'
 
 const UtilitiesPage = () => {
   return (
@@ -11,6 +13,12 @@ const UtilitiesPage = () => {
         title="Комунальні служби Харкова | Харків Ріелтер"
         description="Актуальні контакти та телефони аварійних, комунальних та адміністративних служб Харкова. Газ, світло, вода, тепло, ЦНАП."
         url="/utilities"
+      />
+      <JsonLd
+        data={generateBreadcrumbSchema([
+          { name: 'Головна', url: '/' },
+          { name: 'Комунальні служби', url: '/utilities' },
+        ])}
       />
       <div className="max-w-7xl mx-auto px-6">
         {/* Header */}
@@ -24,26 +32,26 @@ const UtilitiesPage = () => {
         </div>
 
         {/* Emergency banner */}
-        <div className="bg-[#111827] rounded-xl p-6 sm:p-8 mb-12 flex flex-col sm:flex-row items-center gap-6 shadow-lg">
-          <div className="w-16 h-16 rounded-full bg-red-500/90 flex items-center justify-center shrink-0">
+        <GlassBanner compact className="mb-12" glassClassName="p-5 sm:p-7 flex flex-col sm:flex-row items-center gap-6">
+          <div className="w-16 h-16 rounded-full bg-red-500 flex items-center justify-center shrink-0 shadow-lg">
             <AlertTriangle className="w-8 h-8 text-white" strokeWidth={2} />
           </div>
-          
+
           <div className="flex-1 text-center sm:text-left">
-            <p className="text-white text-2xl font-medium mb-1">Аварійна газова служба</p>
-            <p className="text-slate-400 text-sm font-inter">
+            <p className="text-white text-2xl font-bold mb-1">Аварійна газова служба</p>
+            <p className="text-blue-100/85 text-sm font-inter">
               При запаху газу або аварійній ситуації — телефонуйте негайно, цілодобово
             </p>
           </div>
-          
+
           <a
             href="tel:104"
-            className="px-10 py-4 bg-white text-[#111827] rounded-full font-inter text-2xl font-semibold tracking-wide hover:bg-gray-100 transition-colors shrink-0"
+            className="px-10 py-3.5 bg-white text-[#16325B] rounded-full font-inter text-2xl font-extrabold tracking-wide hover:-translate-y-0.5 hover:shadow-lg transition-all shrink-0"
             aria-label="Зателефонувати 104 в аварійну газову службу"
           >
             104
           </a>
-        </div>
+        </GlassBanner>
 
         {/* Service cards */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">

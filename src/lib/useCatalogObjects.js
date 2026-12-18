@@ -5,7 +5,7 @@ const SELL_TYPE_BY_DEAL = { sale: '2', rent: '1' }
 const SNAPSHOT_SIZE = 100
 const INTERACTION_EVENTS = ['pointerdown', 'pointermove', 'touchstart', 'wheel', 'scroll', 'keydown']
 
-const getSnapshotKey = (deal) => `catalog-snapshot-v4-${deal}`
+const getSnapshotKey = (deal) => `catalog-snapshot-v7-${deal}`
 
 // Resolves immediately on first user interaction or after `timeoutMs`, preventing heavy JSON parsing from blocking mobile LCP/TBT
 export const waitForInteractiveOrIdle = (timeoutMs = 3500) => {
@@ -42,6 +42,8 @@ export const readSnapshot = (deal) => {
   try {
     localStorage.removeItem(`catalog-snapshot-v2-${deal}`)
     localStorage.removeItem(`catalog-snapshot-v3-${deal}`)
+    localStorage.removeItem(`catalog-snapshot-v4-${deal}`)
+    localStorage.removeItem(`catalog-snapshot-v5-${deal}`)
     const raw = localStorage.getItem(getSnapshotKey(deal))
     if (raw) {
       const parsed = JSON.parse(raw)
@@ -74,7 +76,8 @@ const fetchFromServerCache = async (deal) => {
 
   for (const endpoint of candidates) {
     try {
-      const res = await fetch(`${endpoint}?deal=${encodeURIComponent(deal || 'sale')}`)
+      // view=lite: short description + first photo only (~5x lighter); full object is loaded on the property page
+      const res = await fetch(`${endpoint}?deal=${encodeURIComponent(deal || 'sale')}&view=lite`)
       if (!res.ok) continue
       const contentType = res.headers.get('content-type') || ''
       if (!contentType.includes('application/json')) continue

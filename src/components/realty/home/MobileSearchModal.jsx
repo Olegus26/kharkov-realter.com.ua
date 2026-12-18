@@ -82,7 +82,7 @@ const MobileSearchModal = ({
       id: 'districts',
       title: 'Райони',
       icon: MapPin,
-      iconColor: 'text-amber-600',
+      iconColor: 'text-amber-500',
       dotColor: 'bg-amber-500',
       items: suggestions.districts,
       type: 'district',

@@ -10,6 +10,7 @@ const BROTLI_OPTIONS = { params: { [zlib.constants.BROTLI_PARAM_QUALITY]: 4 } }
 const localCatalogCache = new Map()
 const inFlightCatalog = new Map()
 const localObjectByIdCache = new Map()
+const localViewsMap = new Map()
 
 const trimForCatalog = (item) => ({
   id: item.id,
@@ -222,6 +223,26 @@ const createApiMiddleware = () => async (req, res, next) => {
       res.end(JSON.stringify({ ok: false, error: 'Не вдалося надіслати заявку онлайн' }))
     }
     return
+  }
+
+  if (parsedUrl.pathname === '/api/views' || parsedUrl.pathname === '/api/views.php') {
+    res.setHeader('Content-Type', 'application/json; charset=utf-8')
+    res.setHeader('Cache-Control', 'no-store')
+    if (req.method === 'GET') {
+      const id = String(parsedUrl.searchParams.get('id') || '').trim()
+      res.statusCode = 200
+      res.end(JSON.stringify({ id, views: localViewsMap.get(id) || 0 }))
+      return
+    }
+    if (req.method === 'POST') {
+      const payload = await readJsonBody(req).catch(() => ({}))
+      const id = String(payload?.id || parsedUrl.searchParams.get('id') || '').trim()
+      const nextViews = (localViewsMap.get(id) || 0) + 1
+      if (id) localViewsMap.set(id, nextViews)
+      res.statusCode = 200
+      res.end(JSON.stringify({ id, views: nextViews }))
+      return
+    }
   }
 
   if (parsedUrl.pathname !== '/api/catalog' && parsedUrl.pathname !== '/api/catalog.php') {

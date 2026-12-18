@@ -41,7 +41,7 @@ const UtilityCard = ({ utility }) => {
           </div>
         </div>
 
-        <p className="text-[10px] tracking-[0.2em] uppercase text-gold mb-2 font-inter font-semibold">{utility.category}</p>
+        <p className="text-[11px] tracking-[0.2em] uppercase text-gold mb-2 font-inter font-semibold">{utility.category}</p>
         <h2 className="font-cormorant text-xl mb-2 leading-snug">{utility.name}</h2>
         {utility.description && (
           <p className="text-muted-foreground text-sm mb-5 font-inter leading-relaxed">{utility.description}</p>
@@ -57,7 +57,7 @@ const UtilityCard = ({ utility }) => {
               <span className="font-inter">
                 {phone.label && <span className="text-muted-foreground text-xs mr-1">{phone.label}:</span>}
                 <span className="text-foreground group-hover:text-gold transition-colors">{phone.number}</span>
-                {phone.emergency && <span className="text-[10px] text-muted-foreground ml-1">(цілодобово)</span>}
+                {phone.emergency && <span className="text-[11px] text-muted-foreground ml-1">(цілодобово)</span>}
               </span>
             </a>
           ))}
@@ -107,7 +107,7 @@ const UtilityCard = ({ utility }) => {
         {/* Services list */}
         {utility.services?.length > 0 && (
           <div className="mt-4 mb-2">
-            <p className="text-[10px] tracking-[0.2em] uppercase text-gold mb-2 font-inter font-semibold">Звертатися з питань:</p>
+            <p className="text-[11px] tracking-[0.2em] uppercase text-gold mb-2 font-inter font-semibold">Звертатися з питань:</p>
             <ul className="space-y-1">
               {utility.services.map((s, i) => (
                 <li key={i} className="text-xs text-muted-foreground font-inter flex items-start gap-1.5">
@@ -142,7 +142,7 @@ const UtilityCard = ({ utility }) => {
                       <Phone className="w-3 h-3 text-gold/60 shrink-0" />
                       {phone.label && <span className="text-muted-foreground">{phone.label}:</span>}
                       <span className="group-hover:text-gold transition-colors">{phone.number}</span>
-                      {phone.emergency && <span className="text-muted-foreground text-[10px] ml-1">(цілодобово)</span>}
+                      {phone.emergency && <span className="text-muted-foreground text-[11px] ml-1">(цілодобово)</span>}
                     </a>
                   ))}
                 </div>

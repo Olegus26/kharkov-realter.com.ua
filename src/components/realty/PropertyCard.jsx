@@ -1,13 +1,14 @@
 import { memo, useCallback, useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { motion } from 'framer-motion'
-import { Bed, BedDouble, Maximize2, MapPin, Heart, Building, Home, Hammer, Handshake, UtensilsCrossed } from 'lucide-react'
-import { cn, getOptimizedImageUrl } from '@/lib/utils'
+import { BedDouble, Maximize2, MapPin, Heart, Building, Home, Hammer } from 'lucide-react'
+import { cn, getOptimizedImageUrl, CARD_IMG_WIDTH, CARD_IMG_QUALITY } from '@/lib/utils'
 import { useFavorites } from '@/lib/FavoritesContext'
+import { UI_TEXT } from '@/lib/i18n'
 
 const PROGRAM_BADGES = [
-  { key: 'erecovery', label: 'єВідновлення', icon: Hammer, className: 'bg-emerald-700/95 backdrop-blur text-white' },
-  { key: 'eoselia', label: 'єОселя', icon: Home, className: 'bg-[#1a365d]/95 backdrop-blur text-white' },
+  { key: 'erecovery', label: 'єВідновлення', icon: Hammer, className: 'bg-emerald-700/95 backdrop-blur-md text-white' },
+  { key: 'eoselia', label: 'єОселя', icon: Home, className: 'bg-gradient-to-r from-[#16325B]/95 to-[#1F4478]/95 backdrop-blur-md text-white' },
 ]
 
 const STATUS_STAMPS = [
@@ -22,12 +23,56 @@ const formatPrice = (price, deal) => {
   return `$${price.toLocaleString('uk-UA')}`
 }
 
+const buildPropertyAlt = (property, displayAddress) => {
+  const typeLabel =
+    property.type === 'house'
+      ? 'будинок'
+      : property.type === 'commercial'
+        ? 'комерційне приміщення'
+        : 'квартира'
+  const parts = [
+    property.rooms ? `${property.rooms}-кімнатна` : '',
+    typeLabel,
+    property.area ? `${property.area} м²` : '',
+    displayAddress || property.region || '',
+    'Харків',
+  ].filter(Boolean)
+  return parts.join(', ')
+}
+
+export const PropertyCardSkeleton = () => (
+  <div
+    aria-hidden="true"
+    className="surface-card rounded-[20px] overflow-hidden flex flex-col h-full"
+  >
+    <div className="aspect-[4/3] bg-slate-200/70 animate-pulse relative">
+      <div className="absolute bottom-3 left-3 w-28 h-8 rounded-lg bg-white/80" />
+    </div>
+    <div className="p-4 sm:p-5 flex flex-col flex-grow gap-2.5">
+      <div className="h-5 w-4/5 rounded-md bg-slate-200/75 animate-pulse" />
+      <div className="h-3.5 w-3/5 rounded-md bg-slate-100 animate-pulse" />
+      <div className="mt-auto pt-3 border-t border-slate-100 flex items-center justify-between gap-2">
+        <div className="h-3.5 w-14 rounded bg-slate-100 animate-pulse" />
+        <div className="h-3.5 w-14 rounded bg-slate-100 animate-pulse" />
+        <div className="h-3.5 w-16 rounded bg-slate-100 animate-pulse" />
+      </div>
+    </div>
+  </div>
+)
+
 const PropertyCard = memo(({ property, className = '', priority = false }) => {
   const { isFavorite, toggleFavorite } = useFavorites()
   const liked = isFavorite(property.id)
-  const [failedImageSrc, setFailedImageSrc] = useState(null)
+  const [failedSrcs, setFailedSrcs] = useState({})
+  const [fallbackRawSrcs, setFallbackRawSrcs] = useState({})
+  const t = UI_TEXT.uk.card
 
   const stamp = STATUS_STAMPS.find(({ key }) => property[key])
+
+  const coverPhotoSrc = useMemo(() => {
+    const first = Array.isArray(property.images) ? property.images.find(Boolean) : ''
+    return first || property.image_url || ''
+  }, [property.images, property.image_url])
 
   const pricePerM2 = property.price && property.area
     ? Math.round(property.price / property.area)
@@ -41,16 +86,21 @@ const PropertyCard = memo(({ property, className = '', priority = false }) => {
     return `$${pricePerM2.toLocaleString('uk-UA')}/м²`
   }, [pricePerM2, property.deal])
 
+  const safeBuilding = property.type === 'house' ? '' : property.building
+
   const displayAddress = useMemo(() => {
-    const parts = [property.street, property.building].filter(Boolean)
+    const parts = [property.street, safeBuilding].filter(Boolean)
     if (parts.length > 0) return parts.join(', ')
-    return (
+    const strippedTitle =
       property.title
         ?.replace(/^(\d+-кімн\.\s+)?(квартира|будинок|пентхаус|вілла|комерційне\s+приміщення|приміщення|об'єкт)[,\s]*/i, '')
         ?.replace(/\s*\([^)]*\)$/, '')
         ?.trim() || property.title
-    )
-  }, [property.street, property.building, property.title])
+    if (property.type === 'house' && property.building) {
+      return strippedTitle?.replace(new RegExp(`,\\s*${property.building}\\b`, 'i'), '').trim()
+    }
+    return strippedTitle
+  }, [property.street, safeBuilding, property.title, property.type, property.building])
 
   const displayLandmark = useMemo(() => {
     if (property.mregion) {
@@ -71,65 +121,94 @@ const PropertyCard = memo(({ property, className = '', priority = false }) => {
     return ''
   }, [property.mregion, property.metro, property.region, property.location, property.street, property.building])
 
+  const visibleBadges = useMemo(() => {
+    const list = []
+    for (const badge of PROGRAM_BADGES) {
+      if (property[badge.key]) {
+        list.push(badge)
+      }
+    }
+    return list.slice(0, 2)
+  }, [property])
+
   const handleToggleFavorite = useCallback((e) => {
     e.preventDefault()
     e.stopPropagation()
     toggleFavorite(property.id, property)
   }, [property, toggleFavorite])
 
-  const optimizedImageUrl = useMemo(
-    () => getOptimizedImageUrl(property.image_url, 480, 74),
-    [property.image_url]
+  const optimizedImageUrl = useMemo(() => {
+    if (!coverPhotoSrc) return ''
+    if (fallbackRawSrcs[coverPhotoSrc]) return coverPhotoSrc
+    return getOptimizedImageUrl(coverPhotoSrc, CARD_IMG_WIDTH, CARD_IMG_QUALITY)
+  }, [coverPhotoSrc, fallbackRawSrcs])
+
+  const imageAlt = useMemo(
+    () => buildPropertyAlt(property, displayAddress),
+    [property, displayAddress]
   )
 
-  const handleImageError = (e) => {
-    if (property.image_url && !e.currentTarget.dataset.rawTried && e.currentTarget.src !== property.image_url) {
-      e.currentTarget.dataset.rawTried = '1'
-      e.currentTarget.src = property.image_url
+  const handleImageError = () => {
+    if (coverPhotoSrc && !fallbackRawSrcs[coverPhotoSrc] && optimizedImageUrl !== coverPhotoSrc) {
+      setFallbackRawSrcs((prev) => ({ ...prev, [coverPhotoSrc]: true }))
       return
     }
-    setFailedImageSrc(property.image_url || 'missing')
+    if (coverPhotoSrc) {
+      setFailedSrcs((prev) => ({ ...prev, [coverPhotoSrc]: true }))
+    }
   }
 
-  const isImageMissing = !property.image_url || failedImageSrc === property.image_url
+  const isImageMissing = !coverPhotoSrc || Boolean(failedSrcs[coverPhotoSrc])
 
   const handleStampError = (e) => {
     e.currentTarget.style.display = 'none'
   }
 
+  const areaParts = [property.area, property.area_live, property.area_kitchen].filter((v) => v > 0)
+  const areaSummary = areaParts.length > 0 ? `${areaParts.join(' / ')} м²` : null
+  const areaTitle = [
+    property.area > 0 ? `${t.areaTotal}: ${property.area} м²` : '',
+    property.area_live > 0 ? `${t.areaLive}: ${property.area_live} м²` : '',
+    property.area_kitchen > 0 ? `${t.areaKitchen}: ${property.area_kitchen} м²` : '',
+  ]
+    .filter(Boolean)
+    .join(' · ')
+
   return (
-    <div
-      className={cn('group bg-card border border-border rounded-2xl overflow-hidden flex flex-col h-full hover:shadow-xl transition-all hover:-translate-y-1 duration-300', className)}
+    <article
+      className={cn(
+        'group surface-card surface-card-hover rounded-[20px] overflow-hidden flex flex-col h-full',
+        className
+      )}
     >
-      <div className="relative aspect-[4/3] overflow-hidden bg-muted/20">
+      <div className="relative aspect-[4/3] overflow-hidden bg-slate-100">
         <Link to={`/obekti/${property.id}`} className="block w-full h-full">
           {isImageMissing ? (
-            <div className="w-full h-full bg-muted/40 flex flex-col items-center justify-center text-muted-foreground">
+            <div className="w-full h-full bg-slate-100 flex flex-col items-center justify-center text-muted-foreground">
               <Building className="w-10 h-10 opacity-30" aria-hidden="true" />
             </div>
           ) : (
             <img
               src={optimizedImageUrl}
-              alt={property.title}
-              width={640}
-              height={480}
+              alt={imageAlt}
+              width={720}
+              height={540}
               loading={priority ? 'eager' : 'lazy'}
               fetchPriority={priority ? 'high' : 'auto'}
               decoding="async"
               onError={handleImageError}
               className={cn(
-                'w-full h-full object-cover group-hover:scale-105 transition-transform duration-700 will-change-transform',
+                'w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-500 will-change-transform',
                 property.is_sold && 'grayscale-[35%]'
               )}
             />
           )}
-          <div className="absolute inset-0 bg-gradient-to-t from-navy/90 via-navy/20 to-transparent opacity-90" />
 
           {stamp && (
-            <div className="absolute inset-0 bg-black/35 backdrop-blur-[0.5px] flex items-center justify-center pointer-events-none">
+            <div className="absolute inset-0 bg-black/30 backdrop-blur-[0.5px] flex items-center justify-center pointer-events-none">
               <img
                 src={stamp.src}
-                alt={stamp.alt}
+                alt={stamp.key === 'is_sold' ? t.soldAlt : t.depositAlt}
                 width={400}
                 height={400}
                 loading="lazy"
@@ -140,139 +219,109 @@ const PropertyCard = memo(({ property, className = '', priority = false }) => {
             </div>
           )}
 
-          {/* Badges: Top, Новобудова, єВідновлення (first), єОселя (second) */}
-          <div className="absolute top-4 left-4 right-16 flex flex-wrap gap-2">
-            {property.featured && (
-              <span className="px-3 py-1 bg-navy text-white text-[10px] tracking-widest uppercase font-inter font-medium rounded-full">
-                Топ
-              </span>
-            )}
-            {property.new_building && (
-              <span className="px-3 py-1 bg-white/20 backdrop-blur text-white text-[10px] tracking-widest uppercase font-inter rounded-full">
-                Новобудова
-              </span>
-            )}
-            {PROGRAM_BADGES.filter(({ key }) => property[key]).map(({ key, label, icon: Icon, className: badgeClass }) => (
-              <span
-                key={key}
-                className={cn('flex items-center gap-1.5 px-3 py-1 text-[11px] tracking-wide font-inter font-semibold rounded-full shadow-md', badgeClass)}
-              >
-                <Icon className="w-3 h-3 shrink-0" aria-hidden="true" />
-                {label}
-              </span>
-            ))}
-          </div>
-
-          {/* Price, per m², and Торг on image */}
-          <div className="absolute bottom-4 left-4 right-4 flex items-end justify-between gap-2">
-            <div>
-              <p className="font-inter text-2xl font-bold text-white tracking-tight">{formatPrice(property.price, property.deal)}</p>
-              {property.deal === 'rent' && <p className="text-[10px] text-white/70 font-inter">/місяць</p>}
-            </div>
-
-            <div className="flex flex-col items-end gap-1.5 shrink-0">
-              {property.tender && (
+          {/* Top-left Badges (capped at max 2 for visual clarity) */}
+          {visibleBadges.length > 0 && (
+            <div className="absolute top-3 left-3 right-14 flex flex-wrap gap-1.5">
+              {visibleBadges.map(({ key, label, icon: Icon, className: badgeClass }) => (
                 <span
-                  className="flex items-center gap-1 px-2.5 py-0.5 bg-navy/85 backdrop-blur text-white text-[10px] font-inter font-semibold rounded-full shadow-md"
-                  title="Можливий торг"
+                  key={key}
+                  className={cn('flex items-center gap-1.5 px-2.5 py-1 text-[11px] tracking-wide font-inter font-semibold rounded-lg shadow-md', badgeClass)}
                 >
-                  <Handshake className="w-3 h-3 shrink-0" aria-hidden="true" />
-                  <span>Торг</span>
+                  {Icon && <Icon className="w-3 h-3 shrink-0" aria-hidden="true" />}
+                  {label}
                 </span>
-              )}
+              ))}
+            </div>
+          )}
 
-              {formattedPricePerM2 && (
-                <span className="px-2 py-0.5 bg-black/55 backdrop-blur-md text-white text-xs font-inter font-semibold rounded-md shadow-md tracking-tight border border-white/10">
-                  {formattedPricePerM2}
-                </span>
+          {/* Dense frosted white Price & Price/m² badges readable on any dark or bright photo */}
+          <div className="absolute bottom-3 left-3 right-3 flex items-end justify-between gap-2">
+            <div className="card-price-badge px-3 py-1.5 rounded-lg flex items-baseline gap-1">
+              <p className="font-inter text-lg sm:text-xl font-bold text-[#16325B] tracking-tight leading-none tabular-nums">
+                {formatPrice(property.price, property.deal)}
+              </p>
+              {property.deal === 'rent' && (
+                <span className="text-[11px] font-semibold text-[#1F4478]/85 font-inter">{t.perMonth}</span>
               )}
             </div>
+
+            {formattedPricePerM2 && (
+              <span className="card-price-badge px-2.5 py-1.5 text-[#16325B] text-[11px] font-inter font-bold rounded-lg tracking-tight shrink-0 tabular-nums">
+                {formattedPricePerM2}
+              </span>
+            )}
           </div>
         </Link>
 
-        <div className="absolute top-4 right-4 z-10">
+        <div className="absolute top-3 right-3 z-10">
           <motion.button
             type="button"
-            whileHover={{ scale: 1.1 }}
-            whileTap={{ scale: 0.9 }}
+            whileHover={{ scale: 1.08 }}
+            whileTap={{ scale: 0.92 }}
             onClick={handleToggleFavorite}
-            className="p-2 bg-black/30 backdrop-blur hover:bg-black/50 rounded-full transition-colors group/btn flex items-center justify-center"
-            aria-label={liked ? 'Видалити з обраного' : 'Додати в обране'}
+            className="w-11 h-11 sm:w-9 sm:h-9 bg-white/80 hover:bg-white backdrop-blur-md border border-white/75 shadow-sm rounded-full transition-colors group/btn flex items-center justify-center cursor-pointer"
+            aria-label={liked ? t.removeFav : t.addFav}
           >
             <motion.div animate={{ scale: liked ? [1, 1.2, 1] : 1 }} transition={{ duration: 0.3 }}>
-              <Heart className={cn('w-4 h-4 transition-colors', {
-                'text-red-500 fill-red-500': liked,
-                'text-white/80 group-hover/btn:text-white': !liked,
-              })} />
+              <Heart
+                className={cn('w-4 h-4 transition-colors', {
+                  'text-red-500 fill-red-500': liked,
+                  'text-[#16325B]/75 group-hover/btn:text-[#16325B]': !liked,
+                })}
+              />
             </motion.div>
           </motion.button>
         </div>
       </div>
 
-      {/* Info */}
-      <div className="p-5 flex flex-col flex-grow bg-card">
+      {/* Info (F-pattern order: address, specs row, location) */}
+      <div className="p-4 sm:p-5 flex flex-col flex-grow bg-white">
         <h3
-          className="font-inter text-lg font-semibold mb-1 text-foreground group-hover:text-navy transition-colors line-clamp-1 tracking-tight"
+          className="font-inter text-base sm:text-[17px] font-bold mb-1 text-[#16325B] group-hover:text-[#1F4478] transition-colors line-clamp-1 tracking-tight"
           title={displayAddress}
         >
           {displayAddress}
         </h3>
 
         {displayLandmark ? (
-          <div className="flex items-center gap-1.5 text-muted-foreground text-xs mb-3">
-            <MapPin className="w-3.5 h-3.5 shrink-0 text-muted-foreground" aria-hidden="true" />
+          <div className="flex items-center gap-1.5 text-slate-500 text-xs mb-3.5">
+            <MapPin className="w-3.5 h-3.5 shrink-0 text-[#1F4478]/75" aria-hidden="true" />
             <span className="truncate" title={displayLandmark}>{displayLandmark}</span>
           </div>
         ) : (
-          <div className="mb-3" />
+          <div className="mb-3.5" />
         )}
 
-
-        {/* Specs row matching reference layout: Rooms, Total Area, Living Area, Kitchen Area, Floor */}
-        <div className="flex flex-wrap items-center justify-between gap-x-2.5 gap-y-1.5 sm:gap-2 pt-3 border-t border-border/50 text-xs text-muted-foreground font-inter mt-auto">
+        {/* Specs row: compact 3-group summary (Rooms · Total / Living / Kitchen m² · Floor) */}
+        <div className="flex items-center justify-between gap-2 pt-3 border-t border-slate-100 text-xs text-slate-600 font-inter mt-auto tabular-nums">
           {property.rooms > 0 && (
-            <span className="flex items-center gap-1 text-foreground/90 font-medium shrink-0" title={`Кількість кімнат: ${property.rooms}`}>
-              <BedDouble className="w-3.5 h-3.5 shrink-0 text-muted-foreground" />
-              <span>{property.rooms} кімн.</span>
+            <span className="flex items-center gap-1 font-medium shrink-0">
+              <BedDouble className="w-3.5 h-3.5 shrink-0 text-[#1F4478]/70" aria-hidden="true" />
+              <span>{property.rooms} {t.roomsShort}</span>
             </span>
           )}
 
-          {property.area > 0 && (
-            <span className="flex items-center gap-1 text-foreground/90 font-medium shrink-0" title={`Загальна площа: ${property.area} м²`}>
-              <Maximize2 className="w-3.5 h-3.5 shrink-0 text-muted-foreground" />
-              <span>{property.area} м²</span>
-            </span>
-          )}
-
-          {property.area_live > 0 && (
-            <span className="flex items-center gap-1 text-foreground/90 font-medium shrink-0" title={`Житлова площа: ${property.area_live} м²`}>
-              <Bed className="w-3.5 h-3.5 shrink-0 text-muted-foreground" />
-              <span>{property.area_live} м²</span>
-            </span>
-          )}
-
-          {property.area_kitchen > 0 && (
-            <span className="flex items-center gap-1 text-foreground/90 font-medium shrink-0" title={`Площа кухні: ${property.area_kitchen} м²`}>
-              <UtensilsCrossed className="w-3.5 h-3.5 shrink-0 text-muted-foreground" />
-              <span>{property.area_kitchen} м²</span>
+          {areaSummary && (
+            <span className="flex items-center gap-1 font-medium min-w-0 truncate" title={areaTitle}>
+              <Maximize2 className="w-3.5 h-3.5 shrink-0 text-[#1F4478]/70" aria-hidden="true" />
+              <span className="truncate">{areaSummary}</span>
             </span>
           )}
 
           {property.floor > 0 ? (
-            <span className="flex items-center gap-1 text-foreground/90 font-medium shrink-0" title={`Поверх ${property.floor} з ${property.floors_total || property.floor}`}>
-              <Building className="w-3.5 h-3.5 shrink-0 text-muted-foreground" />
-              <span>{property.floor}/{property.floors_total || property.floor} пов.</span>
+            <span className="flex items-center gap-1 font-medium shrink-0">
+              <Building className="w-3.5 h-3.5 shrink-0 text-[#1F4478]/70" aria-hidden="true" />
+              <span>{property.floor}/{property.floors_total || property.floor} {t.floorShort}</span>
             </span>
           ) : property.year_built > 0 ? (
-            <span className="flex items-center gap-1 text-muted-foreground text-xs shrink-0" title="Рік будівництва">
-              <span>{property.year_built} р.</span>
+            <span className="flex items-center gap-1 text-slate-500 text-xs shrink-0">
+              <span>{property.year_built} {t.yearShort}</span>
             </span>
           ) : null}
         </div>
       </div>
-    </div>
+    </article>
   )
-
 })
 
 PropertyCard.displayName = 'PropertyCard'

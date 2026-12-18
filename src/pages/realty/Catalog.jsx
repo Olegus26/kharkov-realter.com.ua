@@ -1,24 +1,28 @@
 import { useState, useMemo, useEffect, useRef, useCallback, startTransition, lazy, Suspense } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
 import { motion, AnimatePresence, LayoutGroup } from 'framer-motion'
-import { LayoutGrid, Map as MapIcon, AlertCircle, ChevronDown, SlidersHorizontal, ChevronUp, Check, Hammer, Home as HomeIcon } from 'lucide-react'
-import PropertyCard from '@/components/realty/PropertyCard'
+import { LayoutGrid, Map as MapIcon, AlertCircle, ChevronDown, SlidersHorizontal, ChevronUp, Check, Hammer, Home as HomeIcon, Building2, MapPin, Hash } from 'lucide-react'
+import PropertyCard, { PropertyCardSkeleton } from '@/components/realty/PropertyCard'
 import { useCatalogObjects } from '@/lib/useCatalogObjects'
 import { setCatalogMapActive } from '@/lib/catalogViewStore'
 
 const MapView = lazy(() => import('@/components/realty/MapView'))
 import { Popover, PopoverTrigger, PopoverContent } from '@/components/ui/popover'
 import SeoMeta from '@/components/seo/SeoMeta'
-import JsonLd, { generateItemListSchema } from '@/components/seo/JsonLd'
+import JsonLd, {
+  generateItemListSchema,
+  generateBreadcrumbSchema,
+  generateAggregateOfferSchema,
+} from '@/components/seo/JsonLd'
 import { Autocomplete } from '@/components/ui/autocomplete'
 import { cn } from '@/lib/utils'
 import { parseSearchIntent, matchesPropertyTag, matchesPropertyPhone } from '@/lib/searchQuery'
-import { METRO_LINES, DISTRICTS } from '@/data/geoFilters'
+import { getBudgetRangeBucket, trackCategorySelect, trackSearchFilter } from '@/lib/analytics'
+import { matchesDistrictFilter, matchesMetroFilter } from '@/data/geoFilters'
+import { getCatalogDictionaries, UI_TEXT } from '@/lib/i18n'
+import { computeCatalogMarketStats } from '@/lib/priceStats'
 import {
   CATEGORIES,
-  SUBTYPES_BY_CATEGORY,
-  STATES,
-  SORT_OPTIONS,
   checkSubTypeMatch,
 } from '@/pages/realty/catalogConfig'
 import RangeFilter from '@/components/realty/catalog/RangeFilter'
@@ -63,7 +67,12 @@ const presetToParams = (preset) => {
   return p
 }
 
-const CatalogPage = ({ defaultCategory = 'apartment' }) => {
+const CatalogPage = ({
+  defaultCategory = 'apartment',
+  defaultDeal = null,
+  defaultDistricts = null,
+  seoLanding = null,
+}) => {
   const location = useLocation()
   const navigate = useNavigate()
   const pendingPageRef = useRef(null)
@@ -73,6 +82,17 @@ const CatalogPage = ({ defaultCategory = 'apartment' }) => {
       return presetToParams(location.state.catalogPreset)
     }
     if (location.search) return new URLSearchParams(location.search)
+    if (seoLanding) {
+      return presetToParams({
+        deal: seoLanding.deal,
+        districts: seoLanding.districts,
+        metroStations: seoLanding.metroStations,
+        subTypes: seoLanding.subTypes,
+        searchComplex: seoLanding.searchComplex,
+        eoselia: seoLanding.eoselia,
+        erecovery: seoLanding.erecovery,
+      })
+    }
     if (typeof window !== 'undefined') {
       const saved = sessionStorage.getItem('catalogParams')
       if (saved) return new URLSearchParams(saved)
@@ -80,7 +100,7 @@ const CatalogPage = ({ defaultCategory = 'apartment' }) => {
     return new URLSearchParams()
   }, [])
 
-  const [deal, setDeal] = useState(initialSearchParams.get('deal') || 'sale')
+  const [deal, setDeal] = useState(initialSearchParams.get('deal') || defaultDeal || 'sale')
   const [category, setCategory] = useState(defaultCategory)
   const [searchQuery, setSearchQuery] = useState(initialSearchParams.get('q') || '')
   const [sortBy, setSortBy] = useState(initialSearchParams.get('sort') || 'date_desc')
@@ -104,7 +124,9 @@ const CatalogPage = ({ defaultCategory = 'apartment' }) => {
     initialSearchParams.get('metroStations') ? initialSearchParams.get('metroStations').split(',') : []
   )
   const [districts, setDistricts] = useState(
-    initialSearchParams.get('districts') ? initialSearchParams.get('districts').split(',') : []
+    initialSearchParams.get('districts')
+      ? initialSearchParams.get('districts').split(',')
+      : Array.isArray(defaultDistricts) ? defaultDistricts : []
   )
   const [states, setStates] = useState(
     initialSearchParams.get('states') ? initialSearchParams.get('states').split(',') : []
@@ -132,6 +154,15 @@ const CatalogPage = ({ defaultCategory = 'apartment' }) => {
     if (typeof window === 'undefined') return false
     return sessionStorage.getItem('kh_catalog_tg_promo_dismissed') === 'true'
   })
+  const t = UI_TEXT.uk.catalog
+  const {
+    categories: localizedCategories,
+    subtypesByCategory: localizedSubtypesByCategory,
+    states: localizedStates,
+    sortOptions: localizedSortOptions,
+    metroLines: localizedMetroLines,
+    districts: localizedDistricts,
+  } = useMemo(() => getCatalogDictionaries(), [])
 
   const handleDismissPromo = () => {
     setIsPromoDismissed(true)
@@ -198,15 +229,64 @@ const CatalogPage = ({ defaultCategory = 'apartment' }) => {
     setSearchHouse('')
   }
 
+  const handleDealChange = (nextDeal) => {
+    if (deal === nextDeal) return
+    setDeal(nextDeal)
+    trackCategorySelect({ category, dealType: nextDeal, source: 'catalog_bar' })
+  }
+
   const handleCategoryChange = (catValue) => {
     if (category === catValue) return
     setCategory(catValue)
     setSubTypes([])
     setCurrentPage(1)
-    const catObj = CATEGORIES.find((c) => c.value === catValue)
-    if (!catObj) return
-    navigate(catObj.path, { replace: true })
+    trackCategorySelect({ category: catValue, dealType: deal, source: 'catalog_bar' })
+    const rentPaths = {
+      apartment: '/orenda-kvartyr',
+      house: '/orenda-budynkiv',
+      commercial: '/orenda-komertsii',
+    }
+    const salePaths = {
+      apartment: '/flats',
+      house: '/houses',
+      commercial: '/realtys',
+    }
+    const targetPath = deal === 'rent' ? rentPaths[catValue] : salePaths[catValue]
+    if (!targetPath) return
+    navigate(targetPath, { replace: true })
   }
+
+  const currentPageRef_seoPath = useRef(seoLanding?.path || '')
+
+  useEffect(() => {
+    const nextPath = seoLanding?.path || ''
+    if (currentPageRef_seoPath.current === nextPath) return
+    currentPageRef_seoPath.current = nextPath
+    if (!seoLanding) return
+
+    setDeal(seoLanding.deal || 'sale')
+    setCategory(seoLanding.category || 'apartment')
+    setDistricts(Array.isArray(seoLanding.districts) ? seoLanding.districts : [])
+    setSearchQuery('')
+    setSubTypes(Array.isArray(seoLanding.subTypes) ? seoLanding.subTypes : [])
+    setMinPrice('')
+    setMaxPrice('')
+    setMinArea('')
+    setMaxArea('')
+    setSearchComplex(seoLanding.searchComplex || '')
+    setSearchStreet('')
+    setSearchHouse('')
+    setMetroStations(Array.isArray(seoLanding.metroStations) ? seoLanding.metroStations : [])
+    setStates([])
+    setMinFloor('')
+    setMaxFloor('')
+    setMinFloorsTotal('')
+    setMaxFloorsTotal('')
+    setFilterEoselia(Boolean(seoLanding.eoselia))
+    setFilterErecovery(Boolean(seoLanding.erecovery))
+    setFilterTender(false)
+    setCurrentPage(1)
+  }, [seoLanding])
 
   useEffect(() => {
     if (prevDefaultCategoryRef.current === defaultCategory) return
@@ -471,7 +551,7 @@ const CatalogPage = ({ defaultCategory = 'apartment' }) => {
 
   const handleViewModeChange = (mode) => {
     setViewMode(mode)
-    if (mode === 'map') setShowMapFilters(false)
+    if (mode === 'map') setShowMapFilters(true)
   }
 
   const handlePageChange = (newPage) => {
@@ -583,7 +663,7 @@ const CatalogPage = ({ defaultCategory = 'apartment' }) => {
             (p.street && p.street.toLowerCase().includes(q)) ||
             (p.region && p.region.toLowerCase().includes(q)) ||
             (p.mregion && p.mregion.toLowerCase().includes(q)) ||
-            (p.building && p.building.toLowerCase().includes(q)) ||
+            (p.type !== 'house' && p.building && p.building.toLowerCase().includes(q)) ||
             (p.description && p.description.toLowerCase().includes(q)) ||
             String(p.id).includes(q)
           if (!matchesQ) return false
@@ -594,7 +674,10 @@ const CatalogPage = ({ defaultCategory = 'apartment' }) => {
         const c = searchComplex.toLowerCase().trim()
         const cClean = c.replace(/^жк\s+/i, '').trim()
         const text = `${p.title || ''} ${p.location || ''} ${p.description || ''}`.toLowerCase()
-        const matchesC = text.includes(c) || (cClean.length >= 3 && text.includes(cClean))
+        const complexPatterns = seoLanding?.searchComplex === searchComplex ? seoLanding?.match?.complexPatterns : null
+        const matchesC = Array.isArray(complexPatterns) && complexPatterns.length > 0
+          ? complexPatterns.some((pat) => text.includes(pat))
+          : (text.includes(c) || (cClean.length >= 3 && text.includes(cClean)))
         if (!matchesC) return false
       }
 
@@ -611,9 +694,7 @@ const CatalogPage = ({ defaultCategory = 'apartment' }) => {
         if (!p.street?.toLowerCase().includes(query)) return false
       }
 
-      if (districts.length > 0) {
-        if (!districts.includes(p.region) && !districts.includes(p.mregion)) return false
-      }
+      if (districts.length > 0 && !matchesDistrictFilter(p, districts)) return false
 
       if (states.length > 0) {
         if (!p.state || !states.includes(p.state)) return false
@@ -625,18 +706,15 @@ const CatalogPage = ({ defaultCategory = 'apartment' }) => {
       if (minFloorsTotal && p.floors_total < Number(minFloorsTotal)) return false
       if (maxFloorsTotal && p.floors_total > Number(maxFloorsTotal)) return false
 
-      if (searchHouse) {
+      if (searchHouse && category !== 'house') {
+        if (p.type === 'house') return false
         const houseQuery = searchHouse.toLowerCase()
         if (p.building?.toLowerCase() !== houseQuery && !p.building?.toLowerCase().includes(houseQuery)) {
           return false
         }
       }
 
-      if (metroStations.length > 0) {
-        if (!metroStations.some((s) => (p.metro || p.mregion)?.toLowerCase().includes(s.toLowerCase()))) {
-          return false
-        }
-      }
+      if (metroStations.length > 0 && !matchesMetroFilter(p, metroStations)) return false
 
       if (filterEoselia && !p.eoselia) return false
       if (filterErecovery && !p.erecovery) return false
@@ -683,10 +761,82 @@ const CatalogPage = ({ defaultCategory = 'apartment' }) => {
     filterErecovery,
     filterTender,
     sortBy,
+    seoLanding,
   ])
 
   const isPromoPage = (currentPage - 1) % 3 === 0
   const shouldShowPromo = isPromoPage && !isPromoDismissed && filtered.length > 3
+
+  const lastTrackedFilterRef = useRef('')
+
+  useEffect(() => {
+    if (!hasFilters && viewMode !== 'map') return
+
+    const signature = JSON.stringify({
+      deal,
+      category,
+      districts,
+      metroStations,
+      searchComplex,
+      searchStreet,
+      subTypes,
+      minPrice,
+      maxPrice,
+      filterEoselia,
+      filterErecovery,
+      searchQuery: searchQuery.trim(),
+      viewMode,
+    })
+
+    if (lastTrackedFilterRef.current === signature) return
+
+    const timer = setTimeout(() => {
+      lastTrackedFilterRef.current = signature
+      const program =
+        filterEoselia && filterErecovery
+          ? 'both'
+          : filterEoselia
+            ? 'eoselia'
+            : filterErecovery
+              ? 'evidnovlennya'
+              : 'none'
+
+      trackSearchFilter({
+        deal_type: deal,
+        category,
+        district: districts.join(', ') || 'all',
+        metro: metroStations.join(', ') || 'none',
+        complex: searchComplex || 'none',
+        street: searchStreet || 'none',
+        rooms: subTypes.join(', ') || 'any',
+        price_min: minPrice ? Number(minPrice) : undefined,
+        price_max: maxPrice ? Number(maxPrice) : undefined,
+        budget_bucket: getBudgetRangeBucket(minPrice, maxPrice, deal),
+        program,
+        query: searchQuery.trim() || undefined,
+        view_mode: viewMode,
+        results_count: filtered.length,
+      })
+    }, 1500)
+
+    return () => clearTimeout(timer)
+  }, [
+    hasFilters,
+    viewMode,
+    deal,
+    category,
+    districts,
+    metroStations,
+    searchComplex,
+    searchStreet,
+    subTypes,
+    minPrice,
+    maxPrice,
+    filterEoselia,
+    filterErecovery,
+    searchQuery,
+    filtered.length,
+  ])
 
   const isLookupLoading =
     isLoading || (isCrossCatalogLookup && (isFetching || isFetchingSecondary) && filtered.length === 0)
@@ -733,7 +883,37 @@ const CatalogPage = ({ defaultCategory = 'apartment' }) => {
     (filterErecovery ? 1 : 0) +
     (filterEoselia ? 1 : 0)
 
+  const marketStats = useMemo(
+    () => computeCatalogMarketStats(filtered, category, deal),
+    [filtered, category, deal]
+  )
+
   const getSeoTitle = () => {
+    if (seoLanding && !hasFilters) return seoLanding.title
+    if (seoLanding && hasFilters) {
+      const landingDistricts = seoLanding.districts || []
+      const landingMetros = seoLanding.metroStations || []
+      const landingSubTypes = seoLanding.subTypes || []
+      const onlyLandingPreset =
+        districts.length === landingDistricts.length &&
+        districts.every((d) => landingDistricts.includes(d)) &&
+        metroStations.length === landingMetros.length &&
+        metroStations.every((m) => landingMetros.includes(m)) &&
+        subTypes.length === landingSubTypes.length &&
+        subTypes.every((s) => landingSubTypes.includes(s)) &&
+        searchComplex === (seoLanding.searchComplex || '') &&
+        filterEoselia === Boolean(seoLanding.eoselia) &&
+        filterErecovery === Boolean(seoLanding.erecovery) &&
+        !searchQuery &&
+        !searchStreet &&
+        !minPrice &&
+        !maxPrice &&
+        !minArea &&
+        !maxArea &&
+        states.length === 0 &&
+        !filterTender
+      if (onlyLandingPreset) return seoLanding.title
+    }
     let title =
       category === 'apartment'
         ? 'Квартири'
@@ -745,10 +925,14 @@ const CatalogPage = ({ defaultCategory = 'apartment' }) => {
     if (deal === 'sale') title = `Продаж: ${title.toLowerCase()}`
     if (deal === 'rent') title = `Оренда: ${title.toLowerCase()}`
     if (filtered.length > 0) {
-      const minP = minPrice ? Number(minPrice) : Math.min(...filtered.map((p) => p.price))
-      const formattedMinP =
-        deal === 'rent' ? `${minP.toLocaleString('uk-UA')} грн` : `$${minP.toLocaleString('uk-UA')}`
-      title += ` в Харкові. ${filtered.length} об'єктів від ${formattedMinP}`
+      const minP = minPrice ? Number(minPrice) : marketStats.minPrice
+      if (minP > 0) {
+        const formattedMinP =
+          deal === 'rent' ? `${minP.toLocaleString('uk-UA')} грн` : `$${minP.toLocaleString('uk-UA')}`
+        title += ` в Харкові. ${filtered.length} об'єктів від ${formattedMinP}`
+      } else {
+        title += ` в Харкові. ${filtered.length} об'єктів`
+      }
     } else {
       title += ' в Харкові'
     }
@@ -756,35 +940,53 @@ const CatalogPage = ({ defaultCategory = 'apartment' }) => {
   }
 
   const getSeoDescription = () => {
-    const catName =
-      category === 'apartment'
-        ? 'квартир'
-        : category === 'house'
-        ? 'будинків'
-        : category === 'commercial'
-        ? 'комерційної нерухомості'
-        : 'нерухомості'
-    const dealName = deal === 'rent' ? 'оренду' : 'продаж'
-    return `Актуальний каталог на ${dealName} ${catName} в Харкові та області від агентства Харків Ріелтер. Безпечні угоди, перевірені об'єкти.`
+    if (seoLanding) return seoLanding.description
+    const DESCRIPTIONS_BY_ROUTE = {
+      apartment_rent: 'Актуальна оренда квартир у Харкові на довгий термін: 1-, 2-, 3-кімнатні квартири з реальними фото та цінами. Перевірені власники, швидке заселення.',
+      apartment_sale: 'Актуальний каталог квартир у Харкові: 1-, 2-, 3-кімнатні квартири, новобудови та вторинний ринок з реальними фото і цінами. Підбір під єОселя та єВідновлення.',
+      house_rent: "Зняти приватний будинок, котедж або таунхаус у Харкові та передмісті. Перевірені об'єкти, актуальні ціни та юридичний супровід.",
+      house_sale: 'Купити приватний будинок, котедж, дачу чи земельну ділянку в Харкові та передмісті. Перевірені документи, актуальні ціни з фото та юридичний супровід.',
+      commercial_rent: 'Оренда офісів, магазинів, складів та комерційних приміщень у Харкові у всіх районах міста.',
+      commercial_sale: 'Продаж та оренда комерційної нерухомості в Харкові: офіси, магазини, торгові площі, склади та приміщення під бізнес у всіх районах міста.',
+    }
+    const dealKey = deal === 'rent' ? 'rent' : 'sale'
+    return (
+      DESCRIPTIONS_BY_ROUTE[`${category}_${dealKey}`] ||
+      "Актуальний каталог нерухомості в Харкові та області від агентства Харків Ріелтер. Безпечні угоди, перевірені об'єкти."
+    )
   }
 
   const schemaUrl = `https://kharkov-realter.com.ua${location.pathname}`
 
+  const FALLBACK_H1_BY_KEY = {
+    sale_apartment: 'Продаж квартир у Харкові',
+    rent_apartment: 'Оренда квартир у Харкові',
+    sale_house: 'Будинки та ділянки в Харкові',
+    rent_house: 'Оренда будинків у Харкові',
+    sale_commercial: 'Комерційна нерухомість у Харкові',
+    rent_commercial: 'Оренда комерційної нерухомості в Харкові',
+  }
+
+  const displayH1 =
+    seoLanding && seoLanding.deal === deal && seoLanding.category === category
+      ? seoLanding.h1
+      : FALLBACK_H1_BY_KEY[`${deal === 'rent' ? 'rent' : 'sale'}_${category}`] || 'Каталог нерухомості у Харкові'
+
   const activeFilterBadgesContent = hasFilters ? (
     <>
       <span className="text-muted-foreground text-[11px] font-semibold uppercase tracking-wider mr-1 shrink-0">
-        Фільтри:
+        {t.filtersBadgePrefix}
       </span>
       {searchQuery && (
         <ActiveFilterBadge
           onRemove={() => setSearchQuery('')}
-          removeLabel="Скинути пошуковий запит"
+          removeLabel={t.resetAll}
         >
           {searchIntent.type === 'tag'
-            ? `Код об'єкта: #${searchIntent.value}`
+            ? `${t.codePrefix} #${searchIntent.value}`
             : searchIntent.type === 'phone'
-              ? `Агент: ${searchQuery}`
-              : `Пошук: "${searchQuery}"`}
+              ? `${t.agentPrefix} ${searchQuery}`
+              : `${t.searchPrefix} "${searchQuery}"`}
         </ActiveFilterBadge>
       )}
       {(minPrice || maxPrice) && (
@@ -793,9 +995,9 @@ const CatalogPage = ({ defaultCategory = 'apartment' }) => {
             setMinPrice('')
             setMaxPrice('')
           }}
-          removeLabel="Скинути фільтр ціни"
+          removeLabel={t.resetAll}
         >
-          Ціна: {minPrice ? `від ${minPrice}` : ''} {maxPrice ? `до ${maxPrice}` : ''}{' '}
+          {t.priceLabel}: {minPrice ? `${t.from} ${minPrice}` : ''} {maxPrice ? `${t.to} ${maxPrice}` : ''}{' '}
           {deal === 'rent' ? 'грн' : '$'}
         </ActiveFilterBadge>
       )}
@@ -805,15 +1007,15 @@ const CatalogPage = ({ defaultCategory = 'apartment' }) => {
             setMinArea('')
             setMaxArea('')
           }}
-          removeLabel="Скинути фільтр площі"
+          removeLabel={t.resetAll}
         >
-          Площа: {minArea ? `від ${minArea}` : ''} {maxArea ? `до ${maxArea}` : ''} м²
+          {t.areaLabel}: {minArea ? `${t.from} ${minArea}` : ''} {maxArea ? `${t.to} ${maxArea}` : ''} м²
         </ActiveFilterBadge>
       )}
       {searchComplex && (
         <ActiveFilterBadge
           onRemove={() => setSearchComplex('')}
-          removeLabel="Скинути фільтр ЖК"
+          removeLabel={t.resetAll}
         >
           ЖК: {searchComplex}
         </ActiveFilterBadge>
@@ -824,58 +1026,58 @@ const CatalogPage = ({ defaultCategory = 'apartment' }) => {
             setSearchStreet('')
             setSearchHouse('')
           }}
-          removeLabel="Скинути фільтр вулиці"
+          removeLabel={t.resetAll}
         >
-          Вулиця: {searchStreet} {searchHouse}
+          {t.streetPrefix} {searchStreet} {searchHouse}
         </ActiveFilterBadge>
       )}
       {filterErecovery && (
         <ActiveFilterBadge
           onRemove={() => setFilterErecovery(false)}
-          removeLabel="Скинути фільтр єВідновлення"
+          removeLabel={t.resetAll}
           tone="emerald"
           isBold
         >
-          Програма: єВідновлення
+          {t.programPrefix} єВідновлення
         </ActiveFilterBadge>
       )}
       {filterEoselia && (
         <ActiveFilterBadge
           onRemove={() => setFilterEoselia(false)}
-          removeLabel="Скинути фільтр єОселя"
+          removeLabel={t.resetAll}
           isBold
         >
-          Програма: єОселя
+          {t.programPrefix} єОселя
         </ActiveFilterBadge>
       )}
       {filterTender && (
         <ActiveFilterBadge
           onRemove={() => setFilterTender(false)}
-          removeLabel="Скинути фільтр Можливий торг"
+          removeLabel={t.resetAll}
           isBold
         >
-          Можливий торг
+          {t.tenderBadge}
         </ActiveFilterBadge>
       )}
       {subTypes.map((st) => {
-        const item = (SUBTYPES_BY_CATEGORY[category] || []).find((x) => x.value === st)
+        const item = (localizedSubtypesByCategory[category] || []).find((x) => x.value === st)
         return (
           <ActiveFilterBadge
             key={st}
             onRemove={() => setSubTypes(subTypes.filter((v) => v !== st))}
-            removeLabel={`Видалити тип ${st}`}
+            removeLabel={t.resetAll}
           >
             {item ? item.label : st}
           </ActiveFilterBadge>
         )
       })}
       {districts.map((d) => {
-        const item = DISTRICTS.find((x) => x.value === d)
+        const item = localizedDistricts.find((x) => x.value === d)
         return (
           <ActiveFilterBadge
             key={d}
             onRemove={() => setDistricts(districts.filter((v) => v !== d))}
-            removeLabel={`Видалити район ${d}`}
+            removeLabel={t.resetAll}
           >
             {item ? item.label : d}
           </ActiveFilterBadge>
@@ -883,7 +1085,7 @@ const CatalogPage = ({ defaultCategory = 'apartment' }) => {
       })}
       {metroStations.map((m) => {
         let label = m
-        for (const line of METRO_LINES) {
+        for (const line of localizedMetroLines) {
           const found = line.stations.find((s) => s.value === m)
           if (found) {
             label = found.label
@@ -894,19 +1096,19 @@ const CatalogPage = ({ defaultCategory = 'apartment' }) => {
           <ActiveFilterBadge
             key={m}
             onRemove={() => setMetroStations(metroStations.filter((v) => v !== m))}
-            removeLabel={`Видалити станцію ${label}`}
+            removeLabel={t.resetAll}
           >
             М: {label}
           </ActiveFilterBadge>
         )
       })}
       {states.map((s) => {
-        const item = STATES.find((x) => x.value === s)
+        const item = localizedStates.find((x) => x.value === s)
         return (
           <ActiveFilterBadge
             key={s}
             onRemove={() => setStates(states.filter((v) => v !== s))}
-            removeLabel={`Видалити стан ${s}`}
+            removeLabel={t.resetAll}
           >
             {item ? item.label : s}
           </ActiveFilterBadge>
@@ -918,9 +1120,9 @@ const CatalogPage = ({ defaultCategory = 'apartment' }) => {
             setMinFloor('')
             setMaxFloor('')
           }}
-          removeLabel="Скинути фільтр поверху"
+          removeLabel={t.resetAll}
         >
-          Поверх: {minFloor ? `від ${minFloor}` : ''} {maxFloor ? `до ${maxFloor}` : ''}
+          {t.floorLabel}: {minFloor ? `${t.from} ${minFloor}` : ''} {maxFloor ? `${t.to} ${maxFloor}` : ''}
         </ActiveFilterBadge>
       )}
       {(minFloorsTotal || maxFloorsTotal) && (
@@ -929,9 +1131,9 @@ const CatalogPage = ({ defaultCategory = 'apartment' }) => {
             setMinFloorsTotal('')
             setMaxFloorsTotal('')
           }}
-          removeLabel="Скинути фільтр поверховості"
+          removeLabel={t.resetAll}
         >
-          Поверховість: {minFloorsTotal ? `від ${minFloorsTotal}` : ''} {maxFloorsTotal ? `до ${maxFloorsTotal}` : ''}
+          {t.floorsTotalLabel}: {minFloorsTotal ? `${t.from} ${minFloorsTotal}` : ''} {maxFloorsTotal ? `${t.to} ${maxFloorsTotal}` : ''}
         </ActiveFilterBadge>
       )}
       <button
@@ -939,48 +1141,90 @@ const CatalogPage = ({ defaultCategory = 'apartment' }) => {
         onClick={handleClearFilters}
         className="text-xs text-destructive hover:underline font-semibold ml-auto transition-colors shrink-0 whitespace-nowrap"
       >
-        Скинути все
+        {t.resetAll}
       </button>
     </>
   ) : null
 
   return (
     <div
-      className={cn('pt-[74px] sm:pt-24 flex flex-col', viewMode === 'list' ? 'pb-8 min-h-[100dvh]' : 'h-[100dvh] overflow-hidden pb-0')}
+      className={cn(
+        'pt-[74px] sm:pt-24 flex flex-col',
+        viewMode === 'list' ? 'pb-8 min-h-[calc(100dvh-2.25rem)]' : 'h-[calc(100dvh-2.25rem)] overflow-hidden pb-0'
+      )}
       id="catalog-top"
     >
-      <SeoMeta title={getSeoTitle()} description={getSeoDescription()} url={location.pathname} />
+      <SeoMeta
+        title={getSeoTitle()}
+        description={getSeoDescription()}
+        url={location.pathname}
+        lang="uk"
+      />
       <JsonLd data={generateItemListSchema(filtered, schemaUrl)} />
-      <h1 className="sr-only">{getSeoTitle()}</h1>
-      <h2 className="sr-only">Фільтри та список нерухомості</h2>
+      <JsonLd
+        data={generateAggregateOfferSchema({
+          name: displayH1,
+          description: getSeoDescription(),
+          url: schemaUrl,
+          deal,
+          category,
+          items: filtered,
+        })}
+      />
+      {(() => {
+        const activeCat = localizedCategories.find((c) => c.value === category) || localizedCategories[0]
+        const homeCrumb = { name: 'Головна', url: '/' }
+        const catPath = CATEGORIES.find((c) => c.value === category)?.path || '/flats'
+        const crumbs = seoLanding && !seoLanding.isCore
+          ? [
+              homeCrumb,
+              { name: activeCat.label, url: catPath },
+              { name: seoLanding.label, url: seoLanding.path },
+            ]
+          : [
+              homeCrumb,
+              { name: seoLanding ? seoLanding.label : activeCat.label, url: seoLanding ? seoLanding.path : catPath },
+            ]
+        return <JsonLd data={generateBreadcrumbSchema(crumbs)} />
+      })()}
+      {viewMode === 'list' ? (
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 w-full mb-3">
+          <h1 className="font-cormorant text-2xl sm:text-3xl font-bold text-[#16325B] tracking-tight leading-tight">
+            {displayH1}
+          </h1>
+        </div>
+      ) : (
+        <h1 className="sr-only">{displayH1}</h1>
+      )}
+      <h2 className="sr-only">{t.searchSectionAria}</h2>
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 w-full relative z-40">
         {/* Mobile Unified Header (< lg): identical structure and locked position in List & Map */}
         <div className="lg:hidden">
           <div
             data-catalog-mobile-bar="true"
-            className="bg-white shadow-md border border-border rounded-2xl p-2.5 flex flex-col gap-2 w-full relative z-40 mt-1"
+            className="surface-card rounded-2xl p-2 flex flex-col gap-2 w-full relative z-40 mt-1"
           >
             <LayoutGroup id="catalog-mobile-bar">
               {/* Row 1: Deal toggle */}
-              <div className="grid grid-cols-2 p-1 bg-muted rounded-full relative">
+              <div className="grid grid-cols-2 p-1 bg-slate-100/90 border border-slate-200/60 rounded-xl relative">
                 {[
-                  ['sale', 'Продаж'],
-                  ['rent', 'Оренда'],
+                  ['sale', t.sale],
+                  ['rent', t.rent],
                 ].map(([v, l]) => (
                   <button
                     key={v}
                     type="button"
-                    onClick={() => setDeal(v)}
+                    onClick={() => handleDealChange(v)}
                     className={cn(
-                      'relative z-10 py-2 text-xs tracking-widest uppercase font-inter font-semibold transition-colors rounded-full text-center',
+                      'relative z-10 py-2 text-xs tracking-widest uppercase font-inter font-semibold transition-colors rounded-lg text-center',
                       deal === v ? 'text-white' : 'text-muted-foreground hover:text-foreground'
                     )}
                   >
                     {deal === v && (
                       <motion.div
                         layoutId="mobile-deal-pill"
-                        className="absolute inset-0 gradient-gold shadow-sm rounded-full -z-10"
+                        className="absolute inset-0 gradient-gold shadow-sm rounded-lg -z-10"
                         transition={{ type: 'spring', stiffness: 500, damping: 30 }}
                       />
                     )}
@@ -990,21 +1234,21 @@ const CatalogPage = ({ defaultCategory = 'apartment' }) => {
               </div>
 
               {/* Row 2: Category toggle */}
-              <div className="grid grid-cols-3 p-1 bg-muted rounded-full relative">
-                {CATEGORIES.map((c) => (
+              <div className="grid grid-cols-3 p-1 bg-slate-100/90 border border-slate-200/60 rounded-xl relative">
+                {localizedCategories.map((c) => (
                   <button
                     key={c.value}
                     type="button"
                     onClick={() => handleCategoryChange(c.value)}
                     className={cn(
-                      'relative z-10 px-1.5 py-2 text-[11px] tracking-wider uppercase font-inter font-semibold transition-colors rounded-full whitespace-nowrap text-center',
+                      'relative z-10 px-1.5 py-2 text-[11px] tracking-wider uppercase font-inter font-semibold transition-colors rounded-lg whitespace-nowrap text-center',
                       category === c.value ? 'text-white' : 'text-muted-foreground hover:text-foreground'
                     )}
                   >
                     {category === c.value && (
                       <motion.div
                         layoutId="mobile-category-pill"
-                        className="absolute inset-0 gradient-gold shadow-sm rounded-full -z-10"
+                        className="absolute inset-0 gradient-gold shadow-sm rounded-lg -z-10"
                         transition={{ type: 'spring', stiffness: 500, damping: 30 }}
                       />
                     )}
@@ -1018,29 +1262,29 @@ const CatalogPage = ({ defaultCategory = 'apartment' }) => {
                 <button
                   type="button"
                   onClick={handleOpenMobileFilters}
-                  aria-label="Відкрити фільтри"
+                  aria-label={t.openFiltersAria}
                   aria-expanded={isMobileFilterOpen}
                   tabIndex={0}
                   className={cn(
-                    'relative flex-1 min-w-0 h-10 px-3.5 rounded-full text-xs font-inter font-semibold transition-colors flex items-center justify-center gap-2 border',
+                    'relative flex-1 min-w-0 h-10 px-3.5 rounded-xl text-xs font-inter font-semibold transition-colors flex items-center justify-center gap-2 border',
                     activeFiltersCount > 0
                       ? 'bg-navy text-white border-navy shadow-sm'
-                      : 'bg-muted hover:bg-muted/80 text-foreground border-transparent'
+                      : 'bg-slate-100/90 hover:bg-slate-200/70 text-foreground border-slate-200/70'
                   )}
                 >
                   <SlidersHorizontal className="w-4 h-4 shrink-0" aria-hidden="true" />
-                  <span>Фільтри</span>
+                  <span>{t.filters}</span>
                   {activeFiltersCount > 0 && (
-                    <span className="min-w-[1.25rem] h-5 px-1.5 rounded-full bg-gold text-white text-[10px] font-bold flex items-center justify-center">
+                    <span className="min-w-[1.25rem] h-5 px-1.5 rounded-full bg-gold text-white text-[11px] font-bold flex items-center justify-center">
                       {activeFiltersCount}
                     </span>
                   )}
                 </button>
 
-                <div className="flex p-1 bg-muted rounded-full shrink-0 h-10 items-center relative">
+                <div className="flex p-1 bg-slate-100/90 border border-slate-200/60 rounded-xl shrink-0 h-10 items-center relative">
                   {[
-                    { id: 'list', icon: LayoutGrid, label: 'Список' },
-                    { id: 'map', icon: MapIcon, label: 'Карта' },
+                    { id: 'list', icon: LayoutGrid, label: t.list },
+                    { id: 'map', icon: MapIcon, label: t.map },
                   ].map((v) => (
                     <button
                       key={v.id}
@@ -1049,14 +1293,14 @@ const CatalogPage = ({ defaultCategory = 'apartment' }) => {
                       aria-pressed={viewMode === v.id}
                       onClick={() => startTransition(() => handleViewModeChange(v.id))}
                       className={cn(
-                        'relative z-10 h-8 px-3 rounded-full text-xs font-inter font-semibold flex items-center gap-1.5 transition-colors whitespace-nowrap',
+                        'relative z-10 h-8 px-3 rounded-lg text-xs font-inter font-semibold flex items-center gap-1.5 transition-colors whitespace-nowrap',
                         viewMode === v.id ? 'text-white' : 'text-muted-foreground hover:text-foreground'
                       )}
                     >
                       {viewMode === v.id && (
                         <motion.div
                           layoutId="mobile-view-pill"
-                          className="absolute inset-0 gradient-gold shadow-sm rounded-full -z-10"
+                          className="absolute inset-0 gradient-gold shadow-sm rounded-lg -z-10"
                           transition={{ type: 'spring', stiffness: 500, damping: 30 }}
                         />
                       )}
@@ -1075,16 +1319,16 @@ const CatalogPage = ({ defaultCategory = 'apartment' }) => {
               <div className="flex items-center justify-between gap-2">
                 <p className="text-muted-foreground text-xs sm:text-sm font-inter whitespace-nowrap font-medium flex items-center gap-1.5">
                   {(isFetching || isFetchingSecondary) && <span className="w-1.5 h-1.5 rounded-full bg-gold animate-ping shrink-0" />}
-                  <span>{filtered.length} об'єктів</span>
+                  <span>{filtered.length} {t.objectsUnit}</span>
                 </p>
 
                 <Popover open={isMobileSortOpen} onOpenChange={setIsMobileSortOpen}>
                   <PopoverTrigger asChild>
                     <button
                       type="button"
-                      className="flex items-center gap-1.5 bg-white hover:bg-muted/70 text-foreground text-xs font-inter font-semibold rounded-full px-3.5 py-2 outline-none transition-colors border border-border/80 shadow-sm"
+                      className="flex items-center gap-1.5 bg-white hover:bg-slate-50 text-foreground text-xs font-inter font-semibold rounded-xl px-3.5 py-2 outline-none transition-colors border border-slate-200/80 shadow-[0_1px_4px_rgba(22,50,91,0.04)]"
                     >
-                      <span>{SORT_OPTIONS.find((s) => s.value === sortBy)?.label || 'Новіші спочатку'}</span>
+                      <span>{localizedSortOptions.find((s) => s.value === sortBy)?.label || localizedSortOptions[0].label}</span>
                       <ChevronDown
                         className={cn(
                           'w-3.5 h-3.5 text-muted-foreground transition-transform duration-200',
@@ -1093,9 +1337,9 @@ const CatalogPage = ({ defaultCategory = 'apartment' }) => {
                       />
                     </button>
                   </PopoverTrigger>
-                  <PopoverContent className="w-52 p-1.5 rounded-2xl bg-white shadow-xl border border-border/70 z-50" align="end">
+                  <PopoverContent className="w-52 p-1.5 rounded-2xl surface-popover z-50" align="end">
                     <div className="space-y-0.5">
-                      {SORT_OPTIONS.map((opt) => {
+                      {localizedSortOptions.map((opt) => {
                         const isSelected = sortBy === opt.value
                         return (
                           <button
@@ -1146,32 +1390,32 @@ const CatalogPage = ({ defaultCategory = 'apartment' }) => {
                 exit={{ height: 0, opacity: 0 }}
                 transition={{ duration: 0.3, ease: 'easeInOut' }}
                 className={cn(
-                  'bg-card shadow-md border border-border flex-shrink-0 w-full relative z-40 mt-2',
-                  viewMode === 'map' ? 'rounded-3xl' : 'rounded-3xl mb-10'
+                  'surface-card flex-shrink-0 w-full relative z-40 mt-2 rounded-2xl',
+                  viewMode === 'list' && 'mb-4'
                 )}
               >
                 <LayoutGroup id={`catalog-desktop-${viewMode}`}>
-                  <div className="p-6 flex flex-col gap-5">
-                    <div className="flex flex-row items-center justify-between gap-4 border-b border-border/50 pb-5">
-                      <div className="flex items-center gap-3 w-auto">
-                        <div className="flex p-1 bg-muted rounded-full w-auto shrink-0 relative">
+                  <div className="p-4 flex flex-col gap-3.5">
+                    <div className="flex flex-row items-center justify-between gap-3 border-b border-slate-200/70 pb-3.5">
+                      <div className="flex items-center gap-2.5 w-auto">
+                        <div className="flex p-1 h-10 bg-slate-100/90 border border-slate-200/60 rounded-xl w-auto shrink-0 relative">
                           {[
-                            ['sale', 'Продаж'],
-                            ['rent', 'Оренда'],
+                            ['sale', t.sale],
+                            ['rent', t.rent],
                           ].map(([v, l]) => (
                             <button
                               key={v}
                               type="button"
-                              onClick={() => setDeal(v)}
+                              onClick={() => handleDealChange(v)}
                               className={cn(
-                                'relative z-10 px-6 py-2.5 text-xs tracking-widest uppercase font-inter font-semibold transition-colors rounded-full text-center justify-center',
+                                'relative z-10 px-4 text-xs tracking-wider uppercase font-inter font-semibold transition-colors rounded-lg text-center flex items-center justify-center',
                                 deal === v ? 'text-white' : 'text-muted-foreground hover:text-foreground'
                               )}
                             >
                               {deal === v && (
                                 <motion.div
                                   layoutId="desktop-deal-pill"
-                                  className="absolute inset-0 gradient-gold shadow-md rounded-full -z-10"
+                                  className="absolute inset-0 gradient-gold shadow-sm rounded-lg -z-10"
                                   transition={{ type: 'spring', stiffness: 500, damping: 30 }}
                                 />
                               )}
@@ -1180,21 +1424,21 @@ const CatalogPage = ({ defaultCategory = 'apartment' }) => {
                           ))}
                         </div>
 
-                        <div className="flex p-1 bg-muted rounded-full w-auto shrink-0 relative">
-                          {CATEGORIES.map((c) => (
+                        <div className="flex p-1 h-10 bg-slate-100/90 border border-slate-200/60 rounded-xl w-auto shrink-0 relative">
+                          {localizedCategories.map((c) => (
                             <button
                               key={c.value}
                               type="button"
                               onClick={() => handleCategoryChange(c.value)}
                               className={cn(
-                                'relative z-10 px-6 py-2.5 text-xs tracking-widest uppercase font-inter font-semibold transition-colors rounded-full whitespace-nowrap text-center justify-center',
+                                'relative z-10 px-4 text-xs tracking-wider uppercase font-inter font-semibold transition-colors rounded-lg whitespace-nowrap text-center flex items-center justify-center',
                                 category === c.value ? 'text-white' : 'text-muted-foreground hover:text-foreground'
                               )}
                             >
                               {category === c.value && (
                                 <motion.div
                                   layoutId="desktop-category-pill"
-                                  className="absolute inset-0 gradient-gold shadow-md rounded-full -z-10"
+                                  className="absolute inset-0 gradient-gold shadow-sm rounded-lg -z-10"
                                   transition={{ type: 'spring', stiffness: 500, damping: 30 }}
                                 />
                               )}
@@ -1204,59 +1448,11 @@ const CatalogPage = ({ defaultCategory = 'apartment' }) => {
                         </div>
                       </div>
 
-                      <div className="flex items-center justify-end gap-4 flex-wrap w-auto ml-auto">
-                        {viewMode === 'list' && (
-                          <Popover open={isSortOpen} onOpenChange={setIsSortOpen}>
-                            <PopoverTrigger asChild>
-                              <button
-                                type="button"
-                                className="flex items-center gap-2 bg-muted hover:bg-muted/80 text-foreground text-xs font-inter font-semibold rounded-full px-4 py-2.5 outline-none transition-colors border border-transparent hover:border-border"
-                              >
-                                <span>{SORT_OPTIONS.find((s) => s.value === sortBy)?.label || 'Новіші спочатку'}</span>
-                                <ChevronDown
-                                  className={cn(
-                                    'w-3.5 h-3.5 text-muted-foreground transition-transform duration-200',
-                                    isSortOpen && 'rotate-180'
-                                  )}
-                                />
-                              </button>
-                            </PopoverTrigger>
-                            <PopoverContent className="w-52 p-1.5 rounded-2xl bg-white shadow-xl border border-border/70 z-50" align="start">
-                              <div className="space-y-0.5">
-                                {SORT_OPTIONS.map((opt) => {
-                                  const isSelected = sortBy === opt.value
-                                  return (
-                                    <button
-                                      key={opt.value}
-                                      type="button"
-                                      onClick={() => {
-                                        setSortBy(opt.value)
-                                        setIsSortOpen(false)
-                                      }}
-                                      className={cn(
-                                        'w-full text-left px-3 py-2 text-xs font-inter rounded-xl transition-colors font-medium flex items-center justify-between',
-                                        isSelected ? 'bg-gold/15 text-gold font-semibold' : 'text-foreground hover:bg-muted/70'
-                                      )}
-                                    >
-                                      <span>{opt.label}</span>
-                                      {isSelected && <Check className="w-3.5 h-3.5 text-gold shrink-0" />}
-                                    </button>
-                                  )
-                                })}
-                              </div>
-                            </PopoverContent>
-                          </Popover>
-                        )}
-
-                        <p className="text-muted-foreground text-sm font-inter whitespace-nowrap font-medium flex items-center gap-1.5">
-                          {(isFetching || isFetchingSecondary) && <span className="w-1.5 h-1.5 rounded-full bg-gold animate-ping shrink-0" />}
-                          <span>{filtered.length} об'єктів</span>
-                        </p>
-
-                        <div className="flex p-1 bg-muted rounded-full relative shrink-0">
+                      <div className="flex items-center justify-end gap-3 w-auto ml-auto">
+                        <div className="flex p-1 h-10 bg-slate-100/90 border border-slate-200/60 rounded-xl relative shrink-0">
                           {[
-                            { id: 'list', icon: LayoutGrid, label: 'Список' },
-                            { id: 'map', icon: MapIcon, label: 'Карта' },
+                            { id: 'list', icon: LayoutGrid, label: t.list },
+                            { id: 'map', icon: MapIcon, label: t.map },
                           ].map((v) => (
                             <button
                               key={v.id}
@@ -1264,14 +1460,14 @@ const CatalogPage = ({ defaultCategory = 'apartment' }) => {
                               aria-label={v.label}
                               onClick={() => startTransition(() => handleViewModeChange(v.id))}
                               className={cn(
-                                'relative z-10 flex items-center gap-2 px-5 py-2.5 text-xs tracking-widest uppercase font-inter font-semibold transition-colors rounded-full',
+                                'relative z-10 flex items-center gap-2 px-4 text-xs tracking-wider uppercase font-inter font-semibold transition-colors rounded-lg',
                                 viewMode === v.id ? 'text-white' : 'text-muted-foreground hover:text-foreground'
                               )}
                             >
                               {viewMode === v.id && (
                                 <motion.div
                                   layoutId="desktop-view-pill"
-                                  className="absolute inset-0 gradient-gold shadow-md rounded-full -z-10"
+                                  className="absolute inset-0 gradient-gold shadow-sm rounded-lg -z-10"
                                   transition={{ type: 'spring', stiffness: 500, damping: 30 }}
                                 />
                               )}
@@ -1284,10 +1480,11 @@ const CatalogPage = ({ defaultCategory = 'apartment' }) => {
                     </div>
 
                     <div className="flex flex-col w-full">
-                      <div className="flex flex-wrap items-center gap-3 w-full font-inter">
-                        <div onFocus={ensureGeoData} className="relative flex-1 min-w-[140px] max-w-[200px]">
+                      <div className="flex flex-wrap items-center gap-2.5 w-full font-inter">
+                        <div onFocus={ensureGeoData} className="relative flex-1 min-w-[160px]">
                           <Autocomplete
-                            placeholder="Оберіть ЖК..."
+                            placeholder={t.complexPlaceholder}
+                            icon={Building2}
                             options={complexOptions}
                             value={searchComplex}
                             onChange={handleComplexSelect}
@@ -1295,9 +1492,10 @@ const CatalogPage = ({ defaultCategory = 'apartment' }) => {
                           />
                         </div>
 
-                        <div onFocus={ensureGeoData} className="relative flex-1 min-w-[140px] max-w-[200px]">
+                        <div onFocus={ensureGeoData} className="relative flex-1 min-w-[160px]">
                           <Autocomplete
-                            placeholder="Вулиця..."
+                            placeholder={t.streetPlaceholder}
+                            icon={MapPin}
                             options={streetOptions}
                             value={searchStreet}
                             onChange={(val) => {
@@ -1312,20 +1510,23 @@ const CatalogPage = ({ defaultCategory = 'apartment' }) => {
                           />
                         </div>
 
-                        <div onFocus={ensureGeoData} className="relative flex-1 min-w-[100px] max-w-[120px]">
-                          <Autocomplete
-                            placeholder="Дім..."
-                            disabled={!searchStreet}
-                            options={houseOptions}
-                            value={searchHouse}
-                            onChange={setSearchHouse}
-                            onInputChange={setSearchHouse}
-                          />
-                        </div>
+                        {category !== 'house' && Boolean(searchStreet) && (
+                          <div onFocus={ensureGeoData} className="relative w-[116px] shrink-0">
+                            <Autocomplete
+                              placeholder={t.housePlaceholder}
+                              icon={Hash}
+                              options={houseOptions}
+                              value={searchHouse}
+                              onChange={setSearchHouse}
+                              onInputChange={setSearchHouse}
+                            />
+                          </div>
+                        )}
 
                         <RangeFilter
-                          label="Ціна"
-                          title={deal === 'rent' ? 'Ціна (грн)' : 'Ціна ($)'}
+                          label={t.priceLabel}
+                          title={deal === 'rent' ? t.priceTitleRent : t.priceTitleSale}
+                          unit={deal === 'rent' ? 'грн' : '$'}
                           minValue={minPrice}
                           maxValue={maxPrice}
                           onMinChange={setMinPrice}
@@ -1333,18 +1534,19 @@ const CatalogPage = ({ defaultCategory = 'apartment' }) => {
                         />
 
                         <RangeFilter
-                          label="Площа"
-                          title="Площа (кв.м)"
+                          label={t.areaLabel}
+                          title={t.areaTitle}
+                          unit="м²"
                           minValue={minArea}
                           maxValue={maxArea}
                           onMinChange={setMinArea}
                           onMaxChange={setMaxArea}
                         />
 
-                        {category && SUBTYPES_BY_CATEGORY[category] && (
+                        {category && localizedSubtypesByCategory[category] && (
                           <CheckboxFilter
-                            label="Тип нерухомості"
-                            options={SUBTYPES_BY_CATEGORY[category]}
+                            label={t.subtypeLabel}
+                            options={localizedSubtypesByCategory[category]}
                             selected={subTypes}
                             onChange={setSubTypes}
                             contentClassName="w-[min(420px,calc(100vw-2rem))]"
@@ -1355,9 +1557,14 @@ const CatalogPage = ({ defaultCategory = 'apartment' }) => {
                           type="button"
                           onClick={() => setShowAdvancedFilters(!showAdvancedFilters)}
                           aria-expanded={showAdvancedFilters}
-                          className="relative w-auto px-6 py-3.5 bg-muted rounded-full text-sm flex items-center justify-between gap-3 hover:bg-muted/80 transition-colors text-foreground font-semibold"
+                          className={cn(
+                            'relative w-auto h-11 px-4 rounded-xl text-sm flex items-center justify-between gap-2.5 transition-colors font-semibold border outline-none focus-visible:ring-2 focus-visible:ring-navy/20',
+                            showAdvancedFilters || advancedFiltersActiveCount > 0
+                              ? 'bg-navy/[0.06] border-navy/35 text-[#16325B] hover:bg-navy/10'
+                              : 'bg-slate-50/90 hover:bg-slate-100 border-slate-200/80 text-foreground'
+                          )}
                         >
-                          <span className="truncate">Більше фільтрів</span>
+                          <span className="truncate">{t.moreFilters}</span>
                           <ChevronDown
                             className={cn(
                               'w-3.5 h-3.5 text-muted-foreground shrink-0 transition-transform duration-200',
@@ -1365,7 +1572,7 @@ const CatalogPage = ({ defaultCategory = 'apartment' }) => {
                             )}
                           />
                           {advancedFiltersActiveCount > 0 && !showAdvancedFilters && (
-                            <span className="absolute -top-1 -right-1 w-5 h-5 bg-navy text-white flex items-center justify-center text-[10px] rounded-full font-bold shadow-sm">
+                            <span className="absolute -top-1.5 -right-1.5 min-w-[20px] h-5 px-1 bg-navy text-white flex items-center justify-center text-[11px] rounded-full font-bold shadow-sm">
                               {advancedFiltersActiveCount}
                             </span>
                           )}
@@ -1383,25 +1590,25 @@ const CatalogPage = ({ defaultCategory = 'apartment' }) => {
                           >
                             <div className="flex flex-wrap items-center gap-3 w-full font-inter border-t border-border/50 pt-4 mt-3">
                               <CheckboxFilter
-                                label="Станція метро"
-                                title="Оберіть станції"
-                                groups={METRO_LINES}
+                                label={t.metroLabel}
+                                title={t.metroTitle}
+                                groups={localizedMetroLines}
                                 selected={metroStations}
                                 onChange={setMetroStations}
                                 contentClassName="w-[min(740px,calc(100vw-2rem))]"
                               />
 
                               <CheckboxFilter
-                                label="Район"
-                                title="Оберіть район"
-                                options={DISTRICTS}
+                                label={t.districtLabel}
+                                title={t.districtTitle}
+                                options={localizedDistricts}
                                 selected={districts}
                                 onChange={setDistricts}
                                 contentClassName="w-[min(450px,calc(100vw-2rem))]"
                               />
 
                               <RangeFilter
-                                label="Поверх"
+                                label={t.floorLabel}
                                 minValue={minFloor}
                                 maxValue={maxFloor}
                                 onMinChange={setMinFloor}
@@ -1409,7 +1616,7 @@ const CatalogPage = ({ defaultCategory = 'apartment' }) => {
                               />
 
                               <RangeFilter
-                                label="Всього поверхів"
+                                label={t.floorsTotalLabel}
                                 minValue={minFloorsTotal}
                                 maxValue={maxFloorsTotal}
                                 onMinChange={setMinFloorsTotal}
@@ -1417,9 +1624,9 @@ const CatalogPage = ({ defaultCategory = 'apartment' }) => {
                               />
 
                               <CheckboxFilter
-                                label="Стан"
-                                title="Оберіть стан"
-                                options={STATES}
+                                label={t.stateLabel}
+                                title={t.stateTitle}
+                                options={localizedStates}
                                 selected={states}
                                 onChange={setStates}
                                 contentClassName="w-[min(450px,calc(100vw-2rem))]"
@@ -1431,10 +1638,10 @@ const CatalogPage = ({ defaultCategory = 'apartment' }) => {
                                 aria-pressed={filterErecovery}
                                 tabIndex={0}
                                 className={cn(
-                                  'w-auto px-5 py-3.5 rounded-full text-sm font-inter font-semibold transition-all flex items-center justify-center gap-2 border select-none',
+                                  'w-auto h-11 px-4 rounded-xl text-sm font-inter font-semibold transition-all flex items-center justify-center gap-2 border select-none',
                                   filterErecovery
                                     ? 'bg-emerald-700 text-white border-emerald-700 shadow-sm'
-                                    : 'bg-muted hover:bg-emerald-500/10 text-foreground border-transparent hover:border-emerald-500/30'
+                                    : 'bg-slate-50/90 hover:bg-emerald-500/10 text-foreground border-slate-200/80 hover:border-emerald-500/35'
                                 )}
                               >
                                 <Hammer className={cn('w-4 h-4 shrink-0', filterErecovery ? 'text-white' : 'text-emerald-600')} />
@@ -1447,10 +1654,10 @@ const CatalogPage = ({ defaultCategory = 'apartment' }) => {
                                 aria-pressed={filterEoselia}
                                 tabIndex={0}
                                 className={cn(
-                                  'w-auto px-5 py-3.5 rounded-full text-sm font-inter font-semibold transition-all flex items-center justify-center gap-2 border select-none',
+                                  'w-auto h-11 px-4 rounded-xl text-sm font-inter font-semibold transition-all flex items-center justify-center gap-2 border select-none',
                                   filterEoselia
                                     ? 'bg-navy text-white border-navy shadow-sm'
-                                    : 'bg-muted hover:bg-navy/10 text-foreground border-transparent hover:border-navy/30'
+                                    : 'bg-slate-50/90 hover:bg-navy/10 text-foreground border-slate-200/80 hover:border-navy/35'
                                 )}
                               >
                                 <HomeIcon className={cn('w-4 h-4 shrink-0', filterEoselia ? 'text-white' : 'text-navy')} />
@@ -1478,13 +1685,67 @@ const CatalogPage = ({ defaultCategory = 'apartment' }) => {
               <button
                 type="button"
                 onClick={() => setShowMapFilters(!showMapFilters)}
-                aria-label="Перемкнути видимість панелі фільтрів"
+                aria-label={t.toggleMapFiltersAria}
                 className="bg-white border border-border shadow-md rounded-full p-1.5 text-muted-foreground hover:text-navy hover:shadow-lg transition-all flex items-center justify-center"
               >
                 <ChevronUp
                   className={cn('w-5 h-5 transition-transform duration-300', !showMapFilters && 'rotate-180')}
                 />
               </button>
+            </div>
+          )}
+
+          {viewMode === 'list' && (
+            <div className="flex items-center justify-between gap-4 mb-6 px-0.5">
+              <p className="text-slate-600 text-sm font-inter font-medium flex items-center gap-2 tabular-nums">
+                {(isFetching || isFetchingSecondary) && (
+                  <span className="w-1.5 h-1.5 rounded-full bg-gold animate-ping shrink-0" />
+                )}
+                <span>
+                  {t.foundPrefix} <strong className="text-[#16325B] font-bold">{filtered.length.toLocaleString('uk-UA')}</strong> {t.objectsUnit}
+                </span>
+              </p>
+
+              <Popover open={isSortOpen} onOpenChange={setIsSortOpen}>
+                <PopoverTrigger asChild>
+                  <button
+                    type="button"
+                    className="flex items-center gap-2 h-10 bg-white hover:bg-slate-50 text-foreground text-xs font-inter font-semibold rounded-xl px-3.5 outline-none transition-colors border border-slate-200/80 shadow-[0_1px_4px_rgba(22,50,91,0.04)]"
+                  >
+                    <span>{localizedSortOptions.find((s) => s.value === sortBy)?.label || localizedSortOptions[0].label}</span>
+                    <ChevronDown
+                      className={cn(
+                        'w-3.5 h-3.5 text-muted-foreground transition-transform duration-200',
+                        isSortOpen && 'rotate-180'
+                      )}
+                    />
+                  </button>
+                </PopoverTrigger>
+                <PopoverContent className="w-52 p-1.5 rounded-2xl surface-popover z-50" align="end">
+                  <div className="space-y-0.5">
+                    {localizedSortOptions.map((opt) => {
+                      const isSelected = sortBy === opt.value
+                      return (
+                        <button
+                          key={opt.value}
+                          type="button"
+                          onClick={() => {
+                            setSortBy(opt.value)
+                            setIsSortOpen(false)
+                          }}
+                          className={cn(
+                            'w-full text-left px-3 py-2 text-xs font-inter rounded-xl transition-colors font-medium flex items-center justify-between',
+                            isSelected ? 'bg-navy/[0.06] text-[#16325B] font-semibold' : 'text-foreground hover:bg-muted/70'
+                          )}
+                        >
+                          <span>{opt.label}</span>
+                          {isSelected && <Check className="w-3.5 h-3.5 text-[#16325B] shrink-0" />}
+                        </button>
+                      )
+                    })}
+                  </div>
+                </PopoverContent>
+              </Popover>
             </div>
           )}
         </div>
@@ -1498,7 +1759,7 @@ const CatalogPage = ({ defaultCategory = 'apartment' }) => {
       </div>
 
       {viewMode === 'map' && (
-        <div className="fixed inset-0 top-16 sm:top-20 z-0">
+        <div className="fixed inset-x-0 top-16 sm:top-20 bottom-[calc(3.75rem+env(safe-area-inset-bottom))] md:bottom-0 z-0">
           {isLookupLoading ? (
             <div className="w-full h-full animate-pulse bg-muted flex items-center justify-center">
               <p className="text-muted-foreground font-inter text-sm">Завантаження карти...</p>
@@ -1522,7 +1783,7 @@ const CatalogPage = ({ defaultCategory = 'apartment' }) => {
           {isLookupLoading ? (
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
               {[...Array(6)].map((_, i) => (
-                <div key={i} className="bg-card border border-border aspect-[4/5] animate-pulse rounded-2xl" />
+                <PropertyCardSkeleton key={i} />
               ))}
             </div>
           ) : filtered.length === 0 ? (

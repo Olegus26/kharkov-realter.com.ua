@@ -3,17 +3,24 @@ import { createPortal } from 'react-dom'
 import { useParams, Link, useNavigate } from 'react-router-dom'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { motion } from 'framer-motion'
-import { ArrowLeft, BedDouble, Maximize2, MapPin, Phone, Building, Calendar, UtensilsCrossed, ExternalLink, ChevronLeft, ChevronRight, Heart, CalendarCheck, X, CheckCircle, Send, Share2, Eye, Hammer, Home as HomeIcon, Handshake } from 'lucide-react'
+import DOMPurify from 'dompurify'
+import { ArrowLeft, BedDouble, Maximize2, MapPin, Phone, Building, Calendar, UtensilsCrossed, ChevronLeft, ChevronRight, Heart, CalendarCheck, X, CheckCircle, Send, Share2, Eye, Hammer, Home as HomeIcon, Handshake, Copy, Check, ShieldCheck } from 'lucide-react'
 import { findObjectById } from '@/lib/novostoyApi'
+import { recordPropertyView, formatViewsLabel } from '@/lib/viewsService'
 import { waitForInteractiveOrIdle, readSnapshot, useCatalogObjects } from '@/lib/useCatalogObjects'
 import { useSwipe } from '@/lib/useSwipe'
 import { useFavorites } from '@/lib/FavoritesContext'
 import { useVisited } from '@/lib/useVisited'
 import { submitLead } from '@/lib/leadService'
-import { formatPhone, cn, getOptimizedImageUrl } from '@/lib/utils'
+import { trackPropertyView, trackShowPhone } from '@/lib/analytics'
+import { formatPhone, cn, getOptimizedImageUrl, DETAIL_IMG_WIDTH, DETAIL_IMG_QUALITY } from '@/lib/utils'
+import { getTelegramPhoneLink } from '@/lib/phones'
+import { USD_TO_UAH_RATE } from '@/data/offices'
 import PropertyCard from '@/components/realty/PropertyCard'
+import PropertyLightbox from '@/components/realty/PropertyLightbox'
 import SeoMeta from '@/components/seo/SeoMeta'
-import JsonLd, { generateRealEstateSchema } from '@/components/seo/JsonLd'
+import JsonLd, { generateRealEstateSchema, generateBreadcrumbSchema } from '@/components/seo/JsonLd'
+import HoneypotField, { readHoneypot } from '@/components/realty/HoneypotField'
 
 const PropertyLocationMap = lazy(() => import('@/components/realty/PropertyLocationMap'))
 
@@ -27,11 +34,10 @@ const STATUS_STAMPS = [
 
 const sanitizeHtml = (html) => {
   if (!html) return ''
-  return html
-    .replace(/<script\b[^<]*(?:(?!<\/script>)<[^<]*)*<\/script>/gi, '')
-    .replace(/<iframe\b[^<]*(?:(?!<\/iframe>)<[^<]*)*<\/iframe>/gi, '')
-    .replace(/on\w+\s*=\s*["'][^"']*["']/gi, '')
-    .replace(/javascript:/gi, '')
+  return DOMPurify.sanitize(String(html), {
+    ALLOWED_TAGS: ['p', 'br', 'strong', 'b', 'em', 'i', 'u', 'ul', 'ol', 'li', 'h3', 'h4', 'div', 'span'],
+    ALLOWED_ATTR: [],
+  })
 }
 
 const formatDescription = (raw) => {
@@ -74,6 +80,10 @@ const PropertyDetail = () => {
   const [bookingSubmitted, setBookingSubmitted] = useState(false)
   const [bookingError, setBookingError] = useState('')
   const [isPhoneRevealed, setIsPhoneRevealed] = useState(false)
+  const [liveViews, setLiveViews] = useState(null)
+  const [isLightboxOpen, setIsLightboxOpen] = useState(false)
+  const lastSwipeAtRef = useRef(0)
+  const lastTrackedPropertyIdRef = useRef(null)
 
   const handleCloseBooking = useCallback(() => {
     setIsBookingOpen(false)
@@ -104,6 +114,8 @@ const PropertyDetail = () => {
     setActiveImg(0)
     setMainImgFailed(false)
     setIsPhoneRevealed(false)
+    setLiveViews(null)
+    setIsLightboxOpen(false)
     window.scrollTo({ top: 0, left: 0, behavior: 'instant' })
   }, [id])
 
@@ -118,6 +130,10 @@ const PropertyDetail = () => {
   const findCachedProperty = useCallback(
     (targetId) => {
       const strId = String(targetId)
+      if (typeof window !== 'undefined' && window.__INITIAL_OBEKT__ && String(window.__INITIAL_OBEKT__.id) === strId) {
+        return window.__INITIAL_OBEKT__
+      }
+
       const caches = [
         queryClient.getQueryData(['novostoy-objects', 'sale']),
         queryClient.getQueryData(['novostoy-objects', 'rent']),
@@ -144,11 +160,13 @@ const PropertyDetail = () => {
     queryKey: ['novostoy-property', id],
     queryFn: async () => {
       const cached = findCachedProperty(id)
-      if (cached && cached.images && cached.images.length > 0 && cached.agent_phones) {
+      // Lite list items carry only one photo and a short description: always load the full object for them
+      const isCompleteCache = cached && !cached._lite
+      if (isCompleteCache && cached.images && cached.images.length > 0 && cached.agent_phones) {
         return cached
       }
 
-      if (cached && cached.images?.length > 0 && cached.description) {
+      if (isCompleteCache && cached.images?.length > 0 && cached.description) {
         await waitForInteractiveOrIdle(3500)
       }
 
@@ -160,28 +178,62 @@ const PropertyDetail = () => {
   })
 
   useEffect(() => {
-    if (property?.id) {
-      markVisited(property.id)
-      if (isFavorite(property.id)) {
-        saveFavoriteItem(property)
-      }
+    if (!property?.id) return
+    markVisited(property.id)
+    if (isFavorite(property.id)) {
+      saveFavoriteItem(property)
     }
   }, [property, markVisited, isFavorite, saveFavoriteItem])
 
-  const handlePrevImage = useCallback(() => {
+  useEffect(() => {
+    const targetPropertyId = property?.id
+    if (!targetPropertyId) return
+
+    let isCancelled = false
+    recordPropertyView(targetPropertyId).then((updatedViews) => {
+      if (isCancelled || typeof updatedViews !== 'number') return
+      setLiveViews(updatedViews)
+      queryClient.setQueryData(['novostoy-property', id], (prev) =>
+        prev ? { ...prev, views: updatedViews } : prev
+      )
+    })
+
+    return () => {
+      isCancelled = true
+    }
+  }, [property?.id, id, queryClient])
+
+  const handlePrevImage = useCallback((e) => {
+    if (e && e.stopPropagation) e.stopPropagation()
     if (!property?.images?.length) return
     setActiveImg((prev) => (prev === 0 ? property.images.length - 1 : prev - 1))
   }, [property?.images])
 
-  const handleNextImage = useCallback(() => {
+  const handleNextImage = useCallback((e) => {
+    if (e && e.stopPropagation) e.stopPropagation()
     if (!property?.images?.length) return
     setActiveImg((prev) => (prev === property.images.length - 1 ? 0 : prev + 1))
   }, [property?.images])
 
   const gallerySwipe = useSwipe({
-    onSwipeLeft: handleNextImage,
-    onSwipeRight: handlePrevImage,
+    onSwipeLeft: () => {
+      lastSwipeAtRef.current = Date.now()
+      handleNextImage()
+    },
+    onSwipeRight: () => {
+      lastSwipeAtRef.current = Date.now()
+      handlePrevImage()
+    },
   })
+
+  const handleOpenLightbox = useCallback(() => {
+    if (Date.now() - lastSwipeAtRef.current < 260) return
+    setIsLightboxOpen(true)
+  }, [])
+
+  const handleCloseLightbox = useCallback(() => {
+    setIsLightboxOpen(false)
+  }, [])
 
   const handleBackClick = useCallback((e) => {
     if (!hasInAppHistory) return
@@ -190,11 +242,48 @@ const PropertyDetail = () => {
   }, [hasInAppHistory, navigate])
 
   const handleKeyDownGallery = useCallback((e) => {
+    if (isLightboxOpen) return
     if (e.key === 'ArrowLeft') handlePrevImage()
     if (e.key === 'ArrowRight') handleNextImage()
-  }, [handlePrevImage, handleNextImage])
+  }, [isLightboxOpen, handlePrevImage, handleNextImage])
 
   const [copiedShare, setCopiedShare] = useState(false)
+  const [copiedId, setCopiedId] = useState(false)
+
+  const handleCopyPropertyId = useCallback(async () => {
+    if (!property?.id || typeof window === 'undefined') return
+    const textToCopy = String(property.id)
+    let isCopied = false
+
+    if (navigator.clipboard?.writeText) {
+      try {
+        await navigator.clipboard.writeText(textToCopy)
+        isCopied = true
+      } catch {
+        // Fallback below for restricted WebViews
+      }
+    }
+
+    if (!isCopied && typeof document !== 'undefined') {
+      try {
+        const el = document.createElement('textarea')
+        el.value = textToCopy
+        el.setAttribute('readonly', '')
+        el.style.position = 'fixed'
+        el.style.opacity = '0'
+        document.body.appendChild(el)
+        el.select()
+        isCopied = document.execCommand('copy')
+        document.body.removeChild(el)
+      } catch {
+        // Ignore copy failure
+      }
+    }
+
+    if (!isCopied) return
+    setCopiedId(true)
+    setTimeout(() => setCopiedId(false), 2000)
+  }, [property?.id])
 
   const handleShare = async () => {
     if (!property) return
@@ -277,12 +366,19 @@ const PropertyDetail = () => {
     setIsSubmittingBooking(true)
     setBookingError('')
 
+    const safePropertyTitle =
+      property?.type === 'house' && property?.building && property?.street
+        ? property.title.replace(`${property.street}, ${property.building}`, property.street)
+        : property?.title
+
     const result = await submitLead({
       type: 'viewing',
       name: bookingForm.name,
       phone: bookingForm.phone,
       propertyId: property?.id,
-      propertyTitle: property?.title,
+      propertyTitle: safePropertyTitle,
+      agentPhones: property?.agent_phones || [],
+      honeypot: readHoneypot(e),
       message: bookingForm.note
     })
 
@@ -300,6 +396,14 @@ const PropertyDetail = () => {
       sessionStorage.setItem('catalogReturnScroll', '1')
     }
   }, [id])
+
+  useEffect(() => {
+    if (!property?.id) return
+    const nextId = String(property.id)
+    if (lastTrackedPropertyIdRef.current === nextId) return
+    lastTrackedPropertyIdRef.current = nextId
+    trackPropertyView(property)
+  }, [property])
 
   const catalogBackLink = useMemo(() => {
     if (!property) return '/flats'
@@ -332,7 +436,7 @@ const PropertyDetail = () => {
 
     const warmUrl = (rawUrl) => {
       if (!rawUrl) return
-      const optUrl = getOptimizedImageUrl(rawUrl, 960, 78)
+      const optUrl = getOptimizedImageUrl(rawUrl, DETAIL_IMG_WIDTH, DETAIL_IMG_QUALITY)
       if (!optUrl || preloadedUrlsRef.current.has(optUrl)) return
       preloadedUrlsRef.current.add(optUrl)
       const img = new window.Image()
@@ -342,6 +446,7 @@ const PropertyDetail = () => {
 
     const len = list.length
     const nearIndices = [
+      activeImg,
       (activeImg + 1) % len,
       (activeImg - 1 + len) % len,
       (activeImg + 2) % len,
@@ -350,27 +455,36 @@ const PropertyDetail = () => {
 
     const timer = setTimeout(() => {
       list.forEach((url) => warmUrl(url))
-    }, 250)
+    }, 100)
 
     return () => clearTimeout(timer)
   }, [activeImg, property?.images, property?.image_url])
 
   if (isLoading) {
     return (
-      <div className="min-h-screen bg-background pt-24 pb-20">
-        <div className="w-full h-[50vh] md:h-[60vh] bg-card border-b border-border/50 animate-pulse" />
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-8 md:mt-12">
-          <div className="grid grid-cols-1 lg:grid-cols-3 gap-16">
-            <div className="lg:col-span-2 space-y-8">
-              <div className="space-y-4">
-                <div className="w-24 h-4 bg-muted/30 rounded animate-pulse" />
-                <div className="w-3/4 h-12 md:h-16 bg-muted/30 rounded animate-pulse" />
-                <div className="w-1/2 h-4 bg-muted/30 rounded animate-pulse" />
+      <div className="min-h-[calc(100dvh-2.25rem)] bg-background pt-24 pb-20" aria-busy="true" aria-label="Завантаження об'єкта">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 pt-6">
+          <div className="h-5 w-48 rounded bg-muted animate-pulse mb-6" />
+          <div className="grid grid-cols-1 lg:grid-cols-3 gap-10">
+            <div className="lg:col-span-2 space-y-6">
+              <div className="aspect-[16/9] rounded-2xl bg-slate-200/75 animate-pulse" />
+              <div className="space-y-3 pt-4 border-t border-border">
+                <div className="h-4 w-28 rounded bg-muted animate-pulse" />
+                <div className="h-10 w-3/4 rounded bg-slate-200/75 animate-pulse" />
+                <div className="h-4 w-1/2 rounded bg-muted animate-pulse" />
               </div>
-              <div className="grid grid-cols-2 sm:grid-cols-4 gap-px bg-border/50">
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-4 border-y border-border py-6">
                 {[...Array(4)].map((_, i) => (
-                  <div key={i} className="bg-card h-32 animate-pulse" />
+                  <div key={i} className="h-20 rounded-xl bg-card border border-border animate-pulse" />
                 ))}
+              </div>
+            </div>
+            <div className="hidden lg:block">
+              <div className="border border-border bg-card p-7 rounded-2xl space-y-4">
+                <div className="h-4 w-20 rounded bg-muted animate-pulse" />
+                <div className="h-10 w-40 rounded bg-slate-200/75 animate-pulse" />
+                <div className="h-12 w-full rounded-full bg-slate-200/75 animate-pulse" />
+                <div className="h-12 w-full rounded-full bg-muted animate-pulse" />
               </div>
             </div>
           </div>
@@ -381,7 +495,7 @@ const PropertyDetail = () => {
 
   if (!property) {
     return (
-      <div className="pt-32 text-center min-h-screen flex flex-col items-center justify-center px-4">
+      <div className="pt-32 text-center min-h-[calc(100dvh-2.25rem)] flex flex-col items-center justify-center px-4">
         <p className="font-cormorant text-4xl mb-4 font-bold text-foreground">Об'єкт не знайдено</p>
         <p className="text-muted-foreground font-inter text-sm mb-6">Можливо, оголошення було знято з публікації або змінилася адреса.</p>
         <Link to="/flats" className="px-6 py-3 bg-navy text-white text-xs tracking-widest uppercase font-inter rounded-full hover:bg-navy/90 transition-colors">
@@ -399,6 +513,15 @@ const PropertyDetail = () => {
 
   const stamp = STATUS_STAMPS.find(({ key }) => property[key])
   const pricePerM2 = property.area ? Math.round(property.price / property.area) : null
+  const displayViews = typeof liveViews === 'number' ? liveViews : (Number(property.views) || 0)
+  const isHouseProperty = property.type === 'house'
+  const safeBuilding = isHouseProperty ? '' : (property.building || '')
+  const displayTitle = isHouseProperty && property.building && property.street
+    ? property.title.replace(`${property.street}, ${property.building}`, property.street)
+    : property.title
+  const displayLocation = isHouseProperty
+    ? [property.region, property.mregion, property.street].filter(Boolean).join(', ')
+    : property.location
 
   const formattedPrice = property.deal === 'rent'
     ? `${property.price.toLocaleString('uk-UA')} грн`
@@ -414,6 +537,9 @@ const PropertyDetail = () => {
   const primaryPhoneDisplay = formatPhone(primaryPhoneRaw)
 
   const handleDesktopRevealPhone = () => {
+    if (!isPhoneRevealed) {
+      trackShowPhone(property)
+    }
     setIsPhoneRevealed(true)
   }
 
@@ -426,6 +552,13 @@ const PropertyDetail = () => {
         image={images[0]}
       />
       <JsonLd data={generateRealEstateSchema(property, schemaUrl)} />
+      <JsonLd
+        data={generateBreadcrumbSchema([
+          { name: 'Головна', url: '/' },
+          { name: catalogBackTitle, url: catalogBackLink },
+          { name: displayTitle, url: `/obekti/${property.id}` },
+        ])}
+      />
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6">
         {/* Breadcrumb */}
@@ -438,7 +571,7 @@ const PropertyDetail = () => {
             <ArrowLeft className="w-4 h-4" /> {hasInAppHistory ? 'Назад' : catalogBackTitle}
           </Link>
           <span className="text-border">/</span>
-          <span className="text-muted-foreground truncate max-w-[200px] sm:max-w-sm">{property.title}</span>
+          <span className="text-muted-foreground truncate max-w-[200px] sm:max-w-sm">{displayTitle}</span>
         </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-10">
@@ -447,22 +580,26 @@ const PropertyDetail = () => {
             {/* Main image */}
             <div
               {...gallerySwipe}
-              className="relative aspect-[16/9] overflow-hidden bg-card border border-border rounded-2xl group shadow-sm touch-pan-y select-none"
+              onClick={images.length > 0 && !mainImgFailed ? handleOpenLightbox : undefined}
+              className={cn(
+                'relative aspect-[16/9] overflow-hidden bg-card border border-border rounded-2xl group shadow-sm touch-pan-y select-none',
+                images.length > 0 && !mainImgFailed && 'cursor-zoom-in'
+              )}
             >
               {images.length > 0 && !mainImgFailed ? (
                 <>
                   <img
-                    src={getOptimizedImageUrl(images[activeImg], 200, 72)}
+                    src={getOptimizedImageUrl(images[activeImg], 380, 86)}
                     alt=""
                     aria-hidden="true"
                     className="absolute inset-0 w-full h-full object-cover blur-md scale-105 opacity-60 pointer-events-none select-none"
                   />
                   <img
                     ref={mainImgRef}
-                    src={getOptimizedImageUrl(images[activeImg], 960, 78)}
-                    alt={property.title}
-                    width={960}
-                    height={540}
+                    src={getOptimizedImageUrl(images[activeImg], DETAIL_IMG_WIDTH, DETAIL_IMG_QUALITY)}
+                    alt={displayTitle}
+                    width={1600}
+                    height={900}
                     fetchPriority="high"
                     decoding="async"
                     className="relative z-[1] w-full h-full object-cover select-none"
@@ -495,13 +632,30 @@ const PropertyDetail = () => {
                 </div>
               )}
               {property.new_building && (
-                <div className="absolute top-4 left-4 px-4 py-1.5 bg-navy text-white text-[10px] tracking-widest uppercase font-inter font-medium rounded-full z-10">
+                <div className="absolute top-4 left-4 px-4 py-1.5 bg-navy text-white text-[11px] tracking-widest uppercase font-inter font-medium rounded-full z-10">
                   Новобудова
                 </div>
               )}
-              <div className="absolute bottom-4 right-4 px-3 py-1 bg-black/50 backdrop-blur text-white text-[10px] tracking-widest uppercase font-inter rounded-full z-10">
-                {activeImg + 1} / {images.length}
-              </div>
+              {images.length > 0 && !mainImgFailed && (
+                <button
+                  type="button"
+                  tabIndex={0}
+                  onClick={(e) => {
+                    e.stopPropagation()
+                    setIsLightboxOpen(true)
+                  }}
+                  aria-label="Відкрити фото на весь екран"
+                  className="absolute bottom-4 left-4 px-3 py-1.5 bg-black/55 hover:bg-black/75 backdrop-blur-md text-white text-xs font-inter font-medium rounded-full border border-white/15 flex items-center gap-1.5 transition-colors z-10 cursor-pointer"
+                >
+                  <Maximize2 className="w-3.5 h-3.5" />
+                  <span>На весь екран</span>
+                </button>
+              )}
+              {images.length > 0 && (
+                <div className="absolute bottom-4 right-4 px-3 py-1 bg-black/55 backdrop-blur text-white text-[11px] tracking-widest uppercase font-inter rounded-full z-10 pointer-events-none">
+                  {activeImg + 1} / {images.length}
+                </div>
+              )}
 
               {/* Navigation arrows - visible on mobile touch, hover on desktop */}
               {images.length > 1 && (
@@ -548,10 +702,10 @@ const PropertyDetail = () => {
                       )}
                     >
                       <img
-                        src={getOptimizedImageUrl(img, 200, 72)}
+                        src={getOptimizedImageUrl(img, 380, 86)}
                         alt=""
-                        width={96}
-                        height={64}
+                        width={192}
+                        height={128}
                         decoding="async"
                         className="w-full h-full object-cover pointer-events-none rounded-lg"
                         onError={(e) => {
@@ -575,14 +729,14 @@ const PropertyDetail = () => {
             <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} className="border-t border-border pt-8">
               <div className="flex flex-wrap items-center justify-between gap-3 mb-2">
                 <p className="text-xs tracking-[0.2em] uppercase text-gold font-inter font-semibold">{TYPE_LABELS[property.type]}</p>
-                {property.views > 0 && (
+                {displayViews > 0 && (
                   <div className="flex items-center gap-1.5 text-xs text-muted-foreground font-inter bg-muted/60 px-3 py-1 rounded-full border border-border/50">
                     <Eye className="w-3.5 h-3.5 text-muted-foreground" />
-                    <span>{property.views} переглядів</span>
+                    <span>{formatViewsLabel(displayViews)}</span>
                   </div>
                 )}
               </div>
-              <h1 className="font-cormorant text-3xl sm:text-5xl font-bold tracking-tight mb-3 text-foreground leading-tight">{property.title}</h1>
+              <h1 className="font-cormorant text-3xl sm:text-5xl font-bold tracking-tight mb-3 text-foreground leading-tight">{displayTitle}</h1>
 
               {/* State programs & bargain badges */}
               <div className="flex flex-wrap gap-2 mb-4">
@@ -608,7 +762,108 @@ const PropertyDetail = () => {
 
               <div className="flex items-start gap-1.5 text-muted-foreground text-sm mb-8 font-inter">
                 <MapPin className="w-4 h-4 mt-0.5 shrink-0 text-gold" />
-                <span>{property.location}</span>
+                <span>{displayLocation}</span>
+              </div>
+
+              {/* Mobile Price + Actions + Clickable ID card raised near top for thumb reach */}
+              <div data-analytics-place="property_detail" className="lg:hidden mb-8 border border-border bg-card p-5 rounded-2xl shadow-sm">
+                <div className="flex items-start justify-between gap-3 mb-4">
+                  <div className="min-w-0">
+                    <p className="text-[11px] tracking-[0.2em] uppercase text-muted-foreground mb-0.5 font-inter font-semibold">
+                      {DEAL_LABELS[property.deal]}
+                    </p>
+                    <p className="font-inter font-bold text-3xl tracking-tight text-foreground leading-none">
+                      {formattedPrice}
+                      {property.deal === 'rent' && <span className="text-sm font-normal text-muted-foreground ml-1.5">/міс</span>}
+                    </p>
+                    {pricePerM2 && property.deal !== 'rent' && (
+                      <p className="text-muted-foreground text-xs font-inter mt-1">
+                        ${pricePerM2.toLocaleString('uk-UA')}/м²
+                      </p>
+                    )}
+                  </div>
+
+                  <button
+                    type="button"
+                    tabIndex={0}
+                    onClick={handleCopyPropertyId}
+                    aria-label={`Скопіювати ID об'єкта #${property.id}`}
+                    className="shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-border bg-muted/40 hover:bg-muted active:scale-95 text-foreground font-inter transition-all cursor-pointer"
+                  >
+                    <span className="text-xs font-bold tracking-tight">#{property.id}</span>
+                    {copiedId ? (
+                      <Check className="w-3.5 h-3.5 text-emerald-600 shrink-0" aria-hidden="true" />
+                    ) : (
+                      <Copy className="w-3.5 h-3.5 text-muted-foreground shrink-0" aria-hidden="true" />
+                    )}
+                  </button>
+                </div>
+
+                {copiedId && (
+                  <p className="text-[11px] font-inter font-medium text-emerald-600 text-right -mt-2 mb-3">
+                    ID об&apos;єкта скопійовано!
+                  </p>
+                )}
+
+                <div className="space-y-2.5">
+                  <button
+                    type="button"
+                    onClick={() => setIsBookingOpen(true)}
+                    className="flex items-center justify-center w-full py-3.5 gradient-gold text-white text-xs tracking-widest uppercase font-inter font-bold hover:opacity-90 transition-opacity rounded-full shadow-md gap-2"
+                  >
+                    <CalendarCheck className="w-4 h-4" />
+                    Записатись на перегляд
+                  </button>
+
+                  <a
+                    href={primaryCallPhone}
+                    tabIndex={0}
+                    aria-label="Подзвонити агенту"
+                    className="flex items-center justify-center w-full py-3.5 bg-navy text-white text-xs tracking-widest uppercase font-inter font-bold hover:bg-navy/90 transition-colors rounded-full shadow-sm gap-2"
+                  >
+                    <Phone className="w-4 h-4" />
+                    Подзвонити агенту
+                  </a>
+
+                  <div className="grid grid-cols-2 gap-2.5">
+                    <button
+                      type="button"
+                      onClick={handleToggleFavorite}
+                      className={cn(
+                        'py-2.5 px-3 border border-border bg-transparent flex items-center justify-center gap-1.5 transition-colors font-inter rounded-full text-[11px] font-semibold uppercase tracking-wider',
+                        isFavorite(property.id) ? 'bg-red-50 text-red-600 border-red-200' : 'text-foreground hover:bg-muted'
+                      )}
+                    >
+                      <Heart className={cn('w-3.5 h-3.5 shrink-0', isFavorite(property.id) && 'fill-red-500 text-red-500')} />
+                      <span>{isFavorite(property.id) ? 'В обраному' : 'В обране'}</span>
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={handleShare}
+                      className="py-2.5 px-3 border border-border bg-transparent flex items-center justify-center gap-1.5 hover:bg-muted transition-colors font-inter rounded-full text-[11px] font-semibold uppercase tracking-wider text-foreground"
+                    >
+                      <Share2 className="w-3.5 h-3.5 text-muted-foreground shrink-0" />
+                      <span>{copiedShare ? 'Скопійовано!' : 'Поділитися'}</span>
+                    </button>
+                  </div>
+                </div>
+
+                {property.agent_phones?.length > 1 && (
+                  <div className="space-y-2 mt-5 pt-4 border-t border-border">
+                    <p className="text-[11px] tracking-widest uppercase text-muted-foreground font-inter mb-2 font-semibold">Додаткові контакти</p>
+                    {property.agent_phones.slice(1).map((phone) => (
+                      <a
+                        key={phone}
+                        href={`tel:+38${phone}`}
+                        className="flex items-center gap-2.5 w-full py-2 px-3 border border-border bg-card rounded-xl hover:border-navy transition-all font-inter text-xs text-foreground"
+                      >
+                        <Phone className="w-3.5 h-3.5 text-muted-foreground" />
+                        <span>+38 {phone}</span>
+                      </a>
+                    ))}
+                  </div>
+                )}
               </div>
 
               {/* Specs grid */}
@@ -617,42 +872,42 @@ const PropertyDetail = () => {
                   <div className="text-center px-4 py-2">
                     <Maximize2 className="w-4 h-4 text-muted-foreground mx-auto mb-3" />
                     <p className="font-inter font-bold text-2xl text-foreground">{property.area}</p>
-                    <p className="text-[10px] uppercase tracking-widest text-muted-foreground font-inter mt-1">Загальна м²</p>
+                    <p className="text-[11px] uppercase tracking-widest text-muted-foreground font-inter mt-1">Загальна м²</p>
                   </div>
                 )}
                 {property.area_live > 0 && (
                   <div className="text-center px-4 py-2">
                     <BedDouble className="w-4 h-4 text-muted-foreground mx-auto mb-3" />
                     <p className="font-inter font-bold text-2xl text-foreground">{property.area_live}</p>
-                    <p className="text-[10px] uppercase tracking-widest text-muted-foreground font-inter mt-1">Житлова м²</p>
+                    <p className="text-[11px] uppercase tracking-widest text-muted-foreground font-inter mt-1">Житлова м²</p>
                   </div>
                 )}
                 {property.area_kitchen > 0 && (
                   <div className="text-center px-4 py-2">
                     <UtensilsCrossed className="w-4 h-4 text-muted-foreground mx-auto mb-3" />
                     <p className="font-inter font-bold text-2xl text-foreground">{property.area_kitchen}</p>
-                    <p className="text-[10px] uppercase tracking-widest text-muted-foreground font-inter mt-1">Кухня м²</p>
+                    <p className="text-[11px] uppercase tracking-widest text-muted-foreground font-inter mt-1">Кухня м²</p>
                   </div>
                 )}
                 {property.rooms > 0 && (
                   <div className="text-center px-4 py-2">
                     <BedDouble className="w-4 h-4 text-muted-foreground mx-auto mb-3" />
                     <p className="font-inter font-bold text-2xl text-foreground">{property.rooms}</p>
-                    <p className="text-[10px] uppercase tracking-widest text-muted-foreground font-inter mt-1">Кімнат</p>
+                    <p className="text-[11px] uppercase tracking-widest text-muted-foreground font-inter mt-1">Кімнат</p>
                   </div>
                 )}
                 {property.floor > 0 && (
                   <div className="text-center px-4 py-2">
                     <Building className="w-4 h-4 text-muted-foreground mx-auto mb-3" />
                     <p className="font-inter font-bold text-2xl text-foreground">{property.floor}/{property.floors_total}</p>
-                    <p className="text-[10px] uppercase tracking-widest text-muted-foreground font-inter mt-1">Поверх</p>
+                    <p className="text-[11px] uppercase tracking-widest text-muted-foreground font-inter mt-1">Поверх</p>
                   </div>
                 )}
                 {(!property.floor || property.floor === 0) && property.year_built > 0 && (
                   <div className="text-center px-4 py-2">
                     <Calendar className="w-4 h-4 text-muted-foreground mx-auto mb-3" />
                     <p className="font-inter font-bold text-2xl text-foreground">{property.year_built}</p>
-                    <p className="text-[10px] uppercase tracking-widest text-muted-foreground font-inter mt-1">Рік будівн.</p>
+                    <p className="text-[11px] uppercase tracking-widest text-muted-foreground font-inter mt-1">Рік будівн.</p>
                   </div>
                 )}
               </div>
@@ -669,7 +924,7 @@ const PropertyDetail = () => {
                   <div className="grid grid-cols-3 border-b border-border/50 pb-2">
                     <span className="text-muted-foreground col-span-1">Вулиця</span>
                     <span className="text-foreground font-medium col-span-2 text-right sm:text-left">
-                      {property.street} {property.building && `, ${property.building}`}
+                      {property.street}{safeBuilding ? `, ${safeBuilding}` : ''}
                     </span>
                   </div>
                 )}
@@ -692,18 +947,6 @@ const PropertyDetail = () => {
                 </div>
               )}
 
-              {/* Source link */}
-              {property.source_url && (
-                <a
-                  href={property.source_url}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center gap-2 py-1.5 text-xs text-muted-foreground hover:text-gold font-inter transition-colors"
-                >
-                  <ExternalLink className="w-3.5 h-3.5" /> Оригінальна сторінка об&apos;єкта
-                </a>
-              )}
-
               {/* Compact Location Mini-Map */}
               <Suspense
                 fallback={
@@ -718,7 +961,7 @@ const PropertyDetail = () => {
                 <div className="mt-8 border border-border bg-card p-6 sm:p-7 rounded-2xl shadow-sm">
                   <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
                     <div>
-                      <p className="text-[10px] tracking-widest uppercase text-gold font-inter font-semibold">Державна іпотека</p>
+                      <p className="text-[11px] tracking-widest uppercase text-gold font-inter font-semibold">Державна іпотека</p>
                       <h2 className="font-cormorant text-2xl font-bold">Калькулятор «єОселя»</h2>
                     </div>
                     <span className="px-3 py-1 bg-emerald-600/10 text-emerald-800 text-xs font-bold font-inter rounded-full">
@@ -731,25 +974,25 @@ const PropertyDetail = () => {
                   </p>
 
                   <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-6">
-                    <div className="p-4 bg-muted/40 rounded-xl">
-                      <p className="text-[10px] uppercase tracking-wider text-muted-foreground font-inter mb-1">Перший внесок (20%)</p>
+                    <div className="p-4 bg-muted/40 rounded-lg">
+                      <p className="text-[11px] uppercase tracking-wider text-muted-foreground font-inter mb-1">Перший внесок (20%)</p>
                       <p className="font-inter font-bold text-lg text-foreground">${Math.round(property.price * 0.2).toLocaleString('uk-UA')}</p>
-                      <p className="text-[11px] text-muted-foreground">≈ {Math.round(property.price * 0.2 * 41.5).toLocaleString('uk-UA')} грн</p>
+                      <p className="text-[11px] text-muted-foreground">≈ {Math.round(property.price * 0.2 * USD_TO_UAH_RATE).toLocaleString('uk-UA')} грн</p>
                     </div>
 
-                    <div className="p-4 bg-muted/40 rounded-xl">
-                      <p className="text-[10px] uppercase tracking-wider text-muted-foreground font-inter mb-1">Сума кредиту (80%)</p>
+                    <div className="p-4 bg-muted/40 rounded-lg">
+                      <p className="text-[11px] uppercase tracking-wider text-muted-foreground font-inter mb-1">Сума кредиту (80%)</p>
                       <p className="font-inter font-bold text-lg text-foreground">${Math.round(property.price * 0.8).toLocaleString('uk-UA')}</p>
-                      <p className="text-[11px] text-muted-foreground">≈ {Math.round(property.price * 0.8 * 41.5).toLocaleString('uk-UA')} грн</p>
+                      <p className="text-[11px] text-muted-foreground">≈ {Math.round(property.price * 0.8 * USD_TO_UAH_RATE).toLocaleString('uk-UA')} грн</p>
                     </div>
 
-                    <div className="p-4 bg-gold/10 rounded-xl border border-gold/20">
-                      <p className="text-[10px] uppercase tracking-wider text-gold font-inter font-semibold mb-1">Платіж на місяць (від 3%)</p>
+                    <div className="p-4 bg-gold/10 rounded-lg border border-gold/20">
+                      <p className="text-[11px] uppercase tracking-wider text-gold font-inter font-semibold mb-1">Платіж на місяць (від 3%)</p>
                       <p className="font-inter font-bold text-xl text-navy">
                         ${Math.round(property.price * 0.8 * 0.0055).toLocaleString('uk-UA')}<span className="text-xs font-normal text-muted-foreground">/міс</span>
                       </p>
                       <p className="text-[11px] text-muted-foreground font-semibold">
-                        ≈ {Math.round(property.price * 0.8 * 0.0055 * 41.5).toLocaleString('uk-UA')} грн/міс
+                        ≈ {Math.round(property.price * 0.8 * 0.0055 * USD_TO_UAH_RATE).toLocaleString('uk-UA')} грн/міс
                       </p>
                     </div>
                   </div>
@@ -769,11 +1012,11 @@ const PropertyDetail = () => {
             </motion.div>
           </div>
 
-          {/* Right: Price + Contact + Booking */}
-          <div className="lg:col-span-1">
-            <div className="sticky top-28 space-y-5">
+          {/* Right: Price + Contact + Booking (Desktop) */}
+          <div className="hidden lg:block lg:col-span-1">
+            <div data-analytics-place="property_detail" className="sticky top-28 space-y-5">
               <div className="border border-border bg-card p-6 sm:p-8 rounded-2xl shadow-sm hover:shadow-md transition-shadow">
-                <p className="text-[10px] tracking-[0.2em] uppercase text-muted-foreground mb-1 font-inter font-semibold">
+                <p className="text-[11px] tracking-[0.2em] uppercase text-muted-foreground mb-1 font-inter font-semibold">
                   {DEAL_LABELS[property.deal]}
                 </p>
                 <p className="font-inter font-bold text-3xl sm:text-4xl mb-1 tracking-tight text-foreground">
@@ -813,10 +1056,10 @@ const PropertyDetail = () => {
                     onClick={handleDesktopRevealPhone}
                     tabIndex={0}
                     aria-label="Показати номер телефону агента"
-                    className="hidden sm:flex items-center justify-center w-full mt-3 py-3.5 bg-navy text-white text-xs tracking-widest uppercase font-inter font-bold hover:bg-navy/90 transition-colors rounded-full shadow-sm gap-2"
+                    className="hidden sm:flex items-center justify-center w-full mt-3 py-3.5 bg-navy text-white text-xs tracking-widest uppercase font-inter font-bold hover:bg-navy/90 transition-colors rounded-full shadow-sm gap-2 cursor-pointer"
                   >
                     <Phone className="w-4 h-4" />
-                    Подзвонити агенту
+                    Показати телефон
                   </button>
                 ) : (
                   <a
@@ -856,7 +1099,7 @@ const PropertyDetail = () => {
                 {/* Agent phones list if multiple */}
                 {property.agent_phones?.length > 1 && (
                   <div className="space-y-2 mt-6 pt-6 border-t border-border">
-                    <p className="text-[10px] tracking-widest uppercase text-muted-foreground font-inter mb-2 font-semibold">Додаткові контакти</p>
+                    <p className="text-[11px] tracking-widest uppercase text-muted-foreground font-inter mb-2 font-semibold">Додаткові контакти</p>
                     {property.agent_phones.slice(1).map((phone) => (
                       <a
                         key={phone}
@@ -871,17 +1114,27 @@ const PropertyDetail = () => {
                 )}
               </div>
 
-              {/* ID & Info */}
-              <div className="border border-border bg-card p-5 text-center rounded-2xl shadow-sm space-y-1">
-                <p className="text-[10px] tracking-widest uppercase text-muted-foreground font-inter">ID об'єкта</p>
-                <p className="font-inter text-base text-foreground font-bold">#{property.id}</p>
-                {property.views > 0 && (
-                  <p className="text-xs text-muted-foreground font-inter pt-2 flex items-center justify-center gap-1.5">
-                    <Eye className="w-3.5 h-3.5 text-muted-foreground" />
-                    <span>{property.views} переглядів</span>
-                  </p>
-                )}
-              </div>
+              {/* Clickable ID card */}
+              <button
+                type="button"
+                tabIndex={0}
+                onClick={handleCopyPropertyId}
+                aria-label={`Скопіювати ID об'єкта #${property.id}`}
+                className="w-full border border-border bg-card hover:border-navy/40 hover:bg-muted/30 active:scale-[0.99] p-5 text-center rounded-2xl shadow-sm space-y-1.5 transition-all cursor-pointer group"
+              >
+                <p className="text-[11px] tracking-widest uppercase text-muted-foreground font-inter">ID об&apos;єкта</p>
+                <div className="inline-flex items-center justify-center gap-2">
+                  <span className="font-inter text-base text-foreground font-bold">#{property.id}</span>
+                  {copiedId ? (
+                    <Check className="w-4 h-4 text-emerald-600 shrink-0" aria-hidden="true" />
+                  ) : (
+                    <Copy className="w-3.5 h-3.5 text-muted-foreground group-hover:text-navy shrink-0 transition-colors" aria-hidden="true" />
+                  )}
+                </div>
+                <p className={cn('text-[11px] font-inter transition-colors', copiedId ? 'text-emerald-600 font-semibold' : 'text-muted-foreground')}>
+                  {copiedId ? 'Скопійовано!' : 'Натисніть, щоб скопіювати'}
+                </p>
+              </button>
             </div>
           </div>
         </div>
@@ -891,7 +1144,7 @@ const PropertyDetail = () => {
           <div className="mt-16 pt-12 border-t border-border">
             <div className="flex items-end justify-between mb-8">
               <div>
-                <p className="text-[10px] tracking-[0.25em] uppercase text-gold font-inter font-semibold mb-1">Рекомендації</p>
+                <p className="text-[11px] tracking-[0.25em] uppercase text-gold font-inter font-semibold mb-1">Рекомендації</p>
                 <h2 className="font-cormorant font-bold text-3xl sm:text-4xl text-foreground">Схожі об'єкти поруч</h2>
               </div>
               <Link to={catalogBackLink} className="text-xs font-semibold text-gold hover:underline font-inter">
@@ -924,7 +1177,7 @@ const PropertyDetail = () => {
               type="button"
               onClick={handleCloseBooking}
               aria-label="Закрити вікно"
-              className="absolute top-4 right-4 z-30 w-9 h-9 rounded-full bg-muted hover:bg-muted/80 text-foreground flex items-center justify-center cursor-pointer transition-colors"
+              className="absolute top-4 right-4 z-30 w-11 h-11 rounded-full bg-muted hover:bg-muted/80 text-foreground flex items-center justify-center cursor-pointer transition-colors"
             >
               <X className="w-5 h-5" />
             </button>
@@ -948,16 +1201,17 @@ const PropertyDetail = () => {
               ) : (
                 <div>
                   <div className="pr-11">
-                    <p className="text-[10px] tracking-[0.2em] uppercase text-gold font-inter font-semibold mb-1">Огляд нерухомості</p>
+                    <p className="text-[11px] tracking-[0.2em] uppercase text-gold font-inter font-semibold mb-1">Огляд нерухомості</p>
                     <h3 className="font-cormorant text-2xl sm:text-3xl font-bold mb-2">Запис на перегляд</h3>
                     <p className="text-xs text-muted-foreground font-inter mb-6 line-clamp-1">
                       Об'єкт: #{property.id} · {property.title}
                     </p>
                   </div>
 
-                  <form onSubmit={handleBookingSubmit} className="space-y-4">
+                  <form onSubmit={handleBookingSubmit} className="relative space-y-4">
+                    <HoneypotField />
                     <div>
-                      <label className="text-[10px] tracking-widest uppercase text-muted-foreground font-inter block mb-1.5">Ваше ім'я *</label>
+                      <label className="text-[11px] tracking-widest uppercase text-muted-foreground font-inter block mb-1.5">Ваше ім'я *</label>
                       <input
                         required
                         type="text"
@@ -969,19 +1223,21 @@ const PropertyDetail = () => {
                     </div>
 
                     <div>
-                      <label className="text-[10px] tracking-widest uppercase text-muted-foreground font-inter block mb-1.5">Номер телефону *</label>
+                      <label className="text-[11px] tracking-widest uppercase text-muted-foreground font-inter block mb-1.5">Номер телефону *</label>
                       <input
                         required
                         type="tel"
+                        inputMode="tel"
+                        autoComplete="tel"
                         value={bookingForm.phone}
-                        onChange={(e) => setBookingForm((prev) => ({ ...prev, phone: formatPhone(e.target.value) }))}
+                        onChange={(e) => setBookingForm((prev) => ({ ...prev, phone: formatPhone(e.target.value, prev.phone) }))}
                         placeholder="+380 (50) 000-00-00"
                         className="w-full border border-border bg-card text-foreground px-4 py-3 rounded-xl text-sm outline-none focus:ring-2 focus:ring-navy/20 font-inter"
                       />
                     </div>
 
                     <div>
-                      <label className="text-[10px] tracking-widest uppercase text-muted-foreground font-inter block mb-1.5">Зручний час або коментар</label>
+                      <label className="text-[11px] tracking-widest uppercase text-muted-foreground font-inter block mb-1.5">Зручний час або коментар</label>
                       <textarea
                         rows={3}
                         value={bookingForm.note}
@@ -1009,6 +1265,11 @@ const PropertyDetail = () => {
                         </>
                       )}
                     </button>
+
+                    <p className="text-xs text-emerald-800 font-inter flex items-center justify-center gap-1.5 pt-1 font-medium">
+                      <ShieldCheck className="w-4 h-4 text-emerald-700 shrink-0" aria-hidden="true" />
+                      <span>Без спаму — відповість агент об&apos;єкта, актуальність перевірена</span>
+                    </p>
                   </form>
                 </div>
               )}
@@ -1017,6 +1278,15 @@ const PropertyDetail = () => {
         </div>,
         document.body
       )}
+
+      <PropertyLightbox
+        isOpen={isLightboxOpen}
+        images={images}
+        activeIndex={activeImg}
+        title={displayTitle}
+        onClose={handleCloseLightbox}
+        onSelectIndex={setActiveImg}
+      />
 
       {/* Mobile sticky action bar */}
       <div className="sm:hidden fixed bottom-0 left-0 right-0 z-40 bg-card/95 backdrop-blur-lg border-t border-border px-3 pt-2.5 pb-[calc(0.625rem+env(safe-area-inset-bottom))] shadow-2xl flex items-center gap-2">
@@ -1029,11 +1299,11 @@ const PropertyDetail = () => {
         </a>
 
         <a
-          href="https://t.me/kharkov_realter"
+          href={getTelegramPhoneLink(primaryPhoneRaw)}
           target="_blank"
           rel="noopener noreferrer"
           className="flex items-center justify-center p-3 bg-[#0088cc] text-white rounded-xl active:scale-95 transition-transform"
-          aria-label="Написати у Telegram"
+          aria-label="Написати агенту у Telegram"
         >
           <Send className="w-4 h-4" />
         </a>

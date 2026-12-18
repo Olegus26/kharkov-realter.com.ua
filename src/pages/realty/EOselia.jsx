@@ -9,12 +9,15 @@ import {
   Building2,
   Send,
   Phone,
-  Sparkles,
   Calculator
 } from 'lucide-react'
 import SeoMeta from '@/components/seo/SeoMeta'
+import JsonLd, { generateBreadcrumbSchema } from '@/components/seo/JsonLd'
+import GlassBanner from '@/components/realty/GlassBanner'
 import { submitLead } from '@/lib/leadService'
-import { cn, formatPhone, isValidPhone } from '@/lib/utils'
+import { USD_TO_UAH_RATE } from '@/data/offices'
+import { cn, formatPhone, getPhoneValidationError } from '@/lib/utils'
+import HoneypotField, { readHoneypot } from '@/components/realty/HoneypotField'
 
 const CATEGORY_LABELS = {
   military: 'Військовослужбовець / Силовик (3%)',
@@ -63,7 +66,7 @@ const FAQS = [
 ]
 
 const EOselia = () => {
-  // Calculator state (in UAH, assuming ~41.5 UAH/USD)
+  // Calculator state (in UAH, converted via shared USD_TO_UAH_RATE)
   const [propertyPriceUah, setPropertyPriceUah] = useState(1800000)
   const [downPaymentPercent, setDownPaymentPercent] = useState(20)
   const [termYears, setTermYears] = useState(20)
@@ -96,7 +99,7 @@ const EOselia = () => {
   }, [loanAmount, selectedRate, termYears])
 
   const approxUsd = useMemo(() => {
-    return Math.round(propertyPriceUah / 41.5)
+    return Math.round(propertyPriceUah / USD_TO_UAH_RATE)
   }, [propertyPriceUah])
 
   const handleToggleFaq = (index) => {
@@ -110,8 +113,9 @@ const EOselia = () => {
       return
     }
 
-    if (!isValidPhone(form.phone)) {
-      setErrorMsg('Будь ласка, введіть коректний номер телефону (наприклад: +380 50 123 45 67)')
+    const phoneError = getPhoneValidationError(form.phone)
+    if (phoneError) {
+      setErrorMsg(phoneError)
       return
     }
 
@@ -124,6 +128,7 @@ const EOselia = () => {
       phone: form.phone.trim(),
       type: 'eoselia_consultation',
       property_id: null,
+      honeypot: readHoneypot(e),
       message: `Заявка на консультацію по програмі єОселя.\nКатегорія: ${categoryText}\nБюджет: ${propertyPriceUah.toLocaleString('uk-UA')} грн ($${approxUsd.toLocaleString('uk-UA')})\nСтавка: ${selectedRate}%\nТермін: ${termYears} років\nКоментар: ${form.note.trim() || '—'}`
     }
 
@@ -146,12 +151,18 @@ const EOselia = () => {
         description="Купівля квартир у Харкові за державною програмою доступного кредитування єОселя. Пільгова ставка 3% та 7% річних. Калькулятор платежів, умови, акредитовані об'єкти."
         url="/eoselia"
       />
+      <JsonLd
+        data={generateBreadcrumbSchema([
+          { name: 'Головна', url: '/' },
+          { name: 'єОселя', url: '/eoselia' },
+        ])}
+      />
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Hero Section */}
         <div className="py-8 sm:py-14 border-b border-border">
           <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-navy text-white text-xs font-inter font-semibold mb-6 shadow-sm">
-            <Sparkles className="w-3.5 h-3.5 text-amber-400" />
+            <ShieldCheck className="w-3.5 h-3.5 text-sky-200" aria-hidden="true" />
             <span>Державна програма доступного кредитування</span>
           </div>
 
@@ -213,7 +224,7 @@ const EOselia = () => {
                       type="button"
                       onClick={() => setSelectedRate(item.rate)}
                       className={cn(
-                        'text-left p-4 rounded-2xl border transition-all text-xs font-inter',
+                        'text-left p-4 rounded-xl border transition-all text-xs font-inter',
                         selectedRate === item.rate
                           ? 'border-navy bg-navy/5 shadow-sm ring-1 ring-navy'
                           : 'border-border hover:border-border/80 bg-background'
@@ -321,33 +332,33 @@ const EOselia = () => {
             </div>
 
             {/* Results Column */}
-            <div className="lg:col-span-5 bg-navy text-white rounded-3xl p-6 sm:p-8 shadow-xl flex flex-col justify-between border border-white/10">
+            <GlassBanner compact className="lg:col-span-5 flex" glassClassName="w-full p-6 sm:p-8 flex flex-col justify-between text-white">
               <div>
-                <p className="text-xs uppercase tracking-widest text-emerald-400 font-inter font-bold mb-2 flex items-center gap-2">
-                  <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
+                <p className="text-xs uppercase tracking-widest text-emerald-300 font-inter font-bold mb-2 flex items-center gap-2">
+                  <span className="w-2 h-2 rounded-full bg-emerald-300 animate-pulse" />
                   <span>Орієнтовний щомісячний платіж</span>
                 </p>
                 <div className="flex items-baseline gap-2 mb-6">
                   <span className="font-cormorant text-4xl sm:text-5xl font-bold tracking-tight text-white">
                     {monthlyPayment.toLocaleString('uk-UA')}
                   </span>
-                  <span className="text-lg text-slate-300 font-inter">грн / міс</span>
+                  <span className="text-lg text-blue-100/80 font-inter">грн / міс</span>
                 </div>
 
                 <div className="space-y-3.5 border-t border-white/15 pt-6 text-sm font-inter">
-                  <div className="flex justify-between text-slate-200">
+                  <div className="flex justify-between text-blue-50/90">
                     <span>Сума кредиту:</span>
                     <span className="font-bold text-white">{loanAmount.toLocaleString('uk-UA')} грн</span>
                   </div>
-                  <div className="flex justify-between text-slate-200">
+                  <div className="flex justify-between text-blue-50/90">
                     <span>Перший внесок ({downPaymentPercent}%):</span>
                     <span className="font-bold text-white">{downPaymentAmount.toLocaleString('uk-UA')} грн</span>
                   </div>
-                  <div className="flex justify-between text-slate-200">
+                  <div className="flex justify-between text-blue-50/90">
                     <span>Річна ставка:</span>
-                    <span className="font-bold text-emerald-400">{selectedRate}% річних</span>
+                    <span className="font-bold text-emerald-300">{selectedRate}% річних</span>
                   </div>
-                  <div className="flex justify-between text-slate-200">
+                  <div className="flex justify-between text-blue-50/90">
                     <span>Термін кредиту:</span>
                     <span className="font-bold text-white">{termYears} {termYears === 1 ? 'рік' : termYears < 5 ? 'роки' : 'років'} ({termYears * 12} міс.)</span>
                   </div>
@@ -357,23 +368,23 @@ const EOselia = () => {
               <div className="pt-8 space-y-3">
                 <Link
                   to="/flats" state={{ catalogPreset: { reset: true, deal: 'sale', eoselia: true } }}
-                  tabIndex="0"
+                  tabIndex={0}
                   aria-label="Дивитися квартири під єОселя у каталозі"
-                  className="w-full py-4 px-6 rounded-full bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-inter font-bold text-xs uppercase tracking-widest text-center flex items-center justify-center gap-2 transition-all shadow-lg active:scale-[0.99]"
+                  className="w-full py-4 px-6 rounded-full bg-white text-[#16325B] hover:-translate-y-0.5 font-inter font-bold text-xs uppercase tracking-widest text-center flex items-center justify-center gap-2 transition-all shadow-lg active:scale-[0.99]"
                 >
                   <span>Дивитися квартири під єОселя</span>
-                  <ArrowRight className="w-4 h-4 text-slate-950" />
+                  <ArrowRight className="w-4 h-4 text-[#16325B]" />
                 </Link>
                 <a
                   href="#consultation"
-                  tabIndex="0"
+                  tabIndex={0}
                   aria-label="Отримати консультацію брокера"
-                  className="w-full py-3.5 px-6 rounded-full border-2 border-white/40 hover:bg-white/10 text-white font-inter font-bold text-xs uppercase tracking-wider text-center block transition-all"
+                  className="w-full py-3.5 px-6 rounded-full border border-white/35 bg-white/10 hover:bg-white/20 text-white font-inter font-bold text-xs uppercase tracking-wider text-center block transition-all"
                 >
                   Отримати консультацію брокера
                 </a>
               </div>
-            </div>
+            </GlassBanner>
           </div>
         </section>
 
@@ -388,7 +399,7 @@ const EOselia = () => {
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
             {/* 3% Box */}
-            <div className="p-6 sm:p-8 rounded-3xl bg-card border-2 border-navy/20 shadow-sm flex flex-col justify-between">
+            <div className="p-6 sm:p-8 rounded-2xl surface-card flex flex-col justify-between">
               <div>
                 <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1 mb-4">
                   <span className="px-3.5 py-1 rounded-full bg-navy text-white text-xs font-bold font-inter">
@@ -436,7 +447,7 @@ const EOselia = () => {
             </div>
 
             {/* 7% Box */}
-            <div className="p-6 sm:p-8 rounded-3xl bg-card border-2 border-navy/20 shadow-sm flex flex-col justify-between">
+            <div className="p-6 sm:p-8 rounded-2xl surface-card flex flex-col justify-between">
               <div>
                 <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1 mb-4">
                   <span className="px-3.5 py-1 rounded-full bg-navy text-white text-xs font-bold font-inter">
@@ -624,7 +635,8 @@ const EOselia = () => {
                 </p>
               </div>
             ) : (
-              <form onSubmit={handleSubmitLead} className="space-y-4 text-left font-inter">
+              <form onSubmit={handleSubmitLead} className="relative space-y-4 text-left font-inter">
+                <HoneypotField />
                 {errorMsg && (
                   <div className="p-3 rounded-xl bg-red-50 text-red-600 text-xs border border-red-200">
                     {errorMsg}
@@ -651,10 +663,12 @@ const EOselia = () => {
                   </label>
                   <input
                     type="tel"
+                    inputMode="tel"
+                    autoComplete="tel"
                     required
                     placeholder="+380 (50) 000-00-00"
                     value={form.phone}
-                    onChange={(e) => setForm((prev) => ({ ...prev, phone: formatPhone(e.target.value) }))}
+                    onChange={(e) => setForm((prev) => ({ ...prev, phone: formatPhone(e.target.value, prev.phone) }))}
                     className="w-full px-4 py-3 rounded-xl border border-border bg-background text-sm text-foreground focus:outline-none focus:border-navy"
                   />
                 </div>
@@ -701,6 +715,11 @@ const EOselia = () => {
                   <Send className="w-4 h-4" />
                   <span>{isSubmitting ? 'Надсилання...' : 'Отримати безкоштовну консультацію'}</span>
                 </button>
+
+                <p className="text-xs text-emerald-800 font-inter flex items-center justify-center gap-1.5 pt-1 font-medium">
+                  <ShieldCheck className="w-4 h-4 text-emerald-700 shrink-0" aria-hidden="true" />
+                  <span>Без спаму — відповість профільний експерт, консультація безкоштовна</span>
+                </p>
 
                 <p className="text-[11px] text-center text-muted-foreground pt-1">
                   Натискаючи кнопку, ви даєте згоду на обробку персональних даних згідно з політикою конфіденційності.

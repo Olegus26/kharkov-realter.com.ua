@@ -17,12 +17,22 @@ import {
   MessageSquare,
   Briefcase,
   Layers,
-  ArrowRight
+  Phone,
+  Send
 } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { useFavorites } from '@/lib/FavoritesContext'
 import { useSeasonalAssets } from '@/lib/season'
+import {
+  getPhonesForToday,
+  getPhoneLink,
+  getTelegramPhoneLink,
+  getViberPhoneLink,
+  getWhatsAppPhoneLink,
+} from '@/lib/phones'
 import { OFFICES } from '@/data/offices'
+import { SEO_LANDING_PATHS } from '@/data/seoLandings'
+import { UI_TEXT } from '@/lib/i18n'
 
 const NAV_PILL_TRANSITION = { type: 'spring', stiffness: 420, damping: 38, mass: 0.85 }
 const NAV_PILL_INSTANT = { duration: 0 }
@@ -34,9 +44,15 @@ const getDesktopNavClass = (isActive, isButton = false) =>
     isActive ? 'text-white' : 'text-foreground/75 hover:text-foreground hover:bg-black/5'
   )
 
-const Navbar = () => {
+const Navbar = ({
+  isMobileMenuOpen: controlledMenuOpen,
+  onToggleMobileMenu,
+  onCloseMobileMenu,
+  showMobileHamburger = false,
+}) => {
   const { logo } = useSeasonalAssets()
-  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false)
+  const [internalMobileMenuOpen, setInternalMobileMenuOpen] = useState(false)
+  const isMobileMenuOpen = typeof controlledMenuOpen === 'boolean' ? controlledMenuOpen : internalMobileMenuOpen
   const [isServicesOpen, setIsServicesOpen] = useState(false)
   const [isReviewsOpen, setIsReviewsOpen] = useState(false)
   const [isMobileServicesOpen, setIsMobileServicesOpen] = useState(false)
@@ -44,13 +60,19 @@ const Navbar = () => {
   const [scrolled, setScrolled] = useState(false)
 
   const location = useLocation()
+  const t = UI_TEXT.uk.nav
+  const catalogRootPath = '/flats'
   const { favorites } = useFavorites()
   const favoritesCount = favorites.length
   const servicesRef = useRef(null)
   const reviewsRef = useRef(null)
 
   const handleToggleMobileMenu = () => {
-    setIsMobileMenuOpen((prev) => !prev)
+    if (onToggleMobileMenu) {
+      onToggleMobileMenu()
+      return
+    }
+    setInternalMobileMenuOpen((prev) => !prev)
   }
 
   const handleToggleServices = () => {
@@ -72,7 +94,11 @@ const Navbar = () => {
   }
 
   const handleCloseAll = () => {
-    setIsMobileMenuOpen(false)
+    if (onCloseMobileMenu) {
+      onCloseMobileMenu()
+    } else {
+      setInternalMobileMenuOpen(false)
+    }
     setIsServicesOpen(false)
     setIsReviewsOpen(false)
     setIsMobileServicesOpen(false)
@@ -92,10 +118,17 @@ const Navbar = () => {
     return () => document.removeEventListener('click', handleClickOutside)
   }, [])
 
+  const todayPrimaryPhone = getPhonesForToday()[0]
+  const todayPhoneHref = getPhoneLink(todayPrimaryPhone)
+  const todayTelegramHref = getTelegramPhoneLink(todayPrimaryPhone)
+  const todayViberHref = getViberPhoneLink(todayPrimaryPhone)
+  const todayWhatsAppHref = getWhatsAppPhoneLink(todayPrimaryPhone)
+
   useEffect(() => {
     const handleScroll = () => {
-      setScrolled(window.scrollY > 40)
+      setScrolled(window.scrollY > 18)
     }
+    handleScroll()
     window.addEventListener('scroll', handleScroll, { passive: true })
     return () => window.removeEventListener('scroll', handleScroll)
   }, [])
@@ -132,8 +165,10 @@ const Navbar = () => {
     location.pathname.startsWith('/flats') ||
     location.pathname.startsWith('/houses') ||
     location.pathname.startsWith('/realtys') ||
+    location.pathname.startsWith('/ru') ||
     location.pathname.startsWith('/obekti') ||
-    location.pathname.startsWith('/property')
+    location.pathname.startsWith('/property') ||
+    SEO_LANDING_PATHS.includes(location.pathname.replace(/\/+$/, ''))
 
   const isServicesActive = ['/eoselia', '/evidnovlennya', '/utilities'].includes(location.pathname)
   const isAboutActive = location.pathname === '/o-korporatcii'
@@ -219,14 +254,87 @@ const Navbar = () => {
   }, [measureActivePill])
 
   return (
-    <header className={cn(
-      'fixed top-0 inset-x-0 z-[70] transition-all duration-300',
-      isMobileMenuOpen
-        ? 'bg-white border-b border-border/80 shadow-sm'
-        : scrolled
-          ? 'bg-white/95 backdrop-blur-xl border-b border-black/5 shadow-sm'
-          : 'bg-white/85 backdrop-blur-xl border-b border-transparent'
-    )}>
+    <header
+      data-nosnippet=""
+      className={cn(
+        'fixed top-0 inset-x-0 z-[70] transition-transform duration-300 ease-out will-change-transform',
+        scrolled
+          ? '-translate-y-11 md:-translate-y-9'
+          : isMobileMenuOpen
+            ? (showMobileHamburger ? '-translate-y-11 md:-translate-y-9' : 'translate-y-0 md:-translate-y-9')
+            : 'translate-y-0'
+      )}
+    >
+      {/* Thin Top-Bar: daily rotating primary duty phone + quick messenger icons, centered, hides on scroll */}
+      <div data-analytics-place="top_bar" className="h-11 md:h-9 bg-gradient-to-r from-[#16325B] to-[#1F4478] text-white border-b border-white/10">
+        <div className="max-w-7xl mx-auto px-3 sm:px-6 h-full flex items-center justify-center gap-2 sm:gap-4">
+          <a
+            href={todayPhoneHref}
+            tabIndex={0}
+            aria-label={`Зателефонувати черговому експерту ${todayPrimaryPhone}`}
+            className="min-h-[44px] md:min-h-0 px-1 inline-flex items-center gap-1.5 text-white hover:text-sky-200 text-xs sm:text-[13px] font-inter font-bold tracking-wide transition-colors whitespace-nowrap"
+          >
+            <Phone className="w-3.5 h-3.5 text-sky-200 shrink-0" aria-hidden="true" />
+            <span>{todayPrimaryPhone}</span>
+          </a>
+
+          <span className="h-3.5 w-px bg-white/20 shrink-0" aria-hidden="true" />
+
+          <div className="flex items-center gap-1 sm:gap-2">
+            <a
+              href={todayTelegramHref}
+              target="_blank"
+              rel="noopener noreferrer"
+              tabIndex={0}
+              aria-label={`Написати у Telegram ${todayPrimaryPhone}`}
+              title={`Telegram: ${todayPrimaryPhone}`}
+              className="w-11 h-11 md:w-8 md:h-8 rounded-full flex items-center justify-center text-white/90 hover:text-white hover:bg-white/15 transition-colors"
+            >
+              <Send className="w-3.5 h-3.5" aria-hidden="true" />
+            </a>
+
+            <a
+              href={todayViberHref}
+              tabIndex={0}
+              aria-label={`Написати у Viber ${todayPrimaryPhone}`}
+              title={`Viber: ${todayPrimaryPhone}`}
+              className="w-11 h-11 md:w-8 md:h-8 rounded-full flex items-center justify-center text-white/90 hover:text-white hover:bg-white/15 transition-colors"
+            >
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" className="w-3.5 h-3.5" aria-hidden="true">
+                <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z" />
+                <path d="M9.5 9.5c.4 1.8 1.7 3.1 3.5 3.5l1.1-1.1c.2-.2.5-.2.7-.1.7.3 1.4.4 2.2.5.3 0 .5.3.5.6v1.6c0 .3-.2.5-.5.5C11.8 15 9 12.2 9 7c0-.3.2-.5.5-.5h1.6c.3 0 .6.2.6.5.1.8.2 1.5.5 2.2.1.2.1.5-.1.7L9.5 9.5z" />
+              </svg>
+            </a>
+
+            <a
+              href={todayWhatsAppHref}
+              target="_blank"
+              rel="noopener noreferrer"
+              tabIndex={0}
+              aria-label={`Написати у WhatsApp ${todayPrimaryPhone}`}
+              title={`WhatsApp: ${todayPrimaryPhone}`}
+              className="w-11 h-11 md:w-8 md:h-8 rounded-full flex items-center justify-center text-white/90 hover:text-white hover:bg-white/15 transition-colors"
+            >
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" className="w-3.5 h-3.5" aria-hidden="true">
+                <path d="M3 21l1.65-3.8a9 9 0 1 1 3.4 2.9L3 21" />
+                <path d="M9 10a.5.5 0 0 0 1 0V9a.5.5 0 0 0-1 0v1a5 5 0 0 0 5 5h1a.5.5 0 0 0 0-1h-1a.5.5 0 0 0 0 1" />
+              </svg>
+            </a>
+          </div>
+        </div>
+      </div>
+
+      {/* Main Sticky Light Header */}
+      <div
+        className={cn(
+          'transition-colors duration-300',
+          isMobileMenuOpen
+            ? 'bg-white border-b border-border/80 shadow-sm'
+            : scrolled
+              ? 'bg-white/95 backdrop-blur-xl border-b border-black/5 shadow-sm'
+              : 'bg-white/95 backdrop-blur-xl border-b border-black/5'
+        )}
+      >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 h-16 sm:h-20 flex items-center justify-between gap-2.5 xl:gap-4">
         {/* Logo */}
         <Link
@@ -237,18 +345,18 @@ const Navbar = () => {
           <img
             src={logo}
             alt=""
-            width={160}
-            height={160}
+            width={512}
+            height={512}
             className="h-8 w-8 sm:h-9 sm:w-9 object-contain transition-transform duration-300 group-hover:scale-105"
           />
           <div>
-            <p className="font-cormorant font-bold text-base sm:text-lg leading-none tracking-widest text-foreground">ХАРКІВ</p>
-            <p className="text-[9px] tracking-[0.3em] text-gold uppercase font-semibold">Ріелтер</p>
+            <p className="font-cormorant font-bold text-base sm:text-lg leading-none tracking-widest text-foreground">{t.brandTop}</p>
+            <p className="text-[11px] tracking-[0.22em] text-gold uppercase font-semibold">{t.brandBottom}</p>
           </div>
         </Link>
 
-        {/* Desktop Navigation: Головна · Каталог · Послуги ▾ · Про нас · Агенти · Відгуки ▾ · Вакансії · Контакти */}
-        <nav ref={navRef} className="relative hidden lg:flex items-center gap-1 xl:gap-2" aria-label="Основна навігація">
+        {/* Desktop Navigation */}
+        <nav ref={navRef} className="relative hidden lg:flex items-center gap-1 xl:gap-2" aria-label={t.mainNavAria}>
           <motion.span
             aria-hidden="true"
             data-nav-pill="true"
@@ -259,7 +367,7 @@ const Navbar = () => {
               opacity: pillStyle.visible ? 1 : 0,
             }}
             transition={pillStyle.animate ? NAV_PILL_TRANSITION : NAV_PILL_INSTANT}
-            className="pointer-events-none absolute top-0 bottom-0 left-0 rounded-full bg-navy/90 border border-white/15 shadow-sm z-0"
+            className="pointer-events-none absolute top-0 bottom-0 left-0 rounded-full bg-gradient-to-r from-[#16325B] to-[#1F4478] border border-white/15 shadow-sm z-0"
           />
 
           <Link
@@ -269,20 +377,20 @@ const Navbar = () => {
             aria-current={activeNavId === 'home' ? 'page' : undefined}
             className={getDesktopNavClass(activeNavId === 'home')}
           >
-            Головна
+            {t.home}
           </Link>
 
           <Link
             ref={setTabRef('catalog')}
-            to="/flats"
+            to={catalogRootPath}
             onClick={handleCloseAll}
             aria-current={activeNavId === 'catalog' ? 'page' : undefined}
             className={getDesktopNavClass(activeNavId === 'catalog')}
           >
-            Каталог
+            {t.catalog}
           </Link>
 
-          {/* Послуги ▾ Dropdown (єОселя, єВідновлення, Комунальні служби) */}
+          {/* Services Dropdown (єОселя, єВідновлення, Utilities) */}
           <div className="relative" ref={servicesRef}>
             <button
               ref={setTabRef('services')}
@@ -292,7 +400,7 @@ const Navbar = () => {
               aria-haspopup="true"
               className={getDesktopNavClass(activeNavId === 'services', true)}
             >
-              <span>Послуги</span>
+              <span>{t.services}</span>
               <ChevronDown className={cn('w-3.5 h-3.5 transition-transform duration-200', isServicesOpen && 'rotate-180')} />
             </button>
 
@@ -315,8 +423,8 @@ const Navbar = () => {
                           <HomeIcon className="w-4 h-4" />
                         </div>
                         <div className="flex flex-col min-w-0">
-                          <span className="text-xs font-semibold text-foreground group-hover:text-blue-600 transition-colors">єОселя</span>
-                          <span className="text-[10px] text-muted-foreground truncate">Пільгова іпотека від 3% та 7%</span>
+                          <span className="text-xs font-semibold text-foreground group-hover:text-blue-600 transition-colors">{t.eoseliaTitle}</span>
+                          <span className="text-[11px] text-muted-foreground truncate">{t.eoseliaDesc}</span>
                         </div>
                       </Link>
 
@@ -329,8 +437,8 @@ const Navbar = () => {
                           <Hammer className="w-4 h-4" />
                         </div>
                         <div className="flex flex-col min-w-0">
-                          <span className="text-xs font-semibold text-foreground group-hover:text-emerald-600 transition-colors">єВідновлення</span>
-                          <span className="text-[10px] text-muted-foreground truncate">Купівля житла за сертифікатом Дія</span>
+                          <span className="text-xs font-semibold text-foreground group-hover:text-emerald-600 transition-colors">{t.evidnovlennyaTitle}</span>
+                          <span className="text-[11px] text-muted-foreground truncate">{t.evidnovlennyaDesc}</span>
                         </div>
                       </Link>
 
@@ -341,12 +449,12 @@ const Navbar = () => {
                         onClick={handleCloseAll}
                         className="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium text-foreground hover:bg-muted/70 transition-colors group"
                       >
-                        <div className="w-8 h-8 rounded-lg bg-amber-500/15 text-amber-600 flex items-center justify-center shrink-0 group-hover:bg-amber-600 group-hover:text-white transition-colors">
+                        <div className="w-8 h-8 rounded-lg bg-amber-500/15 text-amber-600 flex items-center justify-center shrink-0 group-hover:bg-amber-500 group-hover:text-white transition-colors">
                           <LifeBuoy className="w-4 h-4" />
                         </div>
                         <div className="flex flex-col min-w-0">
-                          <span className="text-xs font-semibold text-foreground group-hover:text-amber-600 transition-colors">Комунальні служби</span>
-                          <span className="text-[10px] text-muted-foreground truncate">Довідник аварійних телефонів Харкова</span>
+                          <span className="text-xs font-semibold text-foreground group-hover:text-amber-700 transition-colors">{t.utilitiesTitle}</span>
+                          <span className="text-[11px] text-muted-foreground truncate">{t.utilitiesDesc}</span>
                         </div>
                       </Link>
                     </motion.div>
@@ -362,7 +470,7 @@ const Navbar = () => {
             aria-current={activeNavId === 'about' ? 'page' : undefined}
             className={getDesktopNavClass(activeNavId === 'about')}
           >
-            Про нас
+            {t.about}
           </Link>
 
           <Link
@@ -372,10 +480,10 @@ const Navbar = () => {
             aria-current={activeNavId === 'agents' ? 'page' : undefined}
             className={getDesktopNavClass(activeNavId === 'agents')}
           >
-            Агенти
+            {t.agents}
           </Link>
 
-          {/* Відгуки ▾ Dropdown */}
+          {/* Reviews Dropdown */}
           <div className="relative" ref={reviewsRef}>
             <button
               ref={setTabRef('reviews')}
@@ -385,7 +493,7 @@ const Navbar = () => {
               aria-haspopup="true"
               className={getDesktopNavClass(activeNavId === 'reviews', true)}
             >
-              <span>Відгуки</span>
+              <span>{t.reviews}</span>
               <ChevronDown className={cn('w-3.5 h-3.5 transition-transform duration-200', isReviewsOpen && 'rotate-180')} />
             </button>
 
@@ -400,7 +508,7 @@ const Navbar = () => {
                       className="w-[296px] bg-white rounded-2xl shadow-[0_16px_40px_rgba(15,23,42,0.14)] border border-border/70 overflow-hidden flex flex-col"
                     >
                       <div className="px-4 py-2.5 border-b border-border/40 bg-muted/20 shrink-0">
-                        <p className="text-[10px] tracking-widest uppercase font-semibold text-muted-foreground font-inter">Відгуки Google Maps за філіями</p>
+                        <p className="text-[11px] tracking-widest uppercase font-semibold text-muted-foreground font-inter">{t.reviewsHeading}</p>
                       </div>
                       <div className="max-h-[280px] overflow-y-auto px-2 py-1.5 mr-1 my-1 space-y-0.5 custom-scrollbar">
                         {OFFICES.map((office) => (
@@ -410,7 +518,7 @@ const Navbar = () => {
                             target="_blank"
                             rel="noopener noreferrer"
                             tabIndex={0}
-                            aria-label={`Відгуки філії ${office.name}`}
+                            aria-label={`${t.reviewBranchAria} ${office.name}`}
                             className="flex flex-col px-3 py-2 hover:bg-muted/70 rounded-xl transition-colors group"
                             onClick={handleCloseAll}
                           >
@@ -432,7 +540,7 @@ const Navbar = () => {
             aria-current={activeNavId === 'vacancies' ? 'page' : undefined}
             className={getDesktopNavClass(activeNavId === 'vacancies')}
           >
-            Вакансії
+            {t.vacancies}
           </Link>
 
           <Link
@@ -442,7 +550,7 @@ const Navbar = () => {
             aria-current={activeNavId === 'contact' ? 'page' : undefined}
             className={getDesktopNavClass(activeNavId === 'contact')}
           >
-            Контакти
+            {t.contacts}
           </Link>
         </nav>
 
@@ -452,16 +560,17 @@ const Navbar = () => {
           <Link
             to="/favorites"
             onClick={handleCloseAll}
-            aria-label={`Збережені об'єкти (${favoritesCount})`}
+            aria-label={`${t.favoritesAria} (${favoritesCount})`}
             className={cn(
-              'relative w-10 h-10 rounded-full flex items-center justify-center transition-colors focus:outline-none shrink-0',
+              'relative w-11 h-11 rounded-full items-center justify-center transition-colors focus:outline-none shrink-0',
+              showMobileHamburger ? 'flex' : 'hidden md:flex',
               location.pathname === '/favorites' ? 'text-gold' : 'text-foreground/60 hover:text-gold'
             )}
           >
             <Heart className={cn('w-5 h-5', location.pathname === '/favorites' && 'fill-gold text-gold')} />
             {favoritesCount > 0 && (
-              <span className="absolute top-1 right-1 w-4 h-4 bg-gold text-white text-[9px] font-bold flex items-center justify-center rounded-full shadow-sm">
-                {favoritesCount}
+              <span className="absolute top-1 right-0.5 min-w-[18px] h-[18px] px-1 bg-gold text-white text-[11px] font-bold flex items-center justify-center rounded-full shadow-sm leading-none">
+                {favoritesCount > 99 ? '99+' : favoritesCount}
               </span>
             )}
           </Link>
@@ -470,59 +579,83 @@ const Navbar = () => {
             to="/kontakty"
             className="hidden lg:block px-5 py-2.5 gradient-gold rounded-full text-xs tracking-wide uppercase font-inter font-semibold hover:opacity-90 transition-opacity text-white shadow-sm shrink-0 whitespace-nowrap"
           >
-            Консультація
+            {t.consultation}
           </Link>
 
-          {/* Accessible Hamburger Toggle */}
+          {/* Accessible Hamburger Toggle (visible on md tablet or property page where bottom bar is absent) */}
           <button
             type="button"
             onClick={handleToggleMobileMenu}
-            aria-label={isMobileMenuOpen ? 'Закрити меню навігації' : 'Відкрити меню навігації'}
+            aria-label={isMobileMenuOpen ? t.closeMenu : t.openMenu}
             aria-expanded={isMobileMenuOpen}
             aria-controls="mobile-navigation"
             tabIndex={0}
-            className="lg:hidden w-10 h-10 rounded-full flex items-center justify-center text-foreground hover:bg-black/5 active:bg-black/10 transition-colors focus:outline-none focus:ring-2 focus:ring-gold/40"
+            className={cn(
+              'w-11 h-11 rounded-full items-center justify-center text-foreground hover:bg-black/5 active:bg-black/10 transition-colors focus:outline-none focus:ring-2 focus:ring-gold/40',
+              showMobileHamburger ? 'flex lg:hidden' : 'hidden md:flex lg:hidden'
+            )}
           >
             {isMobileMenuOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
           </button>
         </div>
       </div>
+      </div>
 
-      {/* Mobile Navigation Drawer rendered via portal so fixed backdrop covers full viewport below header */}
+      {/* Mobile Navigation Drawer rendered via portal so fixed backdrop covers full viewport */}
       {isMobileMenuOpen && typeof document !== 'undefined' && createPortal(
         <>
           <div
             aria-hidden="true"
             onClick={handleCloseAll}
-            className="lg:hidden fixed inset-0 top-16 sm:top-20 z-[65] bg-navy/45"
+            className={cn(
+              'lg:hidden fixed inset-0',
+              showMobileHamburger
+                ? 'top-16 sm:top-20 z-[65] bg-navy/45'
+                : 'z-[71] md:z-[65] md:top-20 bg-navy/50 backdrop-blur-[2px] md:backdrop-blur-none'
+            )}
           />
-          <div
+          <motion.div
             id="mobile-navigation"
-            className="lg:hidden fixed inset-x-0 top-16 sm:top-20 z-[65] bg-white border-t border-border/60 px-4 pt-4 pb-[calc(1.25rem+env(safe-area-inset-bottom))] max-h-[calc(100dvh-4rem)] sm:max-h-[calc(100dvh-5rem)] overflow-y-auto overscroll-contain shadow-2xl"
+            initial={{ opacity: 0, y: showMobileHamburger ? -10 : 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.2, ease: [0.16, 1, 0.3, 1] }}
+            className={cn(
+              'lg:hidden fixed inset-x-0 bg-white border-t overflow-y-auto overscroll-contain',
+              showMobileHamburger
+                ? 'top-16 sm:top-20 z-[65] border-border/60 px-4 pt-4 pb-[calc(1.25rem+env(safe-area-inset-bottom))] max-h-[calc(100dvh-4rem)] sm:max-h-[calc(100dvh-5rem)] shadow-2xl'
+                : 'z-[71] bottom-[calc(60px+env(safe-area-inset-bottom))] rounded-t-3xl border-slate-200/90 px-4 pt-3 pb-4 max-h-[calc(100dvh-60px-env(safe-area-inset-bottom)-4.5rem)] shadow-[0_-16px_44px_rgba(15,23,42,0.22)] md:bottom-auto md:top-20 md:z-[65] md:rounded-none md:border-border/60 md:pt-4 md:pb-6 md:max-h-[calc(100dvh-5rem)] md:shadow-2xl'
+            )}
           >
+          {!showMobileHamburger && (
+            <div className="md:hidden flex justify-center pb-2.5" aria-hidden="true">
+              <span className="w-10 h-1 rounded-full bg-slate-300" />
+            </div>
+          )}
           <nav className="space-y-1">
             <Link
               to="/"
               onClick={handleCloseAll}
               className={cn(
-                'flex items-center gap-3.5 px-4 py-3 rounded-xl text-base font-medium transition-colors',
+                'items-center gap-3.5 px-4 py-3 rounded-xl text-base font-medium transition-colors',
+                showMobileHamburger ? 'flex' : 'hidden md:flex',
                 isHomeActive ? 'bg-navy/10 text-navy font-semibold' : 'text-foreground hover:bg-muted/70 active:bg-muted'
               )}
             >
               <HomeIcon className="w-5 h-5 text-gold shrink-0" />
-              <span>Головна</span>
+              <span>{t.home}</span>
             </Link>
 
             <Link
-              to="/flats"
+              to={catalogRootPath}
               onClick={handleCloseAll}
               className={cn(
-                'flex items-center gap-3.5 px-4 py-3 rounded-xl text-base font-medium transition-colors',
+                'items-center gap-3.5 px-4 py-3 rounded-xl text-base font-medium transition-colors',
+                showMobileHamburger ? 'flex' : 'hidden md:flex',
                 isCatalogActive ? 'bg-navy/10 text-navy font-semibold' : 'text-foreground hover:bg-muted/70 active:bg-muted'
               )}
             >
               <Building2 className="w-5 h-5 text-gold shrink-0" />
-              <span>Каталог нерухомості</span>
+              <span>{t.catalogFull}</span>
             </Link>
 
             {/* Mobile "Послуги" Accordion */}
@@ -537,7 +670,7 @@ const Navbar = () => {
                 )}
               >
                 <Layers className="w-5 h-5 text-gold shrink-0" />
-                <span>Послуги</span>
+                <span>{t.services}</span>
                 <ChevronDown className={cn('w-4 h-4 ml-auto transition-transform duration-200', isMobileServicesOpen && 'rotate-180')} />
               </button>
 
@@ -552,8 +685,8 @@ const Navbar = () => {
                       <HomeIcon className="w-3.5 h-3.5" />
                     </div>
                     <div className="flex flex-col">
-                      <span className="font-semibold text-xs text-foreground">єОселя</span>
-                      <span className="text-[10px] text-muted-foreground">Пільгова іпотека від 3% та 7%</span>
+                      <span className="font-semibold text-xs text-foreground">{t.eoseliaTitle}</span>
+                      <span className="text-[11px] text-muted-foreground">{t.eoseliaDesc}</span>
                     </div>
                   </Link>
 
@@ -562,12 +695,12 @@ const Navbar = () => {
                     onClick={handleCloseAll}
                     className="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium text-foreground hover:bg-muted/70 transition-colors"
                   >
-                    <div className="w-7 h-7 rounded-lg bg-emerald-500/15 text-emerald-600 flex items-center justify-center shrink-0">
+                    <div className="w-7 h-7 rounded-lg bg-emerald-500/15 text-emerald-700 flex items-center justify-center shrink-0">
                       <Hammer className="w-3.5 h-3.5" />
                     </div>
                     <div className="flex flex-col">
-                      <span className="font-semibold text-xs text-foreground">єВідновлення</span>
-                      <span className="text-[10px] text-muted-foreground">Купівля житла за сертифікатом Дія</span>
+                      <span className="font-semibold text-xs text-foreground">{t.evidnovlennyaTitle}</span>
+                      <span className="text-[11px] text-muted-foreground">{t.evidnovlennyaDesc}</span>
                     </div>
                   </Link>
 
@@ -576,12 +709,12 @@ const Navbar = () => {
                     onClick={handleCloseAll}
                     className="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium text-foreground hover:bg-muted/70 transition-colors"
                   >
-                    <div className="w-7 h-7 rounded-lg bg-amber-500/15 text-amber-600 flex items-center justify-center shrink-0">
+                    <div className="w-7 h-7 rounded-lg bg-amber-500/15 text-amber-700 flex items-center justify-center shrink-0">
                       <LifeBuoy className="w-3.5 h-3.5" />
                     </div>
                     <div className="flex flex-col">
-                      <span className="font-semibold text-xs text-foreground">Комунальні служби</span>
-                      <span className="text-[10px] text-muted-foreground">Довідник аварійних телефонів</span>
+                      <span className="font-semibold text-xs text-foreground">{t.utilitiesTitle}</span>
+                      <span className="text-[11px] text-muted-foreground">{t.utilitiesShortDesc}</span>
                     </div>
                   </Link>
                 </div>
@@ -597,7 +730,7 @@ const Navbar = () => {
               )}
             >
               <Info className="w-5 h-5 text-gold shrink-0" />
-              <span>Про нас</span>
+              <span>{t.about}</span>
             </Link>
 
             <Link
@@ -609,10 +742,10 @@ const Navbar = () => {
               )}
             >
               <Users className="w-5 h-5 text-gold shrink-0" />
-              <span>Агенти</span>
+              <span>{t.agents}</span>
             </Link>
 
-            {/* Mobile "Відгуки за філіями" Accordion */}
+            {/* Mobile Reviews Accordion */}
             <div className="flex flex-col pt-1">
               <button
                 type="button"
@@ -624,7 +757,7 @@ const Navbar = () => {
                 )}
               >
                 <MessageSquare className="w-5 h-5 text-gold shrink-0" />
-                <span>Відгуки за філіями</span>
+                <span>{t.reviewsByBranch}</span>
                 <ChevronDown className={cn('w-4 h-4 ml-auto transition-transform duration-200', isMobileReviewsOpen && 'rotate-180')} />
               </button>
 
@@ -640,7 +773,7 @@ const Navbar = () => {
                       className="block py-1.5 px-2 rounded-lg text-xs text-muted-foreground hover:text-foreground"
                     >
                       <div className="font-semibold text-foreground text-[12px]">{office.name}</div>
-                      <div className="text-[10px] text-muted-foreground truncate">{office.shortAddress}</div>
+                      <div className="text-[11px] text-muted-foreground truncate">{office.shortAddress}</div>
                     </a>
                   ))}
                 </div>
@@ -656,7 +789,7 @@ const Navbar = () => {
               )}
             >
               <Briefcase className="w-5 h-5 text-gold shrink-0" />
-              <span>Вакансії</span>
+              <span>{t.vacancies}</span>
             </Link>
 
             <Link
@@ -668,14 +801,18 @@ const Navbar = () => {
               )}
             >
               <PhoneCall className="w-5 h-5 text-gold shrink-0" />
-              <span>Контакти</span>
+              <span>{t.contacts}</span>
+              <span className="ml-auto px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-600 text-[11px] font-semibold">
+                {OFFICES.length} філій
+              </span>
             </Link>
 
             <Link
               to="/favorites"
               onClick={handleCloseAll}
               className={cn(
-                'flex items-center gap-3.5 px-4 py-3 rounded-xl text-base font-medium transition-colors',
+                'items-center gap-3.5 px-4 py-3 rounded-xl text-base font-medium transition-colors',
+                showMobileHamburger ? 'flex' : 'hidden md:flex',
                 location.pathname === '/favorites' ? 'bg-navy/10 text-navy font-semibold' : 'text-foreground hover:bg-muted/70 active:bg-muted'
               )}
             >
@@ -684,31 +821,16 @@ const Navbar = () => {
             </Link>
           </nav>
 
-          {/* Direct link to 13 branches */}
-          <div className="flex flex-col gap-1 mt-5 pt-4 border-t border-border/60">
+          <div className="mt-3 pt-3 border-t border-border/60">
             <Link
               to="/kontakty"
               onClick={handleCloseAll}
-              className="flex items-center justify-between px-4 py-3 rounded-2xl bg-muted/70 hover:bg-muted text-sm font-semibold text-foreground transition-colors group"
+              className="w-full min-h-[44px] flex items-center justify-center px-4 py-2.5 gradient-gold rounded-xl text-xs tracking-wide uppercase font-semibold text-white shadow-sm"
             >
-              <div className="flex items-center gap-2.5">
-                <Building2 className="w-4 h-4 text-gold shrink-0" />
-                <span>13 філій у Харкові</span>
-              </div>
-              <span className="text-xs text-gold flex items-center gap-1 group-hover:translate-x-0.5 transition-transform">
-                Адреси <ArrowRight className="w-3.5 h-3.5" />
-              </span>
+              Замовити консультацію
             </Link>
           </div>
-
-          <Link
-            to="/kontakty"
-            onClick={handleCloseAll}
-            className="block mt-5 mb-2 px-5 py-3.5 gradient-gold rounded-2xl text-xs tracking-wide uppercase font-semibold text-center text-white shadow-sm"
-          >
-            Замовити консультацію
-          </Link>
-        </div>
+        </motion.div>
         </>,
         document.body
       )}

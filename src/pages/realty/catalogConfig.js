@@ -86,12 +86,21 @@ const WHOLE_HOUSE_EXCLUDED_KEYWORDS = ['1/2', '1/3', 'часть', 'частин
 
 const includesAny = (text, keywords) => keywords.some((keyword) => text.includes(keyword))
 
+// Flat keyword list for the server lite catalog: it precomputes which keywords appear in the full description
+export const SUBTYPE_MATCH_KEYWORDS = Array.from(
+  new Set([
+    ...Object.values(KEYWORDS_BY_SUBTYPE).flat(),
+    ...SEPARATE_BATHROOM_KEYWORDS,
+    ...WHOLE_HOUSE_EXCLUDED_KEYWORDS,
+  ])
+)
+
 export const checkSubTypeMatch = (property, subType) => {
   if (subType in ROOMS_BY_SUBTYPE) return property.rooms === ROOMS_BY_SUBTYPE[subType]
   if (subType === 'rooms_5+') return property.rooms >= 5
   if (subType === 'premises') return property.type === 'commercial'
 
-  const text = `${property.title || ''} ${property.description || ''}`.toLowerCase()
+  const text = `${property.title || ''} ${property.description || ''} | ${property.kw || ''}`.toLowerCase()
 
   if (subType === 'gostinka_su') {
     return includesAny(text, KEYWORDS_BY_SUBTYPE.gostinka) && includesAny(text, SEPARATE_BATHROOM_KEYWORDS)

@@ -1,4 +1,31 @@
 User-agent: *
 Allow: /
+Disallow: /api/
+Disallow: /favorites
+
+User-agent: GPTBot
+Allow: /
+Disallow: /api/
+Disallow: /favorites
+
+User-agent: ChatGPT-User
+Allow: /
+Disallow: /api/
+Disallow: /favorites
+
+User-agent: ClaudeBot
+Allow: /
+Disallow: /api/
+Disallow: /favorites
+
+User-agent: PerplexityBot
+Allow: /
+Disallow: /api/
+Disallow: /favorites
+
+User-agent: Google-Extended
+Allow: /
+Disallow: /api/
+Disallow: /favorites
 
 Sitemap: https://kharkov-realter.com.ua/sitemap.xml

@@ -30,8 +30,9 @@ const createPropertyPinIcon = () =>
   })
 
 const PropertyLocationMap = ({ property }) => {
-  const [locationState, setLocationState] = useState({ coords: null, isExact: false })
+  const [locationState, setLocationState] = useState({ coords: null, precision: 'fallback' })
   const pinIcon = useMemo(() => createPropertyPinIcon(), [])
+  const safeBuilding = property?.type === 'house' ? '' : (property?.building || '')
 
   useEffect(() => {
     if (!property) return
@@ -40,11 +41,11 @@ const PropertyLocationMap = ({ property }) => {
     const resolveCoords = async () => {
       try {
         const geoIndex = await getGeoIndex()
-        const exactCoords = geoIndex.findCoords(property.street, property.building)
+        const resolved = geoIndex.findLocation(property.street, safeBuilding)
         if (isCancelled) return
 
-        if (exactCoords) {
-          setLocationState({ coords: exactCoords, isExact: true })
+        if (resolved && resolved.coords) {
+          setLocationState({ coords: resolved.coords, precision: resolved.precision })
           return
         }
       } catch {
@@ -54,7 +55,7 @@ const PropertyLocationMap = ({ property }) => {
       if (isCancelled) return
       setLocationState({
         coords: getFallbackCoords(property.region, 0),
-        isExact: false,
+        precision: 'fallback',
       })
     }
 
@@ -63,17 +64,17 @@ const PropertyLocationMap = ({ property }) => {
     return () => {
       isCancelled = true
     }
-  }, [property])
+  }, [property, safeBuilding])
 
   if (!property) return null
 
-  const { coords, isExact } = locationState
-  const zoom = isExact ? 16 : 14
+  const { coords, precision } = locationState
+  const zoom = precision === 'building' ? 16 : precision === 'street' ? 15 : 14
 
   const streetPart = property.street
-    ? (property.building ? `${property.street}, ${property.building}` : property.street)
+    ? (safeBuilding ? `${property.street}, ${safeBuilding}` : property.street)
     : ''
-  const addressText = [property.region, streetPart].filter(Boolean).join(', ') || property.location || 'Харків'
+  const addressText = [property.region, streetPart].filter(Boolean).join(', ') || 'Харків'
   const googleMapsUrl = coords
     ? `https://www.google.com/maps/search/?api=1&query=${coords[0]},${coords[1]}`
     : `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`Харків ${addressText}`)}`
@@ -127,7 +128,7 @@ const PropertyLocationMap = ({ property }) => {
               url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
             />
             <Marker position={coords} icon={pinIcon} />
-            {!isExact && (
+            {precision === 'fallback' && (
               <Circle
                 center={coords}
                 radius={350}

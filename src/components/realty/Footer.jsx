@@ -6,10 +6,12 @@ import { Phone, Mail, MapPin, Clock, Instagram, Facebook, Send as Telegram, Bot,
 import { OFFICES, MAIN_PHONE, GENERAL_EMAIL } from '@/data/offices'
 import { getPhoneLink } from '@/lib/phones'
 import { useSeasonalAssets } from '@/lib/season'
+import { UI_TEXT } from '@/lib/i18n'
 
 const ROTATION_INTERVAL_MS = 6000
 
 const Footer = () => {
+  const t = UI_TEXT.uk.footer
   const { logo } = useSeasonalAssets()
   const [isPrivacyOpen, setIsPrivacyOpen] = useState(false)
   const [activeOfficeIndex, setActiveOfficeIndex] = useState(0)
@@ -69,7 +71,7 @@ const Footer = () => {
   }
 
   return (
-    <footer className="bg-card border-t border-border">
+    <footer data-nosnippet="" data-analytics-place="footer" className="bg-card border-t border-border pb-[calc(4.25rem+env(safe-area-inset-bottom))] md:pb-0">
       <div className="max-w-7xl mx-auto px-6 py-16">
         <div className="grid grid-cols-1 md:grid-cols-4 gap-10">
           {/* Brand */}
@@ -78,17 +80,17 @@ const Footer = () => {
               <img
                 src={logo}
                 alt=""
-                width={160}
-                height={160}
+                width={512}
+                height={512}
                 className="h-16 w-16 object-contain transition-transform duration-500 group-hover:scale-105"
               />
               <div>
                 <p className="font-cormorant font-bold text-xl leading-none tracking-widest text-foreground">ХАРКІВ</p>
-                <p className="text-[9px] tracking-[0.3em] text-gold uppercase mt-1 font-semibold">РІЕЛТЕР</p>
+                <p className="text-[11px] tracking-[0.22em] text-gold uppercase mt-1 font-semibold">РІЕЛТЕР</p>
               </div>
             </Link>
             <p className="text-muted-foreground text-sm leading-relaxed font-inter">
-              Нерухомість у Харкові та Харківській області. Надійно, перевірено та безпечно з 1996 року.
+              {t.tagline}
             </p>
             <div className="flex gap-3 mt-6">
               <a
@@ -96,7 +98,7 @@ const Footer = () => {
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label="Instagram Харків Ріелтер"
-                className="w-9 h-9 border border-pink-200/80 bg-pink-50/70 text-[#E1306C] hover:bg-gradient-to-tr hover:from-[#f09433] hover:via-[#dc2743] hover:to-[#bc1888] hover:text-white hover:border-transparent flex items-center justify-center transition-all rounded-lg"
+                className="w-11 h-11 border border-pink-200/80 bg-pink-50/70 text-[#E1306C] hover:bg-gradient-to-tr hover:from-[#f09433] hover:via-[#dc2743] hover:to-[#bc1888] hover:text-white hover:border-transparent flex items-center justify-center transition-all rounded-lg"
               >
                 <Instagram className="w-4 h-4" />
               </a>
@@ -105,7 +107,7 @@ const Footer = () => {
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label="Facebook Харків Ріелтер"
-                className="w-9 h-9 border border-blue-200/80 bg-blue-50/70 text-[#1877F2] hover:bg-[#1877F2] hover:text-white hover:border-transparent flex items-center justify-center transition-all rounded-lg"
+                className="w-11 h-11 border border-blue-200/80 bg-blue-50/70 text-[#1877F2] hover:bg-[#1877F2] hover:text-white hover:border-transparent flex items-center justify-center transition-all rounded-lg"
               >
                 <Facebook className="w-4 h-4" />
               </a>
@@ -114,7 +116,7 @@ const Footer = () => {
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label="Telegram канал Харків Ріелтер"
-                className="w-9 h-9 border border-sky-200/80 bg-sky-50/70 text-[#0088cc] hover:bg-[#0088cc] hover:text-white hover:border-transparent flex items-center justify-center transition-all rounded-lg"
+                className="w-11 h-11 border border-sky-200/80 bg-sky-50/70 text-[#0088cc] hover:bg-[#0088cc] hover:text-white hover:border-transparent flex items-center justify-center transition-all rounded-lg"
               >
                 <Telegram className="w-4 h-4" />
               </a>
@@ -123,7 +125,7 @@ const Footer = () => {
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label="Telegram бот Харків Ріелтер"
-                className="w-9 h-9 border border-amber-200/80 bg-amber-50/70 text-amber-600 hover:bg-amber-500 hover:text-white hover:border-transparent flex items-center justify-center transition-all rounded-lg"
+                className="w-11 h-11 border border-amber-200/80 bg-amber-50/70 text-amber-700 hover:bg-amber-600 hover:text-white hover:border-transparent flex items-center justify-center transition-all rounded-lg"
               >
                 <Bot className="w-4 h-4" />
               </a>
@@ -132,22 +134,21 @@ const Footer = () => {
 
           {/* Navigation */}
           <div>
-            <p className="text-xs tracking-[0.2em] uppercase text-gold mb-5 font-inter font-semibold">Навігація</p>
+            <p className="text-xs tracking-[0.2em] uppercase text-gold mb-5 font-inter font-semibold">{t.navTitle}</p>
             <ul className="space-y-3 font-inter">
               {[
-                { to: '/', label: 'Головна' },
-                { to: '/flats', label: 'Каталог нерухомості', state: { catalogPreset: { reset: true, deal: 'sale' } } },
-                { to: '/flats', label: 'Оренда квартир', state: { catalogPreset: { reset: true, deal: 'rent' } } },
-                { to: '/agents', label: 'Експерти' },
-                { to: '/o-korporatcii', label: 'Про нас' },
-                { to: '/kontakty', label: 'Контакти' },
-                { to: '/vakansii', label: 'Вакансії' },
-                { to: '/utilities', label: 'Комунальні служби' },
+                { to: '/', label: t.navHome },
+                { to: '/flats', label: t.navCatalog },
+                { to: '/orenda-kvartyr', label: t.navRent },
+                { to: '/agents', label: t.navAgents },
+                { to: '/o-korporatcii', label: t.navAbout },
+                { to: '/kontakty', label: t.navContacts },
+                { to: '/vakansii', label: t.navVacancies },
+                { to: '/utilities', label: t.navUtilities },
               ].map((item) => (
                 <li key={item.label}>
                   <Link
                     to={item.to}
-                    state={item.state}
                     className="text-sm text-muted-foreground hover:text-foreground transition-colors font-medium"
                   >
                     {item.label}
@@ -159,27 +160,27 @@ const Footer = () => {
 
           {/* Services */}
           <div>
-            <p className="text-xs tracking-[0.2em] uppercase text-gold mb-5 font-inter font-semibold">Послуги</p>
+            <p className="text-xs tracking-[0.2em] uppercase text-gold mb-5 font-inter font-semibold">{t.servicesTitle}</p>
             <ul className="space-y-3 text-sm text-muted-foreground font-inter">
               <li>
-                <Link to="/flats" state={{ catalogPreset: { reset: true, deal: 'sale' } }} className="hover:text-foreground transition-colors">Купівля та продаж квартир</Link>
+                <Link to="/flats" className="hover:text-foreground transition-colors">{t.svcFlats}</Link>
               </li>
               <li>
-                <Link to="/houses" state={{ catalogPreset: { reset: true, deal: 'sale' } }} className="hover:text-foreground transition-colors">Будинки та земельні ділянки</Link>
+                <Link to="/houses" className="hover:text-foreground transition-colors">{t.svcHouses}</Link>
               </li>
               <li>
-                <Link to="/realtys" state={{ catalogPreset: { reset: true, deal: 'sale' } }} className="hover:text-foreground transition-colors">Комерційна нерухомість</Link>
+                <Link to="/realtys" className="hover:text-foreground transition-colors">{t.svcComm}</Link>
               </li>
               <li>
-                <Link to="/flats" state={{ catalogPreset: { reset: true, deal: 'rent' } }} className="hover:text-foreground transition-colors">Оренда нерухомості</Link>
+                <Link to="/orenda-kvartyr" className="hover:text-foreground transition-colors">{t.svcRent}</Link>
               </li>
               <li>
-                <Link to="/evidnovlennya" className="hover:text-foreground transition-colors">Житловий сертифікат єВідновлення</Link>
+                <Link to="/evidnovlennya" className="hover:text-foreground transition-colors">{t.svcErecovery}</Link>
               </li>
               <li>
-                <Link to="/eoselia" className="hover:text-foreground transition-colors">Державна іпотека єОселя</Link>
+                <Link to="/eoselia" className="hover:text-foreground transition-colors">{t.svcEoselia}</Link>
               </li>
-              <li>Експертна оцінка та юридичний супровід</li>
+              <li>{t.svcLegal}</li>
             </ul>
           </div>
 
@@ -190,7 +191,7 @@ const Footer = () => {
             onFocus={handleContactsFocus}
             onBlur={handleContactsBlur}
           >
-            <p className="text-xs tracking-[0.2em] uppercase text-gold mb-5 font-inter font-semibold">Контакти</p>
+            <p className="text-xs tracking-[0.2em] uppercase text-gold mb-5 font-inter font-semibold">{t.contactsTitle}</p>
             <div className="space-y-3 text-sm text-muted-foreground font-inter">
               <div className="min-h-[104px]">
                 <AnimatePresence mode="wait" initial={false}>
@@ -242,16 +243,16 @@ const Footer = () => {
                 </li>
                 <li className="flex items-center gap-2.5">
                   <Clock className="w-4 h-4 text-gold shrink-0" />
-                  <span>Пн–Пт: 10:00 – 18:00</span>
+                  <span>{t.hours}</span>
                 </li>
                 <li className="pt-1">
                   <Link
                     to="/kontakty"
                     tabIndex={0}
-                    aria-label="Переглянути всі 13 відділень та телефони"
+                    aria-label={t.allOffices}
                     className="inline-flex items-center gap-2 text-xs font-semibold text-gold hover:text-foreground transition-colors group"
                   >
-                    <span>Всі 13 відділень та телефони</span>
+                    <span>{t.allOffices}</span>
                     <ArrowRight className="w-3.5 h-3.5 transition-transform group-hover:translate-x-0.5" />
                   </Link>
                 </li>
@@ -262,32 +263,46 @@ const Footer = () => {
 
         <div className="mt-12 pt-8 border-t border-border flex flex-col lg:flex-row items-center justify-between gap-8">
           <div className="flex flex-col sm:flex-row items-center gap-4 text-xs text-muted-foreground text-center lg:text-left shrink-0 font-inter">
-            <p>© 1996–{new Date().getFullYear()} Корпорація «Харків Ріелтер». Всі права захищені.</p>
+            <p>© 1996–{new Date().getFullYear()} {t.copyright}</p>
             <span className="hidden sm:inline opacity-40">•</span>
             <button
               type="button"
               onClick={() => setIsPrivacyOpen(true)}
               className="hover:text-foreground transition-colors underline underline-offset-4"
             >
-              Політика конфіденційності
+              {t.privacy}
             </button>
           </div>
 
           {/* Partner logos */}
           <div className="flex flex-wrap items-center justify-center lg:justify-start gap-3 lg:gap-4">
             {[
-              { src: '/images/partners/rieltor.svg', alt: 'РІЕЛТОР.ua Партнер', h: 'h-6', width: 80, height: 24 },
+              { src: '/images/partners/rieltor.svg', alt: 'РІЕЛТОР.ua Партнер', h: 'h-6', width: 80, height: 24, href: 'https://0669095104.rieltor.ua/' },
               { src: '/images/partners/lun.svg', alt: 'ЛУН Партнер', h: 'h-5', width: 51, height: 20 },
               { src: '/images/partners/flatfy.svg', alt: 'Flatfy Партнер', h: 'h-5', width: 49, height: 20 },
               { src: '/images/partners/olx.svg', alt: 'OLX Партнер', h: 'h-5', width: 35, height: 20 },
-              { src: '/images/partners/dimria.svg', alt: 'dim RIA Партнер', h: 'h-6', width: 79, height: 24 },
-            ].map((logo, i) => (
-              <div
-                key={i}
-                className="bg-navy rounded-xl px-5 py-2.5 flex items-center justify-center opacity-90 hover:opacity-100 transition-all duration-300 hover:shadow-md hover:-translate-y-0.5"
-              >
-                <img src={logo.src} alt={logo.alt} width={logo.width} height={logo.height} className={`${logo.h} w-auto object-contain`} />
-              </div>
+              { src: '/images/partners/dimria.svg', alt: 'dim RIA Партнер', h: 'h-6', width: 79, height: 24, href: 'https://dom.ria.com/uk/agency-48804.html' },
+            ].map((partnerLogo, i) => (
+              partnerLogo.href ? (
+                <a
+                  key={i}
+                  href={partnerLogo.href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  tabIndex={0}
+                  aria-label={partnerLogo.alt}
+                  className="bg-navy rounded-xl px-5 py-2.5 flex items-center justify-center opacity-90 hover:opacity-100 transition-all duration-300 hover:shadow-md hover:-translate-y-0.5"
+                >
+                  <img src={partnerLogo.src} alt={partnerLogo.alt} width={partnerLogo.width} height={partnerLogo.height} className={`${partnerLogo.h} w-auto object-contain`} />
+                </a>
+              ) : (
+                <div
+                  key={i}
+                  className="bg-navy rounded-xl px-5 py-2.5 flex items-center justify-center opacity-90 hover:opacity-100 transition-all duration-300 hover:shadow-md hover:-translate-y-0.5"
+                >
+                  <img src={partnerLogo.src} alt={partnerLogo.alt} width={partnerLogo.width} height={partnerLogo.height} className={`${partnerLogo.h} w-auto object-contain`} />
+                </div>
+              )
             ))}
           </div>
         </div>
@@ -310,13 +325,13 @@ const Footer = () => {
               type="button"
               onClick={handleClosePrivacy}
               aria-label="Закрити вікно"
-              className="absolute top-4 right-4 z-30 w-9 h-9 rounded-full bg-muted hover:bg-muted/80 text-foreground flex items-center justify-center cursor-pointer transition-colors"
+              className="absolute top-4 right-4 z-30 w-11 h-11 rounded-full bg-muted hover:bg-muted/80 text-foreground flex items-center justify-center cursor-pointer transition-colors"
             >
               <X className="w-5 h-5" />
             </button>
 
             <div className="mb-4 pr-11">
-              <p className="text-[10px] tracking-widest uppercase text-gold font-inter font-semibold mb-1">Юридична інформація</p>
+              <p className="text-[11px] tracking-widest uppercase text-gold font-inter font-semibold mb-1">Юридична інформація</p>
               <h3 className="font-cormorant font-bold text-2xl sm:text-3xl text-foreground">Політика конфіденційності</h3>
             </div>
 

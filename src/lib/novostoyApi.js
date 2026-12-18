@@ -79,41 +79,51 @@ const buildPriceRanges = (edges) => {
   }))
 }
 
-// Splits an overfull range at the median price of the returned sample
+const round2 = (n) => Math.round(n * 100) / 100
+
+// Splits an overfull range while strictly preserving outer bounds [min .. max] so no price tail is ever dropped
 const splitRange = ({ min, max }, items) => {
+  if (min >= max) {
+    return [{ min, max }]
+  }
+
   const prices = items
     .map((item) => Number(item.price))
     .filter((p) => p >= min && p <= max)
     .sort((a, b) => a - b)
 
-  const minP = prices[0] ?? min
-  const maxP = prices[prices.length - 1] ?? max
+  const maxLow = round2(max - PRICE_STEP)
+  let split = null
 
-  if (minP >= maxP) {
-    return [{ min: minP, max: maxP }]
+  if (prices.length > 0) {
+    const median = prices[Math.floor(prices.length / 2)]
+    if (median >= min && median < max) {
+      split = median
+    } else if (median >= max) {
+      const firstPrice = prices[0]
+      if (firstPrice > min && firstPrice < max) {
+        split = round2(firstPrice - PRICE_STEP)
+      } else {
+        split = maxLow
+      }
+    }
   }
 
-  const median = prices[Math.floor(prices.length / 2)]
-  if (median <= minP) {
-    return [
-      { min: minP, max: minP },
-      { min: minP + PRICE_STEP, max: maxP },
-    ]
+  if (split === null || split < min || split >= max) {
+    split = Math.floor(((min + max) / 2) * 100) / 100
   }
-  if (median >= maxP) {
-    return [
-      { min: minP, max: maxP - PRICE_STEP },
-      { min: maxP, max: maxP },
-    ]
-  }
+  split = Math.max(min, Math.min(maxLow, split))
+
+  const nextMin = Math.min(max, round2(split + PRICE_STEP))
+
   return [
-    { min: minP, max: median },
-    { min: median + PRICE_STEP, max: maxP },
+    { min, max: split },
+    { min: nextMin, max },
   ]
 }
 
 const ROOM_SUBFILTERS = [
-  { rooms: '1' }, { rooms: '2' }, { rooms: '3' }, { rooms: '4' }, { rooms: '5' },
+  { rooms: '0' }, { rooms: '1' }, { rooms: '2' }, { rooms: '3' }, { rooms: '4' }, { rooms: '5' }, { rooms: '6' },
   { parent_id: '4' }, { parent_id: '6' }
 ]
 
@@ -193,6 +203,12 @@ export const getAllObjects = async (filters = {}) => {
 // parent_id: "2" = Квартиры, "4" = Коммерческая, "6" = Дома
 const PARENT_TYPE = { '2': 'apartment', '4': 'commercial', '6': 'house' }
 
+const getVisibleBuilding = (obj) => {
+  const type = PARENT_TYPE[obj.parent_id] || 'apartment'
+  if (type === 'house') return ''
+  return obj.building ? String(obj.building).trim() : ''
+}
+
 const buildTitle = (obj) => {
   const type = PARENT_TYPE[obj.parent_id] || 'apartment'
   let label = 'Об\'єкт'
@@ -206,19 +222,22 @@ const buildTitle = (obj) => {
   }
 
   const street = obj.street || ''
-  const building = obj.building ? `, ${obj.building}` : ''
+  const visibleBuilding = getVisibleBuilding(obj)
+  const building = visibleBuilding ? `, ${visibleBuilding}` : ''
   const region = obj.region ? ` (${obj.region})` : ''
   return `${label}, ${street}${building}${region}`.replace(/^, /, '')
 }
 
 const buildLocation = (obj) => {
-  return [obj.region, obj.mregion, obj.street, obj.building].filter(Boolean).join(', ')
+  const visibleBuilding = getVisibleBuilding(obj)
+  return [obj.region, obj.mregion, obj.street, visibleBuilding].filter(Boolean).join(', ')
 }
 
 const buildGeoAddress = (obj) => {
+  const visibleBuilding = getVisibleBuilding(obj)
   const parts = []
   if (obj.street) parts.push(obj.street)
-  if (obj.building) parts.push(obj.building)
+  if (visibleBuilding) parts.push(visibleBuilding)
   parts.push('Харків', 'Україна')
   return parts.join(', ')
 }
@@ -248,10 +267,10 @@ export const mapObject = (obj) => ({
   region: obj.region || '',
   mregion: obj.mregion || '',
   street: obj.street || '',
-  building: obj.building || '',
-  flat: obj.flat || '',
-  source_url: obj.url || null,
-  views: Number(obj.views) || 0,
+  building: getVisibleBuilding(obj),
+  flat: '',
+  source_url: null,
+  views: 0,
   date_edit: Number(obj.date_edit) || 0,
   eoselia: obj.eoselia === '1' || obj.eoselia === true,
   erecovery: obj.erecovery === '1' || obj.erecovery === true,

@@ -7,10 +7,8 @@ import {
   ChevronDown,
   ChevronLeft,
   ChevronRight,
-  Flame,
   ShieldCheck,
   Percent,
-  Sparkles,
   Award,
   Users,
   Home as HomeIcon,
@@ -26,36 +24,69 @@ import {
   Hash,
   Phone
 } from 'lucide-react'
-import PropertyCard from '@/components/realty/PropertyCard'
+import PropertyCard, { PropertyCardSkeleton } from '@/components/realty/PropertyCard'
+import GlassBanner from '@/components/realty/GlassBanner'
 import MobileSearchModal from '@/components/realty/home/MobileSearchModal'
 import { getObjects, mapObject } from '@/lib/novostoyApi'
 import { fetchFullCatalog, readSnapshot, waitForInteractiveOrIdle } from '@/lib/useCatalogObjects'
 import { METRO_LINES, DISTRICTS } from '@/data/geoFilters'
 import SeoMeta from '@/components/seo/SeoMeta'
-import JsonLd, { generateRealEstateAgentSchema } from '@/components/seo/JsonLd'
 import { useSwipe } from '@/lib/useSwipe'
 import { cn } from '@/lib/utils'
+import { trackCategorySelect, trackSearchFilter } from '@/lib/analytics'
 import { useSeasonalAssets } from '@/lib/season'
 import { parseSearchIntent } from '@/lib/searchQuery'
 
 const HOME_FEATURED_KEY = 'home_featured_state'
+const SHOWCASE_LIMIT = 12
+const GOOD_REPAIR_STATES = new Set(['2', '3', '4'])
+const RAW_STATES = new Set(['5', '6', '7', '8', '9'])
+
+// Lite catalog items keep one photo plus images_count; full objects keep the whole gallery
+const getImageCount = (p) => p.images_count ?? p.images?.length ?? 0
+
+const scoreShowcaseItem = (p) => {
+  const st = String(p.state || '')
+  let score = 0
+  if (st === '3') score += 600
+  else if (st === '4') score += 480
+  else if (st === '2') score += 260
+  else if (RAW_STATES.has(st)) score -= 900
+
+  score += Math.min(getImageCount(p), 12) * 35
+  score += (p.area || 0) >= 32 ? 220 : -200
+  if (p.eoselia) score += 180
+  if (p.erecovery) score += 140
+  return score
+}
 
 const FEATURED_CATEGORIES = [
   {
-    id: 'all',
-    label: 'Всі топові',
-    icon: Flame,
+    id: 'renovated',
+    label: 'З ремонтом',
+    icon: HomeIcon,
     catalogUrl: '/flats',
-    preset: { reset: true, deal: 'sale' },
-    filter: () => true
+    preset: { reset: true, deal: 'sale', states: ['3', '4', '2'] },
+    filter: (p) =>
+      GOOD_REPAIR_STATES.has(String(p.state || '')) &&
+      (p.area || 0) >= 30 &&
+      getImageCount(p) >= 4,
+    fallbackFilter: (p) =>
+      !RAW_STATES.has(String(p.state || '')) &&
+      (p.area || 0) >= 28 &&
+      getImageCount(p) >= 3,
   },
   {
-    id: 'eoselia',
-    label: 'єОселя 3-7%',
-    icon: ShieldCheck,
+    id: 'budget',
+    label: 'До $30 000',
+    icon: Percent,
     catalogUrl: '/flats',
-    preset: { reset: true, deal: 'sale', eoselia: true },
-    filter: (p) => p.eoselia
+    preset: { reset: true, deal: 'sale', maxPrice: '30000' },
+    filter: (p) =>
+      p.price > 0 &&
+      p.price <= 30000 &&
+      getImageCount(p) >= 3 &&
+      !RAW_STATES.has(String(p.state || '')),
   },
   {
     id: 'erecovery',
@@ -63,24 +94,27 @@ const FEATURED_CATEGORIES = [
     icon: Hammer,
     catalogUrl: '/flats',
     preset: { reset: true, deal: 'sale', erecovery: true },
-    filter: (p) => p.erecovery
+    filter: (p) => Boolean(p.erecovery),
   },
   {
-    id: 'tender',
-    label: 'Можливий торг',
-    icon: Percent,
+    id: 'eoselia',
+    label: 'єОселя 3–7%',
+    icon: ShieldCheck,
     catalogUrl: '/flats',
-    preset: { reset: true, deal: 'sale', tender: true },
-    filter: (p) => p.tender
+    preset: { reset: true, deal: 'sale', eoselia: true },
+    filter: (p) => Boolean(p.eoselia),
   },
   {
     id: 'premium',
-    label: 'Преміум ($50k+)',
-    icon: Sparkles,
+    label: 'Преміум ($55k+)',
+    icon: Award,
     catalogUrl: '/flats',
-    preset: { reset: true, deal: 'sale', minPrice: '50000' },
-    filter: (p) => p.price >= 50000
-  }
+    preset: { reset: true, deal: 'sale', minPrice: '55000' },
+    filter: (p) =>
+      p.price >= 55000 &&
+      (p.area || 0) >= 50 &&
+      !RAW_STATES.has(String(p.state || '')),
+  },
 ]
 
 
@@ -149,14 +183,14 @@ const HomePage = () => {
   }, [queryClient])
 
   const [activeCategory, setActiveCategory] = useState(() => {
-    if (typeof window === 'undefined') return 'all'
+    if (typeof window === 'undefined') return 'renovated'
     try {
       const raw = sessionStorage.getItem(HOME_FEATURED_KEY)
-      if (!raw) return 'all'
+      if (!raw) return 'renovated'
       const parsed = JSON.parse(raw)
-      return FEATURED_CATEGORIES.some((c) => c.id === parsed?.category) ? parsed.category : 'all'
+      return FEATURED_CATEGORIES.some((c) => c.id === parsed?.category) ? parsed.category : 'renovated'
     } catch {
-      return 'all'
+      return 'renovated'
     }
   })
   const [currentSlide, setCurrentSlide] = useState(() => {
@@ -207,10 +241,10 @@ const HomePage = () => {
       try {
         const catalogItems = await fetchFullCatalog('sale')
         const validCatalog = catalogItems.filter(
-          (item) => item.image_url && !item.is_sold && item.price > 0 && item.type === 'apartment'
+          (item) => item.image_url && !item.is_sold && !item.deposit && item.price > 0 && item.type === 'apartment'
         )
         if (validCatalog.length >= 12) {
-          return validCatalog.slice(0, 60)
+          return validCatalog
         }
       } catch {
         // Fallback below
@@ -219,32 +253,16 @@ const HomePage = () => {
       const res = await getObjects({ parent_id: '2', limit: 100 })
       const items = (res.data || []).map(mapObject)
       const validItems = items.filter(
-        (item) => item.images && item.images.length >= 3 && !item.is_sold && item.price > 0
+        (item) => item.images && item.images.length >= 3 && !item.is_sold && !item.deposit && item.price > 0
       )
-      const pool = validItems.length >= 12
+      return validItems.length >= 9
         ? validItems
-        : items.filter((item) => item.images && item.images.length > 0 && !item.is_sold)
-
-      return pool.sort((a, b) => {
-        const scoreA =
-          (a.views || 0) +
-          a.images.length * 150 +
-          (a.eoselia ? 1000 : 0) +
-          (a.erecovery ? 600 : 0) +
-          (a.price >= 30000 ? 500 : 0)
-        const scoreB =
-          (b.views || 0) +
-          b.images.length * 150 +
-          (b.eoselia ? 1000 : 0) +
-          (b.erecovery ? 600 : 0) +
-          (b.price >= 30000 ? 500 : 0)
-        return scoreB - scoreA
-      })
+        : items.filter((item) => item.images && item.images.length > 0 && !item.is_sold && !item.deposit && item.price > 0)
     },
     placeholderData: () => {
       const snap = readSnapshot('sale')
       return Array.isArray(snap)
-        ? snap.filter((item) => item.type === 'apartment' && !item.is_sold && item.price > 0)
+        ? snap.filter((item) => item.type === 'apartment' && item.image_url && !item.is_sold && !item.deposit && item.price > 0)
         : undefined
     },
     staleTime: 5 * 60 * 1000
@@ -254,17 +272,31 @@ const HomePage = () => {
     return FEATURED_CATEGORIES.find((c) => c.id === activeCategory) || FEATURED_CATEGORIES[0]
   }, [activeCategory])
 
+  const matchesByCategory = useMemo(() => {
+    const map = {}
+    FEATURED_CATEGORIES.forEach((cat) => {
+      let list = properties.filter(cat.filter)
+      if (cat.fallbackFilter && list.length < 9) {
+        list = properties.filter(cat.fallbackFilter)
+      }
+      map[cat.id] = list
+    })
+    return map
+  }, [properties])
+
   const categoryCounts = useMemo(() => {
     const counts = {}
     FEATURED_CATEGORIES.forEach((cat) => {
-      counts[cat.id] = properties.filter(cat.filter).length
+      counts[cat.id] = (matchesByCategory[cat.id] || []).length
     })
     return counts
-  }, [properties])
+  }, [matchesByCategory])
 
   const filteredProperties = useMemo(() => {
-    return properties.filter(currentCategoryObj.filter)
-  }, [properties, currentCategoryObj])
+    const list = [...(matchesByCategory[currentCategoryObj.id] || [])]
+    list.sort((a, b) => scoreShowcaseItem(b) - scoreShowcaseItem(a) || (b.date_edit || 0) - (a.date_edit || 0))
+    return list.slice(0, SHOWCASE_LIMIT)
+  }, [matchesByCategory, currentCategoryObj])
 
   const totalPages = Math.max(1, Math.ceil(filteredProperties.length / itemsPerPage))
   const safeCurrentSlide = Math.min(currentSlide, totalPages - 1)
@@ -290,6 +322,12 @@ const HomePage = () => {
   const handleCategoryChange = useCallback((catId) => {
     setActiveCategory(catId)
     setCurrentSlide(0)
+    trackCategorySelect({
+      category: 'apartment',
+      dealType: 'sale',
+      tabName: catId,
+      source: 'home_showcase',
+    })
   }, [])
 
   const handleSlideDotClick = useCallback((pageIdx) => {
@@ -401,6 +439,17 @@ const HomePage = () => {
     setHighlightedIndex(-1)
     if (!val) return
 
+    trackSearchFilter({
+      deal_type: deal,
+      category: 'apartment',
+      district: type === 'district' ? val : 'all',
+      metro: type === 'metro' ? val : 'none',
+      complex: type === 'complex' ? val : 'none',
+      street: type === 'street' ? val : 'none',
+      query: !['district', 'metro', 'complex', 'street'].includes(type) ? val : undefined,
+      source: 'home_hero',
+    })
+
     if (type === 'metro') {
       navigate('/flats', { state: { catalogPreset: { reset: true, deal, metroStations: [val] } } })
       return
@@ -430,6 +479,12 @@ const HomePage = () => {
       navigate('/flats', { state: { catalogPreset: { reset: true, deal } } })
       return
     }
+    trackSearchFilter({
+      deal_type: deal,
+      category: 'apartment',
+      query: trimmed,
+      source: 'home_hero',
+    })
     if (searchIntent.type === 'tag') {
       navigate('/flats', { state: { catalogPreset: { reset: true, deal, q: `#${searchIntent.value}` } } })
       return
@@ -513,38 +568,40 @@ const HomePage = () => {
   return (
     <div>
       <SeoMeta
-        title="Агентство нерухомості Харків Ріелтер | Купити, продати, орендувати житло"
-        description="Купівля, продаж та оренда нерухомості в Харкові. Квартири, будинки, комерційна нерухомість. 30 років на ринку, 13 філій, сертифіковані експерти."
+        title="Харків Ріелтер — Агентство нерухомості у Харкові"
+        description="Купити, продати або орендувати квартиру, будинок чи комерційну нерухомість у Харкові. Перевірена база об'єктів, єОселя, єВідновлення, 13 філій — надійно з 1996 року."
+        url="/"
       />
-      <JsonLd data={generateRealEstateAgentSchema()} />
 
       {/* Hero — cinematic, left-aligned with safe clipping for dropdown */}
-      <section className="relative min-h-[92dvh] sm:min-h-[100dvh] flex items-center bg-navy">
-        {/* Background image & gradient positioned below fixed navbar so top sky & flagpole aren't clipped */}
+      <section className="relative min-h-[calc(100dvh-6.5rem-env(safe-area-inset-bottom))] md:min-h-[calc(100dvh-2.25rem)] flex items-center bg-navy">
+        {/* Background image positioned below fixed navbar so top sky & flagpole aren't clipped */}
         <div className="absolute inset-x-0 top-[68px] sm:top-[76px] bottom-0 overflow-hidden pointer-events-none">
           <picture className="block w-full h-full">
             <source media="(max-width: 767px)" srcSet={heroMobile} type="image/webp" />
             <img
               src={heroDesktop}
               alt="Харків Ріелтер - елітна нерухомість"
-              width={1024}
-              height={572}
+              width={2560}
+              height={1440}
               fetchPriority="high"
               decoding="async"
-              className="w-full h-full object-cover object-[60%_center] sm:object-[center_32%] brightness-110 saturate-[1.15]"
+              className="w-full h-full object-cover object-[60%_center] sm:object-[center_32%]"
             />
           </picture>
-          <div className="hidden sm:block absolute inset-0 bg-gradient-to-r from-navy/70 via-navy/30 to-transparent" />
-          <div className="hidden sm:block absolute inset-0 bg-gradient-to-b from-transparent via-transparent to-navy/70" />
-          <div className="sm:hidden absolute inset-0 bg-gradient-to-b from-navy/35 via-navy/60 to-navy/90" />
+          {/* Localized subtle halo strictly behind the title text — leaves city, snow, trees & flag 100% crisp and uncovered */}
+          <div
+            aria-hidden="true"
+            className="absolute inset-0 bg-[radial-gradient(ellipse_55%_44%_at_26%_44%,rgba(12,26,52,0.36)_0%,rgba(12,26,52,0.10)_58%,transparent_100%)]"
+          />
         </div>
 
-        <div className="relative z-10 w-full max-w-7xl mx-auto px-6 pt-24 pb-20 sm:pt-20 sm:pb-36 text-left">
-          <p className="inline-flex px-4 py-2 rounded-full border border-white/15 bg-navy/40 backdrop-blur-xl text-white text-xs tracking-[0.25em] uppercase font-inter mb-5">
+        <div className="relative z-10 w-full max-w-7xl mx-auto px-5 sm:px-6 pt-20 pb-20 sm:pt-24 sm:pb-28 text-left">
+          <p className="inline-flex px-3.5 sm:px-4 py-1.5 sm:py-2 rounded-full border border-white/25 bg-[#16325B]/75 backdrop-blur-md text-white text-[11px] sm:text-xs tracking-[0.14em] sm:tracking-[0.25em] uppercase font-inter font-medium mb-4 sm:mb-5 shadow-md whitespace-nowrap">
             Корпорація нерухомості · з 1996 року
           </p>
 
-          <h1 className="font-cormorant font-extrabold tracking-tight leading-[1.02] text-5xl sm:text-6xl lg:text-7xl xl:text-8xl mb-7 max-w-4xl drop-shadow-xl [text-shadow:0_4px_24px_rgba(10,20,40,0.75)]">
+          <h1 className="font-cormorant font-extrabold tracking-tight leading-[1.02] text-5xl sm:text-6xl lg:text-7xl xl:text-8xl mb-7 max-w-4xl [text-shadow:0_3px_18px_rgba(10,22,44,0.88),0_1px_3px_rgba(10,22,44,0.95)]">
             <span className="text-sky-300">Харків</span>
             <br />
             <span className="text-amber-300">Ріелтер</span>
@@ -554,23 +611,23 @@ const HomePage = () => {
           <div className="relative max-w-2xl lg:max-w-4xl z-30" ref={searchContainerRef}>
             <form
               onSubmit={handleSearch}
-              className="flex flex-col sm:flex-row gap-0 w-full border border-white/20 bg-white/10 backdrop-blur-xl rounded-2xl sm:rounded-full p-2 shadow-2xl"
+              className="flex flex-col sm:flex-row gap-0 w-full border border-white/30 bg-[#16325B]/70 backdrop-blur-xl rounded-2xl sm:rounded-full p-2 shadow-[0_18px_44px_rgba(10,24,48,0.36)]"
             >
-              <div className="relative flex gap-1 rounded-full bg-black/35 p-1 mx-1 shrink-0">
+              <div className="relative flex gap-1 rounded-lg sm:rounded-full bg-black/35 p-1 mx-1 shrink-0">
                 <button
                   type="button"
                   onClick={handleSetDealSale}
                   tabIndex={0}
                   aria-pressed={deal === 'sale'}
                   className={cn(
-                    'relative z-10 flex-1 px-5 py-2 rounded-full text-xs tracking-widest uppercase font-inter font-medium transition-colors cursor-pointer',
+                    'relative z-10 flex-1 px-5 py-2 rounded-md sm:rounded-full text-xs tracking-widest uppercase font-inter font-medium transition-colors cursor-pointer',
                     deal === 'sale' ? 'text-navy' : 'text-cream/75 hover:text-cream'
                   )}
                 >
                   {deal === 'sale' && (
                     <motion.div
                       layoutId="home-deal-pill"
-                      className="absolute inset-0 bg-white rounded-full shadow-sm -z-10"
+                      className="absolute inset-0 bg-white rounded-md sm:rounded-full shadow-sm -z-10"
                       transition={{ type: 'spring', stiffness: 500, damping: 30 }}
                     />
                   )}
@@ -582,14 +639,14 @@ const HomePage = () => {
                   tabIndex={0}
                   aria-pressed={deal === 'rent'}
                   className={cn(
-                    'relative z-10 flex-1 px-5 py-2 rounded-full text-xs tracking-widest uppercase font-inter font-medium transition-colors cursor-pointer',
+                    'relative z-10 flex-1 px-5 py-2 rounded-md sm:rounded-full text-xs tracking-widest uppercase font-inter font-medium transition-colors cursor-pointer',
                     deal === 'rent' ? 'text-navy' : 'text-cream/75 hover:text-cream'
                   )}
                 >
                   {deal === 'rent' && (
                     <motion.div
                       layoutId="home-deal-pill"
-                      className="absolute inset-0 bg-white rounded-full shadow-sm -z-10"
+                      className="absolute inset-0 bg-white rounded-md sm:rounded-full shadow-sm -z-10"
                       transition={{ type: 'spring', stiffness: 500, damping: 30 }}
                     />
                   )}
@@ -606,8 +663,8 @@ const HomePage = () => {
                   tabIndex={0}
                   className="flex-1 min-w-0 flex items-center gap-2.5 px-4 py-3 text-left outline-none"
                 >
-                  <Search className="w-4 h-4 text-white/75 shrink-0" aria-hidden="true" />
-                  <span className={cn('text-sm truncate font-inter', query ? 'text-white font-medium' : 'text-white/75')}>
+                  <Search className="w-4 h-4 text-white/85 shrink-0" aria-hidden="true" />
+                  <span className={cn('text-sm truncate font-inter', query ? 'text-white font-medium' : 'text-white/90')}>
                     {query || 'Район, метро, ЖК, #ID або тел.'}
                   </span>
                 </button>
@@ -641,7 +698,7 @@ const HomePage = () => {
                   aria-expanded={isSuggestionsOpen && !isMobileSearchOpen}
                   aria-autocomplete="list"
                   aria-controls={isSuggestionsOpen && !isMobileSearchOpen ? 'hero-search-suggestions' : undefined}
-                  className="w-full px-5 py-3 bg-transparent text-sm text-white placeholder:text-white/65 outline-none font-inter"
+                  className="w-full px-5 py-3 bg-transparent text-sm text-white placeholder:text-white/90 outline-none font-inter"
                 />
                 {query && (
                   <button
@@ -733,7 +790,7 @@ const HomePage = () => {
                           id: 'districts',
                           title: 'Райони',
                           icon: MapPin,
-                          iconColor: 'text-amber-600',
+                          iconColor: 'text-amber-500',
                           dotColor: 'bg-amber-500',
                           items: suggestions.districts,
                           type: 'district',
@@ -781,7 +838,7 @@ const HomePage = () => {
                             const IconComp = g.icon
                             return (
                               <div key={g.id} className="min-w-0">
-                                <div className="flex items-center gap-1.5 px-2 py-1 text-[10px] font-bold uppercase tracking-wider text-muted-foreground mb-0.5">
+                                <div className="flex items-center gap-1.5 px-2 py-1 text-[11px] font-bold uppercase tracking-wider text-muted-foreground mb-0.5">
                                   <IconComp className={cn('w-3.5 h-3.5 shrink-0', g.iconColor)} />
                                   <span>{g.title}</span>
                                 </div>
@@ -897,17 +954,17 @@ const HomePage = () => {
 
         <a
           href="#featured"
-          className="absolute bottom-8 left-1/2 -translate-x-1/2 flex flex-col items-center gap-2 text-white/75 hover:text-white transition-colors"
+          className="absolute bottom-5 sm:bottom-6 left-1/2 -translate-x-1/2 z-20 inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full bg-[#16325B]/75 hover:bg-[#16325B]/90 backdrop-blur-md border border-white/25 text-white shadow-md transition-colors"
         >
-          <span className="text-[10px] tracking-widest uppercase font-inter">
+          <span className="text-[11px] tracking-widest uppercase font-inter font-semibold">
             Дивитись<span className="sr-only"> топові об&apos;єкти</span>
           </span>
-          <ChevronDown className="w-4 h-4 animate-bounce" aria-hidden="true" />
+          <ChevronDown className="w-3.5 h-3.5 animate-[subtle-float_2.2s_cubic-bezier(0.22,1,0.36,1)_infinite]" aria-hidden="true" />
         </a>
       </section>
 
-      {/* Stats — signature navy band */}
-      <section className="bg-navy">
+      {/* Stats — signature royal-blue gradient band */}
+      <section className="bg-gradient-to-r from-[#16325B] via-[#1B3B6B] to-[#1F4478]">
         <div className="max-w-7xl mx-auto px-6 py-16 grid grid-cols-2 lg:grid-cols-4 gap-10">
           {stats.map((s, i) => (
             <motion.div
@@ -918,9 +975,9 @@ const HomePage = () => {
               transition={{ delay: i * 0.1 }}
               className="text-center"
             >
-              <s.icon className="w-6 h-6 text-cream/40 mx-auto mb-4" />
+              <s.icon className="w-6 h-6 text-amber-300 mx-auto mb-4" />
               <p className="font-cormorant font-extrabold tracking-tight text-4xl sm:text-5xl text-white">{s.value}</p>
-              <p className="text-sm text-cream/50 mt-2 font-inter">{s.label}</p>
+              <p className="text-sm text-blue-100/80 mt-2 font-inter">{s.label}</p>
             </motion.div>
           ))}
         </div>
@@ -931,17 +988,14 @@ const HomePage = () => {
         {/* Header with Title and Nav controls */}
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-8">
           <div>
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-gold/10 border border-gold/20 mb-3">
-              <Flame className="w-3.5 h-3.5 text-gold animate-pulse" />
-              <span className="text-[11px] font-inter font-semibold tracking-wider uppercase text-gold">
-                Гарячі пропозиції
-              </span>
-            </div>
+            <p className="text-xs tracking-[0.25em] uppercase text-gold font-inter font-semibold mb-2">
+              Перевірена підбірка
+            </p>
             <h2 className="font-cormorant font-extrabold tracking-tight text-4xl sm:text-5xl text-foreground">
-              Топові об'єкти Харкова
+              Актуальні пропозиції Харкова
             </h2>
             <p className="text-sm text-muted-foreground font-inter mt-2 max-w-xl">
-              Відібрані перевірені квартири з якісним ремонтом та можливістю оформлення за державними програмами
+              Добірка квартир із реальними фото та перевіреними документами — обирайте за ремонтом, бюджетом або державною програмою
             </p>
           </div>
 
@@ -958,7 +1012,7 @@ const HomePage = () => {
                   'w-11 h-11 rounded-full border flex items-center justify-center transition-all',
                   safeCurrentSlide === 0
                     ? 'border-border/50 text-muted-foreground/30 cursor-not-allowed bg-card/40'
-                    : 'border-border bg-card hover:bg-gold hover:text-navy hover:border-gold text-foreground shadow-sm cursor-pointer'
+                    : 'border-border bg-white hover:bg-[#16325B] hover:text-white hover:border-[#16325B] text-[#16325B] shadow-sm cursor-pointer'
                 )}
               >
                 <ChevronLeft className="w-5 h-5" />
@@ -978,7 +1032,7 @@ const HomePage = () => {
                   'w-11 h-11 rounded-full border flex items-center justify-center transition-all',
                   safeCurrentSlide >= totalPages - 1
                     ? 'border-border/50 text-muted-foreground/30 cursor-not-allowed bg-card/40'
-                    : 'border-border bg-card hover:bg-gold hover:text-navy hover:border-gold text-foreground shadow-sm cursor-pointer'
+                    : 'border-border bg-white hover:bg-[#16325B] hover:text-white hover:border-[#16325B] text-[#16325B] shadow-sm cursor-pointer'
                 )}
               >
                 <ChevronRight className="w-5 h-5" />
@@ -989,9 +1043,12 @@ const HomePage = () => {
               to={currentCategoryObj.catalogUrl}
               state={{ catalogPreset: currentCategoryObj.preset }}
               onMouseEnter={handlePrefetchCatalog}
-              className="hidden sm:inline-flex items-center gap-2 py-2 text-sm font-semibold text-gold hover:text-gold/80 transition-all font-inter pl-2"
+              className="hidden sm:inline-flex items-center gap-2 py-2 text-sm font-semibold text-gold hover:text-gold/80 transition-all font-inter pl-2 whitespace-nowrap"
             >
-              Весь каталог <ArrowRight className="w-4 h-4" />
+              {categoryCounts[activeCategory] > 0
+                ? `Дивитись усі ${categoryCounts[activeCategory].toLocaleString('uk-UA')}`
+                : 'Весь каталог'}{' '}
+              <ArrowRight className="w-4 h-4" />
             </Link>
           </div>
         </div>
@@ -1015,12 +1072,12 @@ const HomePage = () => {
                     : 'bg-card hover:bg-secondary text-muted-foreground hover:text-foreground border border-border'
                 )}
               >
-                <Icon className={cn('w-4 h-4', isSelected ? 'text-amber-400' : 'text-muted-foreground')} />
+                <Icon className={cn('w-4 h-4', isSelected ? 'text-amber-300' : 'text-muted-foreground')} />
                 <span className={isSelected ? 'text-white font-semibold' : ''}>{cat.label}</span>
                 {count > 0 && (
                   <span
                     className={cn(
-                      'px-1.5 py-0.5 rounded-full text-[10px] font-semibold',
+                      'px-1.5 py-0.5 rounded-full text-[11px] font-semibold',
                       isSelected ? 'bg-white/20 text-white' : 'bg-secondary text-muted-foreground'
                     )}
                   >
@@ -1037,7 +1094,7 @@ const HomePage = () => {
           {isLoading ? (
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
               {[...Array(itemsPerPage)].map((_, i) => (
-                <div key={i} className="bg-card border border-border rounded-2xl aspect-[4/5] animate-pulse" />
+                <PropertyCardSkeleton key={i} />
               ))}
             </div>
           ) : filteredProperties.length === 0 ? (
@@ -1049,11 +1106,11 @@ const HomePage = () => {
               <button
                 type="button"
                 tabIndex={0}
-                aria-label="Дивитися всі топові"
-                onClick={() => handleCategoryChange('all')}
-                className="mt-4 px-5 py-2.5 bg-gold text-navy font-semibold text-xs rounded-full hover:bg-gold/90 transition-all font-inter shadow-sm cursor-pointer"
+                aria-label="Дивитися всі пропозиції"
+                onClick={() => handleCategoryChange('renovated')}
+                className="mt-4 px-5 py-2.5 gradient-brand text-white font-semibold text-xs rounded-full hover:opacity-95 transition-all font-inter shadow-sm cursor-pointer"
               >
-                Дивитися всі топові
+                Показати квартири з ремонтом
               </button>
             </div>
           ) : (
@@ -1073,7 +1130,7 @@ const HomePage = () => {
                     animate={{ opacity: 1, y: 0 }}
                     transition={{ delay: i * 0.08 }}
                   >
-                    <PropertyCard property={{ ...p, featured: true }} priority={i === 0} />
+                    <PropertyCard property={p} priority={i === 0} />
                   </motion.div>
                 ))}
               </motion.div>
@@ -1099,7 +1156,7 @@ const HomePage = () => {
                     tabIndex={0}
                     aria-label={`Сторінка ${pageIndex + 1}`}
                     onClick={() => handleSlideDotClick(pageIndex)}
-                    className="w-7 h-7 shrink-0 flex items-center justify-center cursor-pointer"
+                    className="w-11 h-11 shrink-0 flex items-center justify-center cursor-pointer"
                   >
                     <span
                       className={cn(
@@ -1121,7 +1178,10 @@ const HomePage = () => {
             onMouseEnter={handlePrefetchCatalog}
             className="inline-flex items-center gap-2 text-sm font-semibold text-gold font-inter"
           >
-            Весь каталог {currentCategoryObj.label} <ArrowRight className="w-4 h-4" />
+            {categoryCounts[activeCategory] > 0
+              ? `Дивитись усі ${categoryCounts[activeCategory].toLocaleString('uk-UA')} (${currentCategoryObj.label})`
+              : `Весь каталог ${currentCategoryObj.label}`}{' '}
+            <ArrowRight className="w-4 h-4" />
           </Link>
         </div>
       </section>
@@ -1139,21 +1199,21 @@ const HomePage = () => {
                 num: '01',
                 title: 'ТОП-100 України & 30 років',
                 desc: 'Входимо до офіційного рейтингу «ТОП-100 агенцій нерухомості України 2026» за версією ЛУН (платформи ЛУН, Flatfy, Rieltor, Bird). На ринку з 1996 року.',
-                numColor: 'text-amber-500/80 group-hover:text-amber-500',
-                barColor: 'bg-amber-400'
+                numColor: 'text-amber-700 group-hover:text-amber-800',
+                barColor: 'bg-amber-600'
               },
               {
                 num: '02',
                 title: 'Професійна спільнота',
                 desc: 'Дійсний член Асоціації фахівців з нерухомості України (АСНУ), Союзу ріелторів Харкова (ХСРіО) та Європейської Асоціації CEREAN.',
-                numColor: 'text-sky-600/80 group-hover:text-sky-600',
+                numColor: 'text-sky-600 group-hover:text-sky-700',
                 barColor: 'bg-sky-500'
               },
               {
                 num: '03',
                 title: 'Локальна експертиза',
                 desc: 'Глибоке знання кожного району Харкова та області. Понад 100 кваліфікованих співробітників, які допоможуть з будь-яким запитом.',
-                numColor: 'text-emerald-600/80 group-hover:text-emerald-600',
+                numColor: 'text-emerald-600 group-hover:text-emerald-700',
                 barColor: 'bg-emerald-500'
               }
             ].map((item, i) => (
@@ -1163,7 +1223,7 @@ const HomePage = () => {
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true }}
                 transition={{ delay: i * 0.15 }}
-                className="group p-8 rounded-2xl bg-card border border-border shadow-sm hover:shadow-xl hover:-translate-y-1 transition-all duration-500 relative overflow-hidden"
+                className="group p-8 rounded-2xl surface-card surface-card-hover relative overflow-hidden"
               >
                 <div className="flex items-center justify-between mb-6">
                   <p className={`font-cormorant font-extrabold tracking-tight text-5xl transition-colors ${item.numColor}`}>
@@ -1183,7 +1243,7 @@ const HomePage = () => {
       <section className="max-w-7xl mx-auto px-6 py-12">
         <div className="text-center max-w-2xl mx-auto mb-10">
           <span className="inline-flex items-center gap-1.5 px-3.5 py-1.5 bg-emerald-600/10 text-emerald-800 text-xs font-bold font-inter rounded-full uppercase tracking-wider mb-3">
-            <span className="w-1.5 h-1.5 rounded-full bg-emerald-600 animate-pulse" />
+            <span className="w-1.5 h-1.5 rounded-full bg-emerald-700" />
             Державна підтримка
           </span>
           <h2 className="font-cormorant font-extrabold tracking-tight text-3xl sm:text-5xl text-foreground">
@@ -1196,8 +1256,7 @@ const HomePage = () => {
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
           {/* Card 1: єОселя */}
-          <div className="bg-card border border-border/80 rounded-3xl p-6 sm:p-8 shadow-sm hover:shadow-md hover:border-gold/30 transition-all flex flex-col justify-between relative overflow-hidden group">
-            <div className="absolute top-0 right-0 w-48 h-48 bg-gold/5 rounded-full blur-2xl pointer-events-none group-hover:bg-gold/10 transition-colors" />
+          <div className="surface-card surface-card-hover rounded-2xl p-6 sm:p-8 flex flex-col justify-between relative overflow-hidden group">
             <div>
               <div className="flex items-center justify-between gap-3 mb-4">
                 <span className="px-3 py-1 bg-gold/10 text-gold text-xs font-bold font-inter rounded-full uppercase tracking-wider">
@@ -1235,8 +1294,7 @@ const HomePage = () => {
                 <span>Умови програми</span>
               </Link>
               <Link
-                to="/flats"
-                state={{ catalogPreset: { reset: true, deal: 'sale', eoselia: true } }}
+                to="/kvartyry-eoselia-harkiv"
                 className="flex-1 py-3 px-5 gradient-gold text-white text-xs tracking-wider uppercase font-inter font-bold rounded-full text-center hover:opacity-90 transition-opacity shadow-sm flex items-center justify-center gap-1.5"
               >
                 <span>Об'єкти єОселя</span>
@@ -1246,8 +1304,7 @@ const HomePage = () => {
           </div>
 
           {/* Card 2: єВідновлення */}
-          <div className="bg-card border border-border/80 rounded-3xl p-6 sm:p-8 shadow-sm hover:shadow-md hover:border-gold/30 transition-all flex flex-col justify-between relative overflow-hidden group">
-            <div className="absolute top-0 right-0 w-48 h-48 bg-emerald-500/5 rounded-full blur-2xl pointer-events-none group-hover:bg-emerald-500/10 transition-colors" />
+          <div className="surface-card surface-card-hover rounded-2xl p-6 sm:p-8 flex flex-col justify-between relative overflow-hidden group">
             <div>
               <div className="flex items-center justify-between gap-3 mb-4">
                 <span className="px-3 py-1 bg-emerald-600/10 text-emerald-800 text-xs font-bold font-inter rounded-full uppercase tracking-wider">
@@ -1285,8 +1342,7 @@ const HomePage = () => {
                 <span>Умови програми</span>
               </Link>
               <Link
-                to="/flats"
-                state={{ catalogPreset: { reset: true, deal: 'sale', erecovery: true } }}
+                to="/kvartyry-evidnovlennya-harkiv"
                 className="flex-1 py-3 px-5 bg-emerald-700 text-white text-xs tracking-wider uppercase font-inter font-bold rounded-full text-center hover:bg-emerald-800 transition-colors shadow-sm flex items-center justify-center gap-1.5"
               >
                 <span>Об'єкти єВідновлення</span>
@@ -1297,29 +1353,20 @@ const HomePage = () => {
         </div>
       </section>
 
-      {/* CTA — signature navy block */}
-      <section className="max-w-7xl mx-auto px-6 pt-16 pb-24">
+      {/* CTA — 3D volumetric spheres & frosted glass */}
+      <section className="max-w-7xl mx-auto px-4 sm:px-6 pt-16 pb-24">
         <motion.div
           initial={{ opacity: 0, scale: 0.98 }}
           whileInView={{ opacity: 1, scale: 1 }}
           viewport={{ once: true }}
-          className="relative overflow-hidden bg-navy rounded-3xl p-12 sm:p-20 text-center text-cream shadow-2xl"
         >
-          <div className="absolute -top-32 -right-32 w-96 h-96 bg-white/5 rounded-full" />
-          <div className="absolute -bottom-32 -left-32 w-64 h-64 bg-white/5 rounded-full" />
-          <div className="relative">
-            <p className="text-xs tracking-[0.3em] uppercase text-cream/60 mb-4 font-inter">Безкоштовна консультація</p>
-            <h2 className="font-cormorant font-extrabold tracking-tight text-4xl sm:text-6xl mb-6 text-white">Готові розпочати пошук?</h2>
-            <p className="text-cream/60 font-inter mb-10 max-w-md mx-auto text-sm leading-relaxed">
-              Наші експерти допоможуть знайти ідеальний об'єкт під ваші запити та бюджет у Харкові
-            </p>
-            <Link
-              to="/kontakty"
-              className="inline-flex items-center gap-3 px-10 py-4 bg-white text-navy rounded-full text-xs tracking-widest uppercase font-inter font-bold hover:bg-cream transition-colors shadow-lg"
-            >
-              Зв'язатися з нами <ArrowRight className="w-4 h-4" />
-            </Link>
-          </div>
+          <GlassBanner
+            eyebrow="Безкоштовна консультація"
+            title="Готові розпочати пошук?"
+            subtitle="Наші експерти допоможуть знайти ідеальний об'єкт під ваші запити та бюджет у Харкові"
+            buttonLabel="Зв'язатися з нами"
+            buttonTo="/kontakty"
+          />
         </motion.div>
       </section>
     </div>

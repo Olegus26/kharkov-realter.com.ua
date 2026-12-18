@@ -91,14 +91,17 @@ const MapView = ({ properties = [] }) => {
 
         for (let i = 0; i < properties.length; i++) {
           const p = properties[i]
-          const exactCoords = geoIndex.findCoords(p.street, p.building)
+          const safeBuilding = p.type === 'house' ? '' : (p.building || '')
+          const exactCoords = geoIndex.findCoords(p.street, safeBuilding)
           const coords = exactCoords || getFallbackCoords(p.region, groupIndex++)
           const groupKey = exactCoords 
             ? `${coords[0].toFixed(5)},${coords[1].toFixed(5)}` 
-            : (p.location || `fallback-${groupIndex}`)
+            : (p.street || p.location || `fallback-${groupIndex}`)
 
           if (!groups[groupKey]) {
-            const title = (p.street && p.building) ? `${p.street}, ${p.building}` : (p.location || "Об'єкти за адресою")
+            const title = (p.street && safeBuilding)
+              ? `${p.street}, ${safeBuilding}`
+              : (p.street || p.region || "Об'єкти за адресою")
             groups[groupKey] = {
               key: title,
               groupKey,
@@ -196,7 +199,7 @@ const MapView = ({ properties = [] }) => {
       {selectedGroup && createPortal(
         <div 
           key={selectedGroup.groupKey}
-          className="fixed bottom-[calc(1rem+env(safe-area-inset-bottom))] sm:bottom-6 left-3 right-3 sm:left-6 sm:right-auto z-[60] w-auto sm:w-[340px] bg-white shadow-2xl flex flex-col animate-in slide-in-from-left-8 duration-300 rounded-2xl overflow-hidden border border-border/50 max-h-[min(480px,calc(100dvh-5.5rem))]" 
+          className="fixed bottom-[calc(1rem+env(safe-area-inset-bottom))] sm:bottom-6 left-3 right-3 sm:left-6 sm:right-auto z-[60] w-auto sm:w-[340px] bg-white shadow-2xl flex flex-col animate-in slide-in-from-left-8 duration-300 rounded-2xl overflow-hidden border border-border/50 max-h-[min(460px,calc(100dvh-8.5rem))]" 
         >
           <div className="p-4 flex items-center justify-between border-b border-border bg-white z-10 shrink-0">
             <div className="pr-2 flex-1 min-w-0">
@@ -219,10 +222,10 @@ const MapView = ({ properties = [] }) => {
                 <div className="mb-3 rounded-xl overflow-hidden shrink-0 relative bg-muted flex items-center justify-center text-muted-foreground h-36 sm:h-[180px]">
                   {p.image_url ? (
                     <img
-                      src={getOptimizedImageUrl(p.image_url, 480)}
+                      src={getOptimizedImageUrl(p.image_url, 800, 88)}
                       alt={p.title}
-                      width={480}
-                      height={360}
+                      width={800}
+                      height={600}
                       loading="lazy"
                       decoding="async"
                       onError={(e) => {

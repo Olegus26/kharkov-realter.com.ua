@@ -51,7 +51,7 @@ const CheckboxFilter = ({ label, title, options, groups, selected, onChange, con
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-x-5 gap-y-4">
             {groups.map((group) => (
               <div key={group.name} className="min-w-0">
-                <p className={cn('text-[10px] font-bold uppercase tracking-wider mb-2', group.color)}>{group.name}</p>
+                <p className={cn('text-[11px] font-bold uppercase tracking-wider mb-2', group.color)}>{group.name}</p>
                 <div className="space-y-1.5">{renderOptions(group.options || group.stations || [])}</div>
               </div>
             ))}

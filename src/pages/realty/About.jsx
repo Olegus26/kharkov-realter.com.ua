@@ -1,7 +1,8 @@
 import { motion } from 'framer-motion'
-import { Link } from 'react-router-dom'
-import { ArrowRight, ArrowUpRight, Shield, Star, Clock, Globe, Instagram, Facebook, Send } from 'lucide-react'
+import { ArrowUpRight, Shield, Star, Clock, Globe, Instagram, Facebook, Send } from 'lucide-react'
 import SeoMeta from '@/components/seo/SeoMeta'
+import JsonLd, { generateBreadcrumbSchema } from '@/components/seo/JsonLd'
+import GlassBanner from '@/components/realty/GlassBanner'
 import { useSeasonalAssets } from '@/lib/season'
 
 const SOCIAL_LINKS = [
@@ -76,9 +77,15 @@ const AboutPage = () => {
   return (
     <div className="pb-20">
       <SeoMeta
-        title="Про компанію | Агентство нерухомості Харків Ріелтер"
-        description="Історія успіху, цінності та 30-річний досвід агентства нерухомості «Харків Ріелтер». 13 офісів по місту, безпека та юридичний захист кожної угоди."
+        title="Про агентство нерухомості"
+        description="Корпорація нерухомості «Харків Ріелтер» — 30 років досвіду на ринку Харкова, 13 офісів біля метро, перевірка документів та юридична безпека кожної угоди."
         url="/o-korporatcii"
+      />
+      <JsonLd
+        data={generateBreadcrumbSchema([
+          { name: 'Головна', url: '/' },
+          { name: 'Про нас', url: '/o-korporatcii' },
+        ])}
       />
 
       {/* Hero */}
@@ -88,20 +95,23 @@ const AboutPage = () => {
           <img
             src={aboutDesktop}
             alt="Агентство нерухомості Харків Ріелтер"
-            width={1024}
-            height={572}
+            width={2560}
+            height={1428}
             fetchPriority="high"
             decoding="async"
             className="w-full h-full object-cover object-[center_36%]"
           />
         </picture>
-        <div className="absolute inset-0 bg-navy/25" />
-        <div className="absolute inset-0 bg-gradient-to-t from-navy/90 via-navy/25 to-transparent z-0" aria-hidden="true" />
+        {/* Subtle localized center halo behind title only — keeps Derzhprom & snowy square 100% bright and razor-sharp */}
+        <div
+          className="absolute inset-0 bg-[radial-gradient(ellipse_44%_38%_at_50%_58%,rgba(12,26,52,0.42)_0%,rgba(12,26,52,0.14)_56%,transparent_100%)] z-0 pointer-events-none"
+          aria-hidden="true"
+        />
         <div className="absolute inset-0 flex flex-col items-center justify-center text-center px-6 z-10 pt-16">
-          <p className="inline-flex px-4 py-1.5 rounded-full border border-white/20 bg-navy/60 backdrop-blur-md text-white text-[11px] tracking-[0.28em] uppercase font-inter font-semibold mb-4 shadow-sm">
+          <p className="inline-flex px-4 py-1.5 rounded-full border border-white/25 bg-[#16325B]/80 backdrop-blur-md text-white text-[11px] tracking-[0.28em] uppercase font-inter font-semibold mb-4 shadow-md">
             Про компанію
           </p>
-          <h1 className="font-cormorant font-bold text-6xl sm:text-7xl tracking-tight mb-2 drop-shadow-xl [text-shadow:0_4px_24px_rgba(10,20,40,0.75)]">
+          <h1 className="font-cormorant font-bold text-6xl sm:text-7xl tracking-tight mb-2 [text-shadow:0_3px_18px_rgba(10,22,44,0.9),0_1px_4px_rgba(10,22,44,0.96)]">
             <span className="text-sky-300">Харків</span>{' '}
             <span className="text-amber-300">Ріелтер</span>
           </h1>
@@ -131,15 +141,15 @@ const AboutPage = () => {
               <img
                 src="/images/backgrounds/about-story.webp"
                 alt="Офіс та команда Харків Ріелтер"
-                width={800}
-                height={533}
+                width={1920}
+                height={1280}
                 loading="lazy"
                 decoding="async"
                 className="w-full aspect-[4/3] object-cover rounded-2xl shadow-lg border border-border"
               />
-              <div className="absolute -bottom-6 -left-6 bg-navy rounded-2xl p-6 hidden sm:flex flex-col items-center shadow-xl border border-white/5">
+              <div className="absolute -bottom-6 -left-6 gradient-brand rounded-2xl p-6 hidden sm:flex flex-col items-center shadow-xl border border-white/15">
                 <p className="font-cormorant text-5xl font-bold text-white leading-none mb-1">30+</p>
-                <p className="text-white/80 text-[10px] tracking-widest uppercase font-inter">років досвіду</p>
+                <p className="text-blue-100/85 text-[11px] tracking-widest uppercase font-inter">років досвіду</p>
               </div>
             </div>
           </motion.div>
@@ -161,7 +171,7 @@ const AboutPage = () => {
                 transition={{ delay: i * 0.1 }}
                 className="p-7 border border-border bg-card rounded-2xl hover:border-gold/40 transition-colors shadow-sm"
               >
-                <div className={`w-11 h-11 rounded-2xl flex items-center justify-center mb-5 ${v.iconBox}`}>
+                <div className={`w-11 h-11 rounded-lg flex items-center justify-center mb-5 ${v.iconBox}`}>
                   <v.icon className="w-5 h-5" />
                 </div>
                 <h3 className="font-cormorant text-2xl font-bold mb-3">{v.title}</h3>
@@ -204,7 +214,7 @@ const AboutPage = () => {
         <section className="mb-20 pt-10 border-t border-border/70">
           <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-6">
             <div>
-              <p className="text-[10px] tracking-[0.25em] uppercase text-gold font-inter font-semibold mb-1.5">
+              <p className="text-[11px] tracking-[0.25em] uppercase text-gold font-inter font-semibold mb-1.5">
                 Соціальні мережі
               </p>
               <h2 className="font-cormorant text-3xl sm:text-4xl font-bold text-foreground">
@@ -230,7 +240,7 @@ const AboutPage = () => {
                   className="group flex items-center justify-between gap-4 p-5 rounded-2xl bg-card border border-border hover:border-navy/30 hover:shadow-md transition-all"
                 >
                   <div className="flex items-center gap-3.5 min-w-0">
-                    <div className={`w-11 h-11 rounded-2xl border flex items-center justify-center shrink-0 ${item.iconBox}`}>
+                    <div className={`w-11 h-11 rounded-lg border flex items-center justify-center shrink-0 ${item.iconBox}`}>
                       <IconComp className="w-5 h-5" />
                     </div>
                     <div className="min-w-0">
@@ -249,35 +259,19 @@ const AboutPage = () => {
           </div>
         </section>
 
-        {/* CTA — signature navy block */}
+        {/* CTA — 3D volumetric spheres & frosted glass */}
         <motion.div
           initial={{ opacity: 0, y: 16 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
-          className="relative overflow-hidden bg-navy rounded-3xl p-10 sm:p-16 text-center text-cream shadow-2xl"
         >
-          <div className="absolute -top-28 -right-28 w-80 h-80 bg-white/5 rounded-full pointer-events-none" />
-          <div className="absolute -bottom-28 -left-28 w-64 h-64 bg-amber-400/10 rounded-full blur-2xl pointer-events-none" />
-          <div className="relative z-10 max-w-xl mx-auto">
-            <p className="text-xs tracking-[0.28em] uppercase text-amber-300/90 mb-3 font-inter font-semibold">
-              Безкоштовна консультація
-            </p>
-            <h2 className="font-cormorant font-extrabold tracking-tight text-4xl sm:text-5xl text-white mb-4">
-              Почніть з нами
-            </h2>
-            <p className="text-cream/70 font-inter text-sm leading-relaxed mb-8">
-              Зв&apos;яжіться з нашими експертами для безкоштовної консультації та підбору нерухомості у Харкові
-            </p>
-            <Link
-              to="/kontakty"
-              tabIndex={0}
-              aria-label="Зв'язатися з нашими експертами"
-              className="inline-flex items-center gap-3 px-9 py-4 bg-white text-navy text-xs tracking-widest uppercase font-inter font-bold hover:bg-cream transition-colors rounded-full shadow-lg"
-            >
-              <span>Зв&apos;язатися з нами</span>
-              <ArrowRight className="w-4 h-4" />
-            </Link>
-          </div>
+          <GlassBanner
+            eyebrow="Безкоштовна консультація"
+            title="Почніть з нами"
+            subtitle="Зв'яжіться з нашими експертами для безкоштовної консультації та підбору нерухомості у Харкові"
+            buttonLabel="Зв'язатися з нами"
+            buttonTo="/kontakty"
+          />
         </motion.div>
       </div>
     </div>

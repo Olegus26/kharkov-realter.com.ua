@@ -9,11 +9,15 @@ import {
   ChevronDown,
   Send,
   Coins,
-  AlertCircle
+  AlertCircle,
+  ShieldCheck
 } from 'lucide-react'
 import SeoMeta from '@/components/seo/SeoMeta'
+import JsonLd, { generateBreadcrumbSchema } from '@/components/seo/JsonLd'
+import GlassBanner from '@/components/realty/GlassBanner'
 import { submitLead } from '@/lib/leadService'
-import { cn, formatPhone, isValidPhone } from '@/lib/utils'
+import { cn, formatPhone, getPhoneValidationError } from '@/lib/utils'
+import HoneypotField, { readHoneypot } from '@/components/realty/HoneypotField'
 
 const FAQS = [
   {
@@ -56,8 +60,9 @@ const EVidnovlennya = () => {
       return
     }
 
-    if (!isValidPhone(form.phone)) {
-      setErrorMsg('Будь ласка, введіть коректний номер телефону (наприклад: +380 50 123 45 67)')
+    const phoneError = getPhoneValidationError(form.phone)
+    if (phoneError) {
+      setErrorMsg(phoneError)
       return
     }
 
@@ -69,6 +74,7 @@ const EVidnovlennya = () => {
       phone: form.phone.trim(),
       type: 'evidnovlennya_consultation',
       property_id: null,
+      honeypot: readHoneypot(e),
       message: `Заявка на консультацію по програмі єВідновлення.\nСума сертифіката: ${form.certificateSum.trim() || 'не вказано'}\nКоментар: ${form.note.trim() || '—'}`
     }
 
@@ -90,6 +96,12 @@ const EVidnovlennya = () => {
         title="єВідновлення у Харкові: купівля житла за житловим сертифікатом | Харків Ріелтер"
         description="Купівля квартир та будинків у Харкові за житловими сертифікатами єВідновлення. Безкоштовний підбір перевірених об'єктів, бронювання коштів у Дії та юридичний супровід угоди."
         url="/evidnovlennya"
+      />
+      <JsonLd
+        data={generateBreadcrumbSchema([
+          { name: 'Головна', url: '/' },
+          { name: 'єВідновлення', url: '/evidnovlennya' },
+        ])}
       />
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -184,7 +196,7 @@ const EVidnovlennya = () => {
                 desc: 'Оформлення купівлі-продажу у нотаріуса. Держава переказує кошти на рахунок продавця за 3–10 банківських днів.'
               }
             ].map((st) => (
-              <div key={st.step} className="p-6 rounded-2xl bg-card border border-border flex flex-col justify-between">
+              <div key={st.step} className="p-6 rounded-2xl surface-card flex flex-col justify-between">
                 <div>
                   <span className="font-cormorant text-4xl font-bold text-emerald-700 block mb-3">{st.step}</span>
                   <h3 className="font-inter font-bold text-base text-foreground mb-2">{st.title}</h3>
@@ -206,7 +218,7 @@ const EVidnovlennya = () => {
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-              <div className="p-6 rounded-2xl bg-card border border-border space-y-2">
+              <div className="p-6 rounded-2xl surface-card space-y-2">
                 <div className="flex items-center gap-2 text-emerald-700 font-inter font-bold text-sm">
                   <Coins className="w-5 h-5 text-emerald-600" />
                   <span>Доплата власними коштами</span>
@@ -216,7 +228,7 @@ const EVidnovlennya = () => {
                 </p>
               </div>
 
-              <div className="p-6 rounded-2xl bg-card border border-border space-y-2">
+              <div className="p-6 rounded-2xl surface-card space-y-2">
                 <div className="flex items-center gap-2 text-emerald-700 font-inter font-bold text-sm">
                   <FileCheck2 className="w-5 h-5 text-emerald-600" />
                   <span>Об'єднання сертифікатів</span>
@@ -226,7 +238,7 @@ const EVidnovlennya = () => {
                 </p>
               </div>
 
-              <div className="p-6 rounded-2xl bg-card border border-border space-y-2">
+              <div className="p-6 rounded-2xl surface-card space-y-2">
                 <div className="flex items-center gap-2 text-navy font-inter font-bold text-sm">
                   <Clock className="w-5 h-5 text-navy" />
                   <span>30 днів на завершення угоди</span>
@@ -236,7 +248,7 @@ const EVidnovlennya = () => {
                 </p>
               </div>
 
-              <div className="p-6 rounded-2xl bg-card border border-border space-y-2">
+              <div className="p-6 rounded-2xl surface-card space-y-2">
                 <div className="flex items-center gap-2 text-navy font-inter font-bold text-sm">
                   <AlertCircle className="w-5 h-5 text-navy" />
                   <span>5-річний мораторій на продаж</span>
@@ -251,27 +263,14 @@ const EVidnovlennya = () => {
 
         {/* Catalog CTA Banner */}
         <section className="py-12 border-b border-border">
-          <div className="bg-gradient-to-r from-[#064e3b] via-[#065f46] to-[#047857] text-white rounded-3xl p-8 sm:p-12 shadow-xl flex flex-col md:flex-row items-center justify-between gap-8">
-            <div className="space-y-3 max-w-xl text-center md:text-left">
-              <span className="inline-block px-3 py-1 rounded-full bg-white/20 text-white text-xs font-inter font-semibold">
-                Готова база об'єктів
-              </span>
-              <h3 className="font-cormorant text-3xl sm:text-4xl font-bold">
-                Квартири у Харкові під житловий сертифікат
-              </h3>
-              <p className="text-emerald-100 text-sm font-inter leading-relaxed">
-                Всі продавці перевірені, мають повний комплект правовстановлюючих документів та готові до безготівкових розрахунків згідно з правилами єВідновлення.
-              </p>
-            </div>
-
-            <Link
-              to="/flats" state={{ catalogPreset: { reset: true, deal: 'sale', erecovery: true } }}
-              className="py-4 px-8 rounded-full bg-white text-emerald-900 font-inter font-bold text-xs uppercase tracking-widest hover:bg-emerald-50 transition-colors shrink-0 shadow-lg flex items-center gap-2"
-            >
-              <span>Переглянути квартири</span>
-              <ArrowRight className="w-4 h-4" />
-            </Link>
-          </div>
+          <GlassBanner
+            eyebrow="Готова база об'єктів"
+            title="Квартири у Харкові під житловий сертифікат"
+            subtitle="Всі продавці перевірені, мають повний комплект правовстановлюючих документів та готові до безготівкових розрахунків згідно з правилами єВідновлення."
+            buttonLabel="Переглянути квартири"
+            buttonTo="/flats"
+            buttonState={{ catalogPreset: { reset: true, deal: 'sale', erecovery: true } }}
+          />
         </section>
 
         {/* FAQs */}
@@ -324,7 +323,8 @@ const EVidnovlennya = () => {
                 </p>
               </div>
             ) : (
-              <form onSubmit={handleSubmitLead} className="space-y-4 text-left font-inter">
+              <form onSubmit={handleSubmitLead} className="relative space-y-4 text-left font-inter">
+                <HoneypotField />
                 {errorMsg && (
                   <div className="p-3 rounded-xl bg-red-50 text-red-600 text-xs border border-red-200">
                     {errorMsg}
@@ -351,10 +351,12 @@ const EVidnovlennya = () => {
                   </label>
                   <input
                     type="tel"
+                    inputMode="tel"
+                    autoComplete="tel"
                     required
                     placeholder="+380 (50) 000-00-00"
                     value={form.phone}
-                    onChange={(e) => setForm((prev) => ({ ...prev, phone: formatPhone(e.target.value) }))}
+                    onChange={(e) => setForm((prev) => ({ ...prev, phone: formatPhone(e.target.value, prev.phone) }))}
                     className="w-full px-4 py-3 rounded-xl border border-border bg-background text-sm text-foreground focus:outline-none focus:border-navy"
                   />
                 </div>
@@ -393,6 +395,11 @@ const EVidnovlennya = () => {
                   <Send className="w-4 h-4" />
                   <span>{isSubmitting ? 'Надсилання...' : 'Отримати консультацію щодо сертифіката'}</span>
                 </button>
+
+                <p className="text-xs text-emerald-800 font-inter flex items-center justify-center gap-1.5 pt-1 font-medium">
+                  <ShieldCheck className="w-4 h-4 text-emerald-700 shrink-0" aria-hidden="true" />
+                  <span>Без спаму — відповість профільний експерт, консультація безкоштовна</span>
+                </p>
 
                 <p className="text-[11px] text-center text-muted-foreground pt-1">
                   Натискаючи кнопку, ви даєте згоду на обробку персональних даних згідно з політикою конфіденційності.
