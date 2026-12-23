@@ -112,7 +112,7 @@ export const trackPropertyView = (property) => {
     rooms: property.rooms ? Number(property.rooms) : undefined,
     price: property.price ? Number(property.price) : undefined,
     price_bucket: getPriceBucket(property.price, deal),
-    is_evidnovlennya: Boolean(property.is_evidnovlennya || property.evidnovlennya),
+    is_evidnovlennya: Boolean(property.erecovery || property.is_evidnovlennya || property.evidnovlennya),
     is_eoselia: Boolean(property.is_eoselia || property.eoselia),
   })
 }
@@ -130,6 +130,18 @@ export const trackShowPhone = (property) => {
     district: property.region || property.mregion || 'unknown',
     price: property.price ? Number(property.price) : undefined,
     price_bucket: getPriceBucket(property.price, deal),
+  })
+}
+
+/**
+ * Tracks revealing an agent phone number on the Experts page.
+ */
+export const trackAgentShowPhone = (agent) => {
+  if (!agent?.id) return
+  trackEvent('show_phone', {
+    agent_id: String(agent.id),
+    agent_name: agent.name,
+    placement: 'agents_page',
   })
 }
 

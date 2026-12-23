@@ -24,6 +24,7 @@ Options -Indexes
   RewriteRule ^api/secrets(\.example)?\.php$ - [F,L]
   RewriteRule ^api/catalog_lib\.php$ - [F,L]
   RewriteRule ^api/seo_lib\.php$ - [F,L]
+  RewriteRule ^api/(seo_landings|subtype_keywords|new_buildings)\.json$ - [F,L]
 
   # 301 SEO Redirects: unify /property/:id and legacy /print_obj/:id to canonical /obekti/:id
   RewriteRule ^property/([^/]+)/?$ https://kharkov-realter.com.ua/obekti/$1 [R=301,QSA,L]
@@ -31,6 +32,7 @@ Options -Indexes
 
   # 301 SEO Redirects: legacy kharkov-realter.com.ua sections & CakePHP catalog subpaths
   RewriteRule ^home/?$ https://kharkov-realter.com.ua/? [R=301,L]
+  RewriteRule ^obrane/?$ https://kharkov-realter.com.ua/favorites [R=301,QSA,L]
   RewriteRule ^selections(/.*)?$ https://kharkov-realter.com.ua/flats? [R=301,L]
   RewriteRule ^zhk[_-].*$ https://kharkov-realter.com.ua/flats? [R=301,L]
   RewriteRule ^pavlovskiy-kvartal/?$ https://kharkov-realter.com.ua/flats? [R=301,L]
@@ -39,7 +41,8 @@ Options -Indexes
   RewriteRule ^credit_programs/?$ https://kharkov-realter.com.ua/eoselia? [R=301,L]
   RewriteRule ^nashi-uslugi/?$ https://kharkov-realter.com.ua/eoselia? [R=301,L]
   RewriteRule ^about-us/?$ https://kharkov-realter.com.ua/o-korporatcii? [R=301,L]
-  RewriteRule ^(novostroiki-kharkova|novostroyki_harkova1|overseas)/?$ https://kharkov-realter.com.ua/flats? [R=301,L]
+  RewriteRule ^(novostroiki-kharkova|novostroyki_harkova1)/?$ https://kharkov-realter.com.ua/novobudovy? [R=301,L]
+  RewriteRule ^overseas/?$ https://kharkov-realter.com.ua/flats? [R=301,L]
   RewriteRule ^otzivi(/.*)?$ https://kharkov-realter.com.ua/kontakty? [R=301,L]
   RewriteRule ^(novosti|announce|nashi_meropriyatiya)(/.*)?$ https://kharkov-realter.com.ua/o-korporatcii? [R=301,L]
   RewriteRule ^(flats|houses|realtys)/page:([0-9]+)/?$ https://kharkov-realter.com.ua/$1? [R=301,L]
@@ -93,8 +96,12 @@ Options -Indexes
     Header set Cache-Control "public, max-age=0, must-revalidate"
   </FilesMatch>
 
-  <FilesMatch "\.(js|css|webp|png|jpg|jpeg|svg|ico|woff2|woff)$">
+  <FilesMatch "\.(js|css|woff2|woff)$">
     Header set Cache-Control "public, max-age=31536000, immutable"
+  </FilesMatch>
+
+  <FilesMatch "\.(webp|png|jpg|jpeg|svg|ico)$">
+    Header set Cache-Control "public, max-age=604800"
   </FilesMatch>
 
   <FilesMatch "^(favicon.*\.(ico|png)|apple-touch-icon\.png)$">

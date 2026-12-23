@@ -17,6 +17,7 @@ const FilterPopover = ({
   displayLabel = '',
   count = 0,
   isActive = false,
+  triggerClassName = '',
   contentClassName = 'w-64 p-5',
   children,
 }) => {
@@ -37,7 +38,7 @@ const FilterPopover = ({
 
   return (
     <Popover open={isOpen} onOpenChange={handleOpenChange}>
-      <PopoverTrigger ref={triggerRef} className={getTriggerClass(isSelected)}>
+      <PopoverTrigger ref={triggerRef} className={cn(getTriggerClass(isSelected), triggerClassName)}>
         <span className="truncate max-w-[200px]">{shownLabel}</span>
         <ChevronDown className="w-3.5 h-3.5 text-muted-foreground shrink-0 transition-transform duration-200" aria-hidden="true" />
         {count > 0 && (

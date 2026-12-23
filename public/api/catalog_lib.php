@@ -112,6 +112,11 @@ function kr_sale_price_edges()
     );
 }
 
+function kr_rent_price_edges()
+{
+    return array(6000, 10000, 15000, 25000);
+}
+
 function kr_room_subfilters()
 {
     return array(
@@ -241,7 +246,8 @@ function kr_fetch_all_objects($sellType)
     $secrets = kr_get_secrets();
     $allowInsecureFallback = kr_allow_insecure_ssl_fallback($secrets);
     $apiUrl = 'https://novostoy.com.ua/api/json/getObjects';
-    $queue = kr_build_price_ranges(kr_sale_price_edges());
+    $edges = ($sellType === '1') ? kr_rent_price_edges() : kr_sale_price_edges();
+    $queue = kr_build_price_ranges($edges);
     $subfilters = kr_room_subfilters();
     $results = array();
 
@@ -585,6 +591,17 @@ function kr_get_client_ip()
     return $remoteIp;
 }
 
+function kr_is_allowed_origin()
+{
+    if (empty($_SERVER['HTTP_ORIGIN'])) {
+        return true;
+    }
+    $originHost = parse_url((string)$_SERVER['HTTP_ORIGIN'], PHP_URL_HOST);
+    $originHost = is_string($originHost) ? strtolower($originHost) : '';
+    $allowedOrigins = array('kharkov-realter.com.ua', 'www.kharkov-realter.com.ua', 'localhost', '127.0.0.1');
+    return in_array($originHost, $allowedOrigins, true);
+}
+
 function kr_increment_object_view($rawId)
 {
     $idParam = trim((string)$rawId);
@@ -664,8 +681,10 @@ function kr_increment_object_view($rawId)
 
 function kr_sort_objects($a, $b)
 {
-    if ($b['date_edit'] != $a['date_edit']) {
-        return ($b['date_edit'] > $a['date_edit']) ? 1 : -1;
+    $dateA = isset($a['date_edit']) ? (int)$a['date_edit'] : 0;
+    $dateB = isset($b['date_edit']) ? (int)$b['date_edit'] : 0;
+    if ($dateB !== $dateA) {
+        return ($dateB > $dateA) ? 1 : -1;
     }
     $idA = (int)$a['id'];
     $idB = (int)$b['id'];
@@ -764,9 +783,14 @@ function kr_load_subtype_keywords()
     if (!is_array($list)) {
         return $cachedKeywords;
     }
+    $seen = array();
     foreach ($list as $keyword) {
-        if (is_string($keyword) && $keyword !== '') {
-            $cachedKeywords[] = $keyword;
+        if (is_string($keyword)) {
+            $kwLower = trim(kr_lower_text($keyword));
+            if ($kwLower !== '' && !isset($seen[$kwLower])) {
+                $seen[$kwLower] = true;
+                $cachedKeywords[] = $kwLower;
+            }
         }
     }
     return $cachedKeywords;
@@ -810,7 +834,7 @@ function kr_build_lite_item($item, $keywords)
 
     $matched = array();
     foreach ($keywords as $keyword) {
-        if (strpos($haystack, kr_lower_text($keyword)) !== false) {
+        if (strpos($haystack, $keyword) !== false) {
             $matched[] = $keyword;
         }
     }

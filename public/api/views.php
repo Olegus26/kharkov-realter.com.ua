@@ -34,6 +34,9 @@ if ($method === 'GET') {
 }
 
 if ($method === 'POST') {
+    if (!kr_is_allowed_origin()) {
+        kr_views_reply(403, array('error' => 'Forbidden origin'));
+    }
     $rawBody = @file_get_contents('php://input');
     $decoded = is_string($rawBody) ? json_decode($rawBody, true) : null;
     $rawId = '';

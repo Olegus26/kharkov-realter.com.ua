@@ -5,6 +5,7 @@ import { utilities } from '@/data/utilityData'
 import SeoMeta from '@/components/seo/SeoMeta'
 import JsonLd, { generateBreadcrumbSchema } from '@/components/seo/JsonLd'
 import GlassBanner from '@/components/realty/GlassBanner'
+import PageHeader from '@/components/realty/PageHeader'
 
 const UtilitiesPage = () => {
   return (
@@ -20,16 +21,12 @@ const UtilitiesPage = () => {
           { name: 'Комунальні служби', url: '/utilities' },
         ])}
       />
-      <div className="max-w-7xl mx-auto px-6">
-        {/* Header */}
-        <div className="py-12 border-b border-border mb-10">
-          <p className="text-xs tracking-[0.3em] uppercase text-gold mb-3 font-inter font-semibold">Довідник</p>
-          <h1 className="font-cormorant text-5xl sm:text-6xl font-light mb-3">Комунальні служби Харкова</h1>
-          <p className="text-muted-foreground text-sm font-inter max-w-2xl leading-relaxed">
-            Корисні контакти комунальних та адміністративних служб для мешканців Харкова.
-            Збережіть посилання на цю сторінку — всі контакти під рукою.
-          </p>
-        </div>
+      <div className="max-w-7xl mx-auto px-4 sm:px-6">
+        <PageHeader
+          eyebrow="Довідник"
+          title="Комунальні служби Харкова"
+          subtitle="Корисні контакти комунальних та адміністративних служб для мешканців Харкова. Збережіть посилання на цю сторінку — всі контакти під рукою."
+        />
 
         {/* Emergency banner */}
         <GlassBanner compact className="mb-12" glassClassName="p-5 sm:p-7 flex flex-col sm:flex-row items-center gap-6">

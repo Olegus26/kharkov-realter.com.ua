@@ -16,6 +16,7 @@ $base = 'https://kharkov-realter.com.ua';
 
 $staticUrls = array(
     array('loc' => $base . '/', 'changefreq' => 'daily', 'priority' => '1.0'),
+    array('loc' => $base . '/novobudovy', 'changefreq' => 'weekly', 'priority' => '0.90'),
     array('loc' => $base . '/eoselia', 'changefreq' => 'weekly', 'priority' => '0.85'),
     array('loc' => $base . '/evidnovlennya', 'changefreq' => 'weekly', 'priority' => '0.85'),
     array('loc' => $base . '/kontakty', 'changefreq' => 'monthly', 'priority' => '0.85'),
@@ -118,6 +119,26 @@ foreach ($staticUrls as $u) {
     echo '    <changefreq>' . kr_xml_esc($u['changefreq']) . "</changefreq>\n";
     echo '    <priority>' . kr_xml_esc($u['priority']) . "</priority>\n";
     echo "  </url>\n";
+}
+
+$nbFile = dirname(__FILE__) . DIRECTORY_SEPARATOR . 'new_buildings.json';
+if (is_file($nbFile)) {
+    $nbRaw = @file_get_contents($nbFile);
+    $nbMap = is_string($nbRaw) ? json_decode($nbRaw, true) : null;
+    if (is_array($nbMap)) {
+        foreach ($nbMap as $slug => $nb) {
+            if (!preg_match('/^[a-z0-9-]+$/', (string)$slug)) {
+                continue;
+            }
+            $hasLayouts = is_array($nb) && !empty($nb['layoutsCount']);
+            echo "  <url>\n";
+            echo '    <loc>' . kr_xml_esc($base . '/novobudovy/' . $slug) . "</loc>\n";
+            echo '    <lastmod>' . $today . "</lastmod>\n";
+            echo "    <changefreq>weekly</changefreq>\n";
+            echo '    <priority>' . ($hasLayouts ? '0.80' : '0.70') . "</priority>\n";
+            echo "  </url>\n";
+        }
+    }
 }
 
 foreach ($activeLandings as $path => $entry) {

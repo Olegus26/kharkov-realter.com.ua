@@ -16,6 +16,8 @@ const STATUS_STAMPS = [
   { key: 'deposit', src: '/images/stamps/stamp-deposit.webp', alt: 'Завдаток' },
 ]
 
+const escapeRegExp = (value) => String(value || '').replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+
 const formatPrice = (price, deal) => {
   if (!price) return '—'
   if (deal === 'rent') return `${price.toLocaleString('uk-UA')} грн`
@@ -97,7 +99,7 @@ const PropertyCard = memo(({ property, className = '', priority = false }) => {
         ?.replace(/\s*\([^)]*\)$/, '')
         ?.trim() || property.title
     if (property.type === 'house' && property.building) {
-      return strippedTitle?.replace(new RegExp(`,\\s*${property.building}\\b`, 'i'), '').trim()
+      return strippedTitle?.replace(new RegExp(`,\\s*${escapeRegExp(property.building)}\\b`, 'i'), '').trim()
     }
     return strippedTitle
   }, [property.street, safeBuilding, property.title, property.type, property.building])
@@ -113,8 +115,8 @@ const PropertyCard = memo(({ property, className = '', priority = false }) => {
     if (property.region) return property.region
     if (property.location) {
       let loc = property.location
-      if (property.street) loc = loc.replace(new RegExp(`[,\\s]*${property.street}[^,]*`, 'gi'), '')
-      if (property.building) loc = loc.replace(new RegExp(`[,\\s]*${property.building}`, 'gi'), '')
+      if (property.street) loc = loc.replace(new RegExp(`[,\\s]*${escapeRegExp(property.street)}[^,]*`, 'gi'), '')
+      if (property.building) loc = loc.replace(new RegExp(`[,\\s]*${escapeRegExp(property.building)}`, 'gi'), '')
       loc = loc.replace(/^[,\\s]+|[,\\s]+$/g, '').trim()
       return loc || property.location
     }

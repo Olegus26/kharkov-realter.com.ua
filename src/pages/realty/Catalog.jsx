@@ -1,10 +1,24 @@
-import { useState, useMemo, useEffect, useRef, useCallback, startTransition, lazy, Suspense } from 'react'
-import { useLocation, useNavigate } from 'react-router-dom'
+import { useState, useMemo, useEffect, useLayoutEffect, useRef, useCallback, startTransition, lazy, Suspense } from 'react'
+import { useLocation, useNavigate, useNavigationType } from 'react-router-dom'
 import { motion, AnimatePresence, LayoutGroup } from 'framer-motion'
-import { LayoutGrid, Map as MapIcon, AlertCircle, ChevronDown, SlidersHorizontal, ChevronUp, Check, Hammer, Home as HomeIcon, Building2, MapPin, Hash } from 'lucide-react'
+import { LayoutGrid, Map as MapIcon, AlertCircle, ChevronDown, SlidersHorizontal, ChevronUp, Check, Hammer, Home as HomeIcon, Building2, MapPin, Hash, Search, X } from 'lucide-react'
 import PropertyCard, { PropertyCardSkeleton } from '@/components/realty/PropertyCard'
+import { matchesComplexName } from '@/lib/complexMatcher'
 import { useCatalogObjects } from '@/lib/useCatalogObjects'
 import { setCatalogMapActive } from '@/lib/catalogViewStore'
+import {
+  CORE_CATALOG_PATHS,
+  normalizeCatalogPath,
+  buildDefaultCatalogState,
+  applyPresetOrParamsToState,
+  resolveInitialCatalogState,
+  resolveDealSwitchNavigation,
+  writeSavedCatalogState,
+  readSavedCatalogScroll,
+  writeSavedCatalogScroll,
+  consumeCatalogReturnScroll,
+} from '@/lib/catalogStateStore'
+import { SEO_LANDINGS } from '@/data/seoLandings'
 
 const MapView = lazy(() => import('@/components/realty/MapView'))
 import { Popover, PopoverTrigger, PopoverContent } from '@/components/ui/popover'
@@ -36,37 +50,6 @@ import MascotTelegramModal from '@/components/realty/catalog/MascotTelegramModal
 
 const ITEMS_PER_PAGE = 18
 
-const presetToParams = (preset) => {
-  const p = new URLSearchParams()
-  if (!preset || typeof preset !== 'object') return p
-  if (preset.deal) p.set('deal', String(preset.deal))
-  if (preset.q) p.set('q', String(preset.q))
-  if (preset.sort) p.set('sort', String(preset.sort))
-  if (Array.isArray(preset.subTypes) && preset.subTypes.length > 0) p.set('subTypes', preset.subTypes.join(','))
-  if (preset.minPrice) p.set('minPrice', String(preset.minPrice))
-  if (preset.maxPrice) p.set('maxPrice', String(preset.maxPrice))
-  if (preset.minArea) p.set('minArea', String(preset.minArea))
-  if (preset.maxArea) p.set('maxArea', String(preset.maxArea))
-  if (preset.searchComplex) p.set('searchComplex', String(preset.searchComplex))
-  if (preset.searchStreet) p.set('searchStreet', String(preset.searchStreet))
-  if (preset.searchHouse) p.set('searchHouse', String(preset.searchHouse))
-  if (Array.isArray(preset.metroStations) && preset.metroStations.length > 0) {
-    p.set('metroStations', preset.metroStations.join(','))
-  }
-  if (Array.isArray(preset.districts) && preset.districts.length > 0) {
-    p.set('districts', preset.districts.join(','))
-  }
-  if (Array.isArray(preset.states) && preset.states.length > 0) {
-    p.set('states', preset.states.join(','))
-  }
-  if (preset.eoselia) p.set('eoselia', 'true')
-  if (preset.erecovery) p.set('erecovery', 'true')
-  if (preset.tender) p.set('tender', 'true')
-  if (preset.viewMode) p.set('viewMode', String(preset.viewMode))
-  if (preset.page) p.set('page', String(preset.page))
-  return p
-}
-
 const CatalogPage = ({
   defaultCategory = 'apartment',
   defaultDeal = null,
@@ -75,81 +58,63 @@ const CatalogPage = ({
 }) => {
   const location = useLocation()
   const navigate = useNavigate()
+  const navType = useNavigationType()
+  const normalizedPath = normalizeCatalogPath(location.pathname)
   const pendingPageRef = useRef(null)
 
-  const initialSearchParams = useMemo(() => {
-    if (location.state?.catalogPreset) {
-      return presetToParams(location.state.catalogPreset)
-    }
-    if (location.search) return new URLSearchParams(location.search)
-    if (seoLanding) {
-      return presetToParams({
-        deal: seoLanding.deal,
-        districts: seoLanding.districts,
-        metroStations: seoLanding.metroStations,
-        subTypes: seoLanding.subTypes,
-        searchComplex: seoLanding.searchComplex,
-        eoselia: seoLanding.eoselia,
-        erecovery: seoLanding.erecovery,
-      })
-    }
-    if (typeof window !== 'undefined') {
-      const saved = sessionStorage.getItem('catalogParams')
-      if (saved) return new URLSearchParams(saved)
-    }
-    return new URLSearchParams()
-  }, [])
+  const [initialBoot] = useState(() =>
+    resolveInitialCatalogState({
+      normalizedPath,
+      locationKey: location.key,
+      locationState: location.state,
+      locationSearch: location.search,
+      navType,
+      seoLanding,
+      defaultCategory,
+      defaultDeal,
+      defaultDistricts,
+    })
+  )
+  const initialState = initialBoot.state
+  const skipEntranceAnimRef = useRef(initialBoot.isRestored)
+  const handledLocationKeyRef = useRef(location.key)
+  const didInitialScrollRef = useRef(false)
 
-  const [deal, setDeal] = useState(initialSearchParams.get('deal') || defaultDeal || 'sale')
-  const [category, setCategory] = useState(defaultCategory)
-  const [searchQuery, setSearchQuery] = useState(initialSearchParams.get('q') || '')
-  const [sortBy, setSortBy] = useState(initialSearchParams.get('sort') || 'date_desc')
+  const [deal] = useState(initialState.deal)
+  const [category] = useState(initialState.category)
+  const [searchQuery, setSearchQuery] = useState(initialState.searchQuery)
+  const [sortBy, setSortBy] = useState(initialState.sortBy)
   const [isSortOpen, setIsSortOpen] = useState(false)
   const [isMobileSortOpen, setIsMobileSortOpen] = useState(false)
   const [isMobileFilterOpen, setIsMobileFilterOpen] = useState(false)
-  const [subTypes, setSubTypes] = useState(
-    initialSearchParams.get('subTypes') ? initialSearchParams.get('subTypes').split(',') : []
-  )
-  const [minPrice, setMinPrice] = useState(initialSearchParams.get('minPrice') || '')
-  const [maxPrice, setMaxPrice] = useState(initialSearchParams.get('maxPrice') || '')
-  const [minArea, setMinArea] = useState(initialSearchParams.get('minArea') || '')
-  const [maxArea, setMaxArea] = useState(initialSearchParams.get('maxArea') || '')
+  const [subTypes, setSubTypes] = useState(initialState.subTypes)
+  const [minPrice, setMinPrice] = useState(initialState.minPrice)
+  const [maxPrice, setMaxPrice] = useState(initialState.maxPrice)
+  const [minArea, setMinArea] = useState(initialState.minArea)
+  const [maxArea, setMaxArea] = useState(initialState.maxArea)
 
-  const [searchComplex, setSearchComplex] = useState(initialSearchParams.get('searchComplex') || '')
-  const [searchStreet, setSearchStreet] = useState(initialSearchParams.get('searchStreet') || '')
-  const [searchHouse, setSearchHouse] = useState(initialSearchParams.get('searchHouse') || '')
+  const [searchComplex, setSearchComplex] = useState(initialState.searchComplex)
+  const [searchStreet, setSearchStreet] = useState(initialState.searchStreet)
+  const [searchHouse, setSearchHouse] = useState(initialState.searchHouse)
   const [geoData, setGeoData] = useState({ streets: [], houses: {}, complexes: [] })
 
-  const [metroStations, setMetroStations] = useState(
-    initialSearchParams.get('metroStations') ? initialSearchParams.get('metroStations').split(',') : []
-  )
-  const [districts, setDistricts] = useState(
-    initialSearchParams.get('districts')
-      ? initialSearchParams.get('districts').split(',')
-      : Array.isArray(defaultDistricts) ? defaultDistricts : []
-  )
-  const [states, setStates] = useState(
-    initialSearchParams.get('states') ? initialSearchParams.get('states').split(',') : []
-  )
-  const [minFloor, setMinFloor] = useState(initialSearchParams.get('minFloor') || '')
-  const [maxFloor, setMaxFloor] = useState(initialSearchParams.get('maxFloor') || '')
-  const [minFloorsTotal, setMinFloorsTotal] = useState(initialSearchParams.get('minFloorsTotal') || '')
-  const [maxFloorsTotal, setMaxFloorsTotal] = useState(initialSearchParams.get('maxFloorsTotal') || '')
-  const [filterEoselia, setFilterEoselia] = useState(
-    initialSearchParams.get('eoselia') === 'true' || initialSearchParams.get('program') === 'eoselia'
-  )
-  const [filterErecovery, setFilterErecovery] = useState(
-    initialSearchParams.get('erecovery') === 'true' || initialSearchParams.get('program') === 'erecovery'
-  )
-  const [filterTender, setFilterTender] = useState(initialSearchParams.get('tender') === 'true')
+  const [metroStations, setMetroStations] = useState(initialState.metroStations)
+  const [districts, setDistricts] = useState(initialState.districts)
+  const [states, setStates] = useState(initialState.states)
+  const [minFloor, setMinFloor] = useState(initialState.minFloor)
+  const [maxFloor, setMaxFloor] = useState(initialState.maxFloor)
+  const [minFloorsTotal, setMinFloorsTotal] = useState(initialState.minFloorsTotal)
+  const [maxFloorsTotal, setMaxFloorsTotal] = useState(initialState.maxFloorsTotal)
+  const [filterEoselia, setFilterEoselia] = useState(initialState.filterEoselia)
+  const [filterErecovery, setFilterErecovery] = useState(initialState.filterErecovery)
+  const [filterTender, setFilterTender] = useState(initialState.filterTender)
 
-  const [viewMode, setViewMode] = useState(initialSearchParams.get('viewMode') || 'list')
+  const [viewMode, setViewMode] = useState(initialState.viewMode)
   const [showMapFilters, setShowMapFilters] = useState(
     typeof window !== 'undefined' ? window.innerWidth >= 1024 : true
   )
-  const [showAdvancedFilters, setShowAdvancedFilters] = useState(false)
-  const [currentPage, setCurrentPage] = useState(Number(initialSearchParams.get('page')) || 1)
-  const prevDefaultCategoryRef = useRef(defaultCategory)
+  const [showAdvancedFilters, setShowAdvancedFilters] = useState(initialState.showAdvancedFilters)
+  const [currentPage, setCurrentPage] = useState(initialState.currentPage)
   const [isPromoDismissed, setIsPromoDismissed] = useState(() => {
     if (typeof window === 'undefined') return false
     return sessionStorage.getItem('kh_catalog_tg_promo_dismissed') === 'true'
@@ -183,7 +148,9 @@ const CatalogPage = ({
       .then(([streets, houses, complexes]) => {
         setGeoData({ streets, houses, complexes })
       })
-      .catch((e) => console.error('Error loading geo data', e))
+      .catch((e) => {
+        if (import.meta.env.DEV) console.error('Error loading geo data', e)
+      })
   }, [])
 
   useEffect(() => {
@@ -231,220 +198,190 @@ const CatalogPage = ({
 
   const handleDealChange = (nextDeal) => {
     if (deal === nextDeal) return
-    setDeal(nextDeal)
     trackCategorySelect({ category, dealType: nextDeal, source: 'catalog_bar' })
+    const target = resolveDealSwitchNavigation({
+      nextDeal,
+      category,
+      currentLanding: seoLanding,
+      allLandings: SEO_LANDINGS,
+      currentState: latestStateRef.current,
+    })
+    navigate(target.pathname, target.state ? { state: target.state } : undefined)
   }
 
   const handleCategoryChange = (catValue) => {
     if (category === catValue) return
-    setCategory(catValue)
-    setSubTypes([])
-    setCurrentPage(1)
     trackCategorySelect({ category: catValue, dealType: deal, source: 'catalog_bar' })
-    const rentPaths = {
-      apartment: '/orenda-kvartyr',
-      house: '/orenda-budynkiv',
-      commercial: '/orenda-komertsii',
-    }
-    const salePaths = {
-      apartment: '/flats',
-      house: '/houses',
-      commercial: '/realtys',
-    }
-    const targetPath = deal === 'rent' ? rentPaths[catValue] : salePaths[catValue]
+    const targetPath = CORE_CATALOG_PATHS[deal]?.[catValue]
     if (!targetPath) return
-    navigate(targetPath, { replace: true })
+    navigate(targetPath, {
+      state: viewMode !== 'list' ? { catalogPreset: { viewMode } } : undefined,
+    })
   }
 
-  const currentPageRef_seoPath = useRef(seoLanding?.path || '')
+  const stateSnapshot = useMemo(
+    () => ({
+      deal,
+      category,
+      searchQuery,
+      sortBy,
+      subTypes,
+      minPrice,
+      maxPrice,
+      minArea,
+      maxArea,
+      searchComplex,
+      searchStreet,
+      searchHouse,
+      metroStations,
+      districts,
+      states,
+      minFloor,
+      maxFloor,
+      minFloorsTotal,
+      maxFloorsTotal,
+      filterEoselia,
+      filterErecovery,
+      filterTender,
+      viewMode,
+      showAdvancedFilters,
+      currentPage,
+    }),
+    [
+      deal,
+      category,
+      searchQuery,
+      sortBy,
+      subTypes,
+      minPrice,
+      maxPrice,
+      minArea,
+      maxArea,
+      searchComplex,
+      searchStreet,
+      searchHouse,
+      metroStations,
+      districts,
+      states,
+      minFloor,
+      maxFloor,
+      minFloorsTotal,
+      maxFloorsTotal,
+      filterEoselia,
+      filterErecovery,
+      filterTender,
+      viewMode,
+      showAdvancedFilters,
+      currentPage,
+    ]
+  )
 
+  const latestStateRef = useRef(stateSnapshot)
+  latestStateRef.current = stateSnapshot
+
+  // Canonicalize legacy ?deal=rent / ?deal=sale links onto the matching deal route
   useEffect(() => {
-    const nextPath = seoLanding?.path || ''
-    if (currentPageRef_seoPath.current === nextPath) return
-    currentPageRef_seoPath.current = nextPath
-    if (!seoLanding) return
-
-    setDeal(seoLanding.deal || 'sale')
-    setCategory(seoLanding.category || 'apartment')
-    setDistricts(Array.isArray(seoLanding.districts) ? seoLanding.districts : [])
-    setSearchQuery('')
-    setSubTypes(Array.isArray(seoLanding.subTypes) ? seoLanding.subTypes : [])
-    setMinPrice('')
-    setMaxPrice('')
-    setMinArea('')
-    setMaxArea('')
-    setSearchComplex(seoLanding.searchComplex || '')
-    setSearchStreet('')
-    setSearchHouse('')
-    setMetroStations(Array.isArray(seoLanding.metroStations) ? seoLanding.metroStations : [])
-    setStates([])
-    setMinFloor('')
-    setMaxFloor('')
-    setMinFloorsTotal('')
-    setMaxFloorsTotal('')
-    setFilterEoselia(Boolean(seoLanding.eoselia))
-    setFilterErecovery(Boolean(seoLanding.erecovery))
-    setFilterTender(false)
-    setCurrentPage(1)
-  }, [seoLanding])
-
-  useEffect(() => {
-    if (prevDefaultCategoryRef.current === defaultCategory) return
-    prevDefaultCategoryRef.current = defaultCategory
-    setCategory(defaultCategory)
-    setSubTypes([])
-  }, [defaultCategory])
-
-  useEffect(() => {
-    const handlePopState = () => {
-      const path = window.location.pathname
-      const found = CATEGORIES.find((c) => path.startsWith(c.path))
-      if (found && found.value !== category) {
-        setCategory(found.value)
-        setSubTypes([])
-      }
-    }
-    window.addEventListener('popstate', handlePopState)
-    return () => window.removeEventListener('popstate', handlePopState)
-  }, [category])
+    if (!location.search) return
+    const params = new URLSearchParams(location.search)
+    const queryDeal = params.get('deal')
+    if (queryDeal !== 'rent' && queryDeal !== 'sale') return
+    if (queryDeal === deal) return
+    const targetPath = CORE_CATALOG_PATHS[queryDeal]?.[category]
+    if (!targetPath || targetPath === normalizedPath) return
+    params.delete('deal')
+    const rest = params.toString()
+    navigate(rest ? `${targetPath}?${rest}` : targetPath, { replace: true })
+  }, [location.search, deal, category, normalizedPath, navigate])
 
   useEffect(() => {
     const preset = location.state?.catalogPreset
     const hasSearch = Boolean(location.search)
+
+    if (handledLocationKeyRef.current === location.key) {
+      if (preset && typeof window !== 'undefined') {
+        const nextHistoryState = window.history.state ? { ...window.history.state, usr: null } : {}
+        window.history.replaceState(nextHistoryState, '', location.pathname + location.search)
+      }
+      return
+    }
+
+    handledLocationKeyRef.current = location.key
     if (!preset && !hasSearch) return
 
-    const p = preset ? presetToParams(preset) : new URLSearchParams(location.search)
-    const shouldReset = Boolean(preset?.reset)
+    const defaultState = buildDefaultCatalogState({
+      seoLanding,
+      defaultCategory,
+      defaultDeal,
+      defaultDistricts,
+    })
+    const source = preset || new URLSearchParams(location.search)
+    const shouldReset = Boolean(preset?.reset) && navType !== 'POP'
+    const nextState = applyPresetOrParamsToState(latestStateRef.current, source, {
+      reset: shouldReset,
+      defaultState,
+    })
+
+    setSearchQuery(nextState.searchQuery)
+    setSortBy(nextState.sortBy)
+    setSubTypes(nextState.subTypes)
+    setMinPrice(nextState.minPrice)
+    setMaxPrice(nextState.maxPrice)
+    setMinArea(nextState.minArea)
+    setMaxArea(nextState.maxArea)
+    setSearchComplex(nextState.searchComplex)
+    setSearchStreet(nextState.searchStreet)
+    setSearchHouse(nextState.searchHouse)
+    setMetroStations(nextState.metroStations)
+    setDistricts(nextState.districts)
+    setStates(nextState.states)
+    setMinFloor(nextState.minFloor)
+    setMaxFloor(nextState.maxFloor)
+    setMinFloorsTotal(nextState.minFloorsTotal)
+    setMaxFloorsTotal(nextState.maxFloorsTotal)
+    setFilterEoselia(nextState.filterEoselia)
+    setFilterErecovery(nextState.filterErecovery)
+    setFilterTender(nextState.filterTender)
+    setViewMode(nextState.viewMode)
+    setShowAdvancedFilters(nextState.showAdvancedFilters)
+
+    const hasExplicitPage = Boolean(
+      shouldReset ||
+      (preset && (preset.page != null || preset.currentPage != null)) ||
+      (hasSearch && new URLSearchParams(location.search).has('page'))
+    )
+    if (hasExplicitPage) {
+      pendingPageRef.current = nextState.currentPage
+      setCurrentPage(nextState.currentPage)
+    }
 
     if (shouldReset) {
-      setDeal(p.get('deal') || 'sale')
-      setSearchQuery(p.get('q') || '')
-      setSortBy(p.get('sort') || 'date_desc')
-      setSubTypes(p.get('subTypes') ? p.get('subTypes').split(',') : [])
-      setMinPrice(p.get('minPrice') || '')
-      setMaxPrice(p.get('maxPrice') || '')
-      setMinArea(p.get('minArea') || '')
-      setMaxArea(p.get('maxArea') || '')
-      setSearchComplex(p.get('searchComplex') || '')
-      setSearchStreet(p.get('searchStreet') || '')
-      setSearchHouse(p.get('searchHouse') || '')
-      setMetroStations(p.get('metroStations') ? p.get('metroStations').split(',') : [])
-      setDistricts(p.get('districts') ? p.get('districts').split(',') : [])
-      setStates(p.get('states') ? p.get('states').split(',') : [])
-      setMinFloor('')
-      setMaxFloor('')
-      setMinFloorsTotal('')
-      setMaxFloorsTotal('')
-      setFilterEoselia(p.get('eoselia') === 'true')
-      setFilterErecovery(p.get('erecovery') === 'true')
-      setFilterTender(p.get('tender') === 'true')
-      const targetPage = Number(p.get('page')) || 1
-      pendingPageRef.current = targetPage
-      setCurrentPage(targetPage)
-    } else {
-      if (p.has('deal')) setDeal(p.get('deal') || 'sale')
-      if (p.has('q')) setSearchQuery(p.get('q') || '')
-      if (p.has('sort')) setSortBy(p.get('sort') || 'date_desc')
-      if (p.has('searchStreet')) setSearchStreet(p.get('searchStreet') || '')
-      if (p.has('searchComplex')) setSearchComplex(p.get('searchComplex') || '')
-      if (p.has('searchHouse')) setSearchHouse(p.get('searchHouse') || '')
-      if (p.has('metroStations')) {
-        const val = p.get('metroStations')
-        setMetroStations(val ? val.split(',') : [])
-      }
-      if (p.has('districts')) {
-        const val = p.get('districts')
-        setDistricts(val ? val.split(',') : [])
-      }
-      if (p.has('eoselia') || p.has('program')) {
-        setFilterEoselia(p.get('eoselia') === 'true' || p.get('program') === 'eoselia')
-      }
-      if (p.has('erecovery') || p.has('program')) {
-        setFilterErecovery(p.get('erecovery') === 'true' || p.get('program') === 'erecovery')
-      }
-      if (p.has('tender')) setFilterTender(p.get('tender') === 'true')
-      if (p.has('subTypes')) {
-        const val = p.get('subTypes')
-        setSubTypes(val ? val.split(',') : [])
-      }
-      if (p.has('minPrice')) setMinPrice(p.get('minPrice') || '')
-      if (p.has('maxPrice')) setMaxPrice(p.get('maxPrice') || '')
-      if (p.has('viewMode')) setViewMode(p.get('viewMode') || 'list')
-      if (p.has('page')) {
-        const targetPage = Number(p.get('page')) || 1
-        pendingPageRef.current = targetPage
-        setCurrentPage(targetPage)
+      skipEntranceAnimRef.current = false
+      writeSavedCatalogScroll(normalizedPath, 0)
+      if (typeof window !== 'undefined') {
+        window.scrollTo({ top: 0, left: 0, behavior: 'instant' })
       }
     }
 
     if (typeof window !== 'undefined') {
-      const nextState = window.history.state ? { ...window.history.state, usr: null } : {}
-      window.history.replaceState(nextState, '', location.pathname)
-    }
-  }, [location.key, location.pathname, location.search, location.state])
-
-  useEffect(() => {
-    const params = new URLSearchParams()
-    if (deal) params.set('deal', deal)
-    if (searchQuery) params.set('q', searchQuery)
-    if (sortBy && sortBy !== 'date_desc') params.set('sort', sortBy)
-    if (subTypes.length > 0) params.set('subTypes', subTypes.join(','))
-    if (minPrice) params.set('minPrice', minPrice)
-    if (maxPrice) params.set('maxPrice', maxPrice)
-    if (minArea) params.set('minArea', minArea)
-    if (maxArea) params.set('maxArea', maxArea)
-    if (searchComplex) params.set('searchComplex', searchComplex)
-    if (searchStreet) params.set('searchStreet', searchStreet)
-    if (searchHouse) params.set('searchHouse', searchHouse)
-    if (metroStations.length > 0) params.set('metroStations', metroStations.join(','))
-    if (districts.length > 0) params.set('districts', districts.join(','))
-    if (states.length > 0) params.set('states', states.join(','))
-    if (minFloor) params.set('minFloor', minFloor)
-    if (maxFloor) params.set('maxFloor', maxFloor)
-    if (minFloorsTotal) params.set('minFloorsTotal', minFloorsTotal)
-    if (maxFloorsTotal) params.set('maxFloorsTotal', maxFloorsTotal)
-    if (filterEoselia) params.set('eoselia', 'true')
-    if (filterErecovery) params.set('erecovery', 'true')
-    if (filterTender) params.set('tender', 'true')
-    if (viewMode !== 'list') params.set('viewMode', viewMode)
-    if (currentPage > 1) params.set('page', String(currentPage))
-
-    const searchString = params.toString()
-    try {
-      if (searchString) {
-        sessionStorage.setItem('catalogParams', '?' + searchString)
-      } else {
-        sessionStorage.removeItem('catalogParams')
-      }
-    } catch {
-      // Storage unavailable
+      const nextHistoryState = window.history.state ? { ...window.history.state, usr: null } : {}
+      window.history.replaceState(nextHistoryState, '', location.pathname)
     }
   }, [
-    deal,
-    category,
-    searchQuery,
-    sortBy,
-    subTypes,
-    minPrice,
-    maxPrice,
-    minArea,
-    maxArea,
-    searchComplex,
-    searchStreet,
-    searchHouse,
-    metroStations,
-    districts,
-    states,
-    minFloor,
-    maxFloor,
-    minFloorsTotal,
-    maxFloorsTotal,
-    filterEoselia,
-    filterErecovery,
-    filterTender,
-    viewMode,
-    currentPage,
+    location.key,
+    location.pathname,
+    location.search,
+    location.state,
+    navType,
+    normalizedPath,
+    seoLanding,
+    defaultCategory,
+    defaultDeal,
+    defaultDistricts,
   ])
+
+  useEffect(() => {
+    writeSavedCatalogState(normalizedPath, location.key, stateSnapshot)
+  }, [normalizedPath, location.key, stateSnapshot])
 
   const filterSignature = JSON.stringify([
     deal,
@@ -469,13 +406,13 @@ const CatalogPage = ({
     filterEoselia,
     filterErecovery,
     filterTender,
-    viewMode,
   ])
   const prevFilterSignatureRef = useRef(filterSignature)
 
   useEffect(() => {
     if (prevFilterSignatureRef.current === filterSignature) return
     prevFilterSignatureRef.current = filterSignature
+    skipEntranceAnimRef.current = false
     if (pendingPageRef.current !== null) {
       setCurrentPage(pendingPageRef.current)
       pendingPageRef.current = null
@@ -484,34 +421,81 @@ const CatalogPage = ({
     setCurrentPage(1)
   }, [filterSignature])
 
-  // Restore scroll position when returning from a property detail page and track scroll offset
-  useEffect(() => {
+  // Restore scroll position when returning to this catalog route and track scroll offset per path
+  useLayoutEffect(() => {
     if (typeof window === 'undefined' || viewMode !== 'list') return
 
-    let isRestoring = sessionStorage.getItem('catalogReturnScroll') === '1'
-    if (isRestoring) {
-      const savedY = Number(sessionStorage.getItem('catalogScrollY') || 0)
-      sessionStorage.removeItem('catalogReturnScroll')
-      if (savedY > 0) {
-        requestAnimationFrame(() => {
-          window.scrollTo({ top: savedY, behavior: 'instant' })
-          setTimeout(() => {
-            isRestoring = false
-          }, 80)
+    const hasReturnFlag = consumeCatalogReturnScroll()
+    const shouldRestore = !didInitialScrollRef.current ? (hasReturnFlag || navType === 'POP') : true
+    didInitialScrollRef.current = true
+
+    const savedY = shouldRestore ? readSavedCatalogScroll(normalizedPath) : 0
+    let isRestoringScroll = shouldRestore
+    let rafId = null
+    let intervalId = null
+
+    const stopRestoring = () => {
+      isRestoringScroll = false
+      if (rafId !== null) {
+        window.cancelAnimationFrame(rafId)
+        rafId = null
+      }
+      if (intervalId !== null) {
+        clearInterval(intervalId)
+        intervalId = null
+      }
+      window.removeEventListener('wheel', handleUserScrollInterrupt)
+      window.removeEventListener('touchmove', handleUserScrollInterrupt)
+      window.removeEventListener('keydown', handleKeyScrollInterrupt)
+    }
+
+    const handleUserScrollInterrupt = () => {
+      stopRestoring()
+    }
+
+    const handleKeyScrollInterrupt = (e) => {
+      if (['ArrowDown', 'ArrowUp', 'PageDown', 'PageUp', 'Space', 'Home', 'End', ' '].includes(e.key)) {
+        stopRestoring()
+      }
+    }
+
+    if (!shouldRestore) {
+      writeSavedCatalogScroll(normalizedPath, 0)
+      window.scrollTo({ top: 0, left: 0, behavior: 'instant' })
+    } else {
+      window.scrollTo({ top: savedY, left: 0, behavior: 'instant' })
+      if (savedY === 0 || Math.abs(window.scrollY - savedY) <= 4) {
+        rafId = window.requestAnimationFrame(() => {
+          rafId = null
+          stopRestoring()
         })
       } else {
-        isRestoring = false
+        window.addEventListener('wheel', handleUserScrollInterrupt, { passive: true })
+        window.addEventListener('touchmove', handleUserScrollInterrupt, { passive: true })
+        window.addEventListener('keydown', handleKeyScrollInterrupt)
+        let attempts = 0
+        intervalId = setInterval(() => {
+          attempts += 1
+          window.scrollTo({ top: savedY, left: 0, behavior: 'instant' })
+          if (Math.abs(window.scrollY - savedY) <= 4 || attempts >= 35) {
+            stopRestoring()
+          }
+        }, 60)
       }
     }
 
     const handleScrollSave = () => {
-      if (isRestoring) return
-      sessionStorage.setItem('catalogScrollY', String(window.scrollY))
+      if (isRestoringScroll) return
+      if (normalizeCatalogPath(window.location.pathname) !== normalizedPath) return
+      writeSavedCatalogScroll(normalizedPath, window.scrollY)
     }
 
     window.addEventListener('scroll', handleScrollSave, { passive: true })
-    return () => window.removeEventListener('scroll', handleScrollSave)
-  }, [viewMode])
+    return () => {
+      stopRestoring()
+      window.removeEventListener('scroll', handleScrollSave)
+    }
+  }, [normalizedPath, viewMode, navType])
 
   useEffect(() => {
     if (viewMode === 'map' || isMobileFilterOpen) {
@@ -555,6 +539,8 @@ const CatalogPage = ({
   }
 
   const handlePageChange = (newPage) => {
+    skipEntranceAnimRef.current = false
+    writeSavedCatalogScroll(normalizedPath, 0)
     setCurrentPage(newPage)
     setTimeout(() => {
       const el = document.getElementById('catalog-top')
@@ -623,8 +609,14 @@ const CatalogPage = ({
   const isCrossCatalogLookup = searchIntent.type === 'tag' || searchIntent.type === 'phone'
   const otherDeal = deal === 'rent' ? 'sale' : 'rent'
 
-  const { data: primaryProperties = [], isLoading, isFetching, error } = useCatalogObjects(deal, {
-    skipIdleDelay: isCrossCatalogLookup,
+  const {
+    data: primaryProperties = [],
+    isLoading,
+    isFetching,
+    isPlaceholderData,
+    error,
+  } = useCatalogObjects(deal, {
+    skipIdleDelay: isCrossCatalogLookup || hasFilters || currentPage > 1,
   })
   const { data: secondaryProperties = [], isFetching: isFetchingSecondary } = useCatalogObjects(otherDeal, {
     enabled: isCrossCatalogLookup,
@@ -671,13 +663,14 @@ const CatalogPage = ({
       }
 
       if (searchComplex) {
-        const c = searchComplex.toLowerCase().trim()
-        const cClean = c.replace(/^жк\s+/i, '').trim()
-        const text = `${p.title || ''} ${p.location || ''} ${p.description || ''}`.toLowerCase()
         const complexPatterns = seoLanding?.searchComplex === searchComplex ? seoLanding?.match?.complexPatterns : null
-        const matchesC = Array.isArray(complexPatterns) && complexPatterns.length > 0
-          ? complexPatterns.some((pat) => text.includes(pat))
-          : (text.includes(c) || (cClean.length >= 3 && text.includes(cClean)))
+        let matchesC = false
+        if (Array.isArray(complexPatterns) && complexPatterns.length > 0) {
+          const text = `${p.title || ''} ${p.location || ''} ${p.complex || ''} ${p.description || ''} | ${p.kw || ''}`.toLowerCase()
+          matchesC = complexPatterns.some((pat) => text.includes(pat))
+        } else {
+          matchesC = matchesComplexName(p, searchComplex)
+        }
         if (!matchesC) return false
       }
 
@@ -838,23 +831,29 @@ const CatalogPage = ({
     filtered.length,
   ])
 
-  const isLookupLoading =
-    isLoading || (isCrossCatalogLookup && (isFetching || isFetchingSecondary) && filtered.length === 0)
-
   const promoPagesBefore = useMemo(() => {
     if (isPromoDismissed || currentPage <= 1) return 0
     return Math.floor((currentPage - 2) / 3) + 1
   }, [currentPage, isPromoDismissed])
 
-  const promoInsertIndex = useMemo(() => {
-    const min = 2
-    const max = 14
-    return Math.floor(Math.random() * (max - min + 1)) + min
-  }, [currentPage])
+  const promoInsertIndex = useMemo(() => 2 + (((currentPage - 1) * 5) % 12), [currentPage])
 
   const totalPages = Math.ceil(filtered.length / ITEMS_PER_PAGE)
   const pageSize = shouldShowPromo ? ITEMS_PER_PAGE - 1 : ITEMS_PER_PAGE
   const startIndex = Math.max(0, (currentPage - 1) * ITEMS_PER_PAGE - promoPagesBefore)
+
+  const isPageHydrating = isPlaceholderData && currentPage > 1 && startIndex >= filtered.length
+  const isLookupLoading =
+    isLoading ||
+    isPageHydrating ||
+    (isCrossCatalogLookup && (isFetching || isFetchingSecondary) && filtered.length === 0)
+
+  useEffect(() => {
+    if (isLoading || isFetching || isPlaceholderData) return
+    if (totalPages > 0 && currentPage > totalPages) {
+      setCurrentPage(totalPages)
+    }
+  }, [isLoading, isFetching, isPlaceholderData, totalPages, currentPage])
 
   const currentItems = useMemo(() => {
     if (viewMode !== 'list') return filtered
@@ -888,9 +887,13 @@ const CatalogPage = ({
     [filtered, category, deal]
   )
 
+  const matchesLandingContext = Boolean(
+    seoLanding && seoLanding.deal === deal && seoLanding.category === category
+  )
+
   const getSeoTitle = () => {
-    if (seoLanding && !hasFilters) return seoLanding.title
-    if (seoLanding && hasFilters) {
+    if (matchesLandingContext && !hasFilters) return seoLanding.title
+    if (matchesLandingContext && hasFilters) {
       const landingDistricts = seoLanding.districts || []
       const landingMetros = seoLanding.metroStations || []
       const landingSubTypes = seoLanding.subTypes || []
@@ -940,7 +943,7 @@ const CatalogPage = ({
   }
 
   const getSeoDescription = () => {
-    if (seoLanding) return seoLanding.description
+    if (matchesLandingContext) return seoLanding.description
     const DESCRIPTIONS_BY_ROUTE = {
       apartment_rent: 'Актуальна оренда квартир у Харкові на довгий термін: 1-, 2-, 3-кімнатні квартири з реальними фото та цінами. Перевірені власники, швидке заселення.',
       apartment_sale: 'Актуальний каталог квартир у Харкові: 1-, 2-, 3-кімнатні квартири, новобудови та вторинний ринок з реальними фото і цінами. Підбір під єОселя та єВідновлення.',
@@ -1187,15 +1190,7 @@ const CatalogPage = ({
             ]
         return <JsonLd data={generateBreadcrumbSchema(crumbs)} />
       })()}
-      {viewMode === 'list' ? (
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 w-full mb-3">
-          <h1 className="font-cormorant text-2xl sm:text-3xl font-bold text-[#16325B] tracking-tight leading-tight">
-            {displayH1}
-          </h1>
-        </div>
-      ) : (
-        <h1 className="sr-only">{displayH1}</h1>
-      )}
+      <h1 className="sr-only">{displayH1}</h1>
       <h2 className="sr-only">{t.searchSectionAria}</h2>
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 w-full relative z-40">
@@ -1397,7 +1392,7 @@ const CatalogPage = ({
                 <LayoutGroup id={`catalog-desktop-${viewMode}`}>
                   <div className="p-4 flex flex-col gap-3.5">
                     <div className="flex flex-row items-center justify-between gap-3 border-b border-slate-200/70 pb-3.5">
-                      <div className="flex items-center gap-2.5 w-auto">
+                      <div className="flex items-center gap-2.5 shrink-0">
                         <div className="flex p-1 h-10 bg-slate-100/90 border border-slate-200/60 rounded-xl w-auto shrink-0 relative">
                           {[
                             ['sale', t.sale],
@@ -1448,7 +1443,30 @@ const CatalogPage = ({
                         </div>
                       </div>
 
-                      <div className="flex items-center justify-end gap-3 w-auto ml-auto">
+                      <div className="relative flex-1 min-w-[160px] max-w-sm flex items-center">
+                        <Search className="w-4 h-4 text-slate-400 absolute left-3.5 pointer-events-none shrink-0" aria-hidden="true" />
+                        <input
+                          type="text"
+                          value={searchQuery}
+                          onChange={(e) => setSearchQuery(e.target.value)}
+                          placeholder={t.mobileSearchPlaceholder}
+                          aria-label={t.mobileSearchLabel}
+                          className="w-full h-10 bg-slate-50/90 hover:bg-slate-100/80 focus:bg-white border border-slate-200/80 focus:border-navy/45 focus:ring-2 focus:ring-navy/15 rounded-xl pl-9 pr-8 text-xs xl:text-sm font-inter text-foreground placeholder:text-slate-400 outline-none transition-all"
+                        />
+                        {searchQuery && (
+                          <button
+                            type="button"
+                            tabIndex={0}
+                            onClick={() => setSearchQuery('')}
+                            aria-label={t.resetAll}
+                            className="absolute right-2 p-1 rounded-lg hover:bg-slate-200/70 text-muted-foreground hover:text-foreground transition-colors cursor-pointer"
+                          >
+                            <X className="w-3.5 h-3.5" aria-hidden="true" />
+                          </button>
+                        )}
+                      </div>
+
+                      <div className="flex items-center justify-end gap-3 shrink-0">
                         <div className="flex p-1 h-10 bg-slate-100/90 border border-slate-200/60 rounded-xl relative shrink-0">
                           {[
                             { id: 'list', icon: LayoutGrid, label: t.list },
@@ -1817,9 +1835,12 @@ const CatalogPage = ({
                   return (
                     <motion.div
                       key={item.id}
-                      initial={i === 0 ? false : { opacity: 0, y: 12 }}
+                      initial={skipEntranceAnimRef.current || i === 0 ? false : { opacity: 0, y: 12 }}
                       animate={{ opacity: 1, y: 0 }}
-                      transition={{ duration: 0.25, delay: i === 0 ? 0 : (i % 18) * 0.025 }}
+                      transition={{
+                        duration: 0.25,
+                        delay: skipEntranceAnimRef.current || i === 0 ? 0 : (i % 18) * 0.025,
+                      }}
                       className="h-full"
                     >
                       <PropertyCard property={item.data} priority={i === 0} />
@@ -1894,7 +1915,7 @@ const CatalogPage = ({
       />
 
       {/* Mascot Telegram Scroll Popup Modal */}
-      <MascotTelegramModal deal={deal} />
+      <MascotTelegramModal deal={deal} disabled={viewMode === 'map' || isMobileFilterOpen} />
     </div>
   )
 }

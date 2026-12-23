@@ -15,13 +15,13 @@ export const Autocomplete = ({
   icon: Icon = Search,
 }) => {
   const [isOpen, setIsOpen] = useState(false)
-  const [inputValue, setInputValue] = useState('')
+  const [inputValue, setInputValue] = useState(value || '')
   const containerRef = useRef(null)
 
   useEffect(() => {
     if (!isOpen) {
       const selected = options.find((o) => o.value === value)
-      setInputValue(selected ? selected.label : '')
+      setInputValue(selected ? selected.label : (value || ''))
     }
   }, [value, isOpen, options])
 

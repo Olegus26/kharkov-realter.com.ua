@@ -28,7 +28,7 @@ const SeoMeta = ({
   const finalTitle = title ? (hasBrand ? title : `${title} | Харків Ріелтер`) : DEFAULT_TITLE
   const ogTitle = finalTitle.replace(/\s*\|\s*Харків\s+Рі[еє]лтер\s*$/i, '').trim() || DEFAULT_TITLE
   const finalDescription = description || DEFAULT_DESCRIPTION
-  const finalImage = image || DEFAULT_IMAGE
+  const finalImage = image ? toAbsoluteUrl(image) : DEFAULT_IMAGE
   const normalizedPath = url === '/' ? '/' : (url || '')
   const finalUrl = toAbsoluteUrl(normalizedPath)
   const ukUrl = alternates?.uk ? toAbsoluteUrl(alternates.uk) : null
@@ -36,17 +36,42 @@ const SeoMeta = ({
   const xDefaultUrl = alternates?.xDefault ? toAbsoluteUrl(alternates.xDefault) : ukUrl
 
   useEffect(() => {
-    if (typeof document === 'undefined') return
-    if (document.head.querySelector('meta[name="description"][data-rh="true"]')) {
-      document.head.querySelectorAll('meta[name="description"]:not([data-rh])').forEach((node) => node.remove())
+    if (typeof document === 'undefined' || typeof window === 'undefined') return
+
+    const cleanupStaticHeadTags = () => {
+      if (noindex) {
+        document.head
+          .querySelectorAll('link[rel="canonical"]:not([data-rh])')
+          .forEach((node) => node.remove())
+      }
+
+      const managedSelectors = [
+        'meta[name="description"]',
+        'link[rel="canonical"]',
+        'link[rel="alternate"][hreflang]',
+        'meta[property="og:locale"]',
+        'meta[property="og:type"]',
+        'meta[property="og:url"]',
+        'meta[property="og:title"]',
+        'meta[property="og:description"]',
+        'meta[property="og:image"]',
+        'meta[name="twitter:card"]',
+        'meta[name="twitter:url"]',
+        'meta[name="twitter:title"]',
+        'meta[name="twitter:description"]',
+        'meta[name="twitter:image"]',
+      ]
+
+      managedSelectors.forEach((selector) => {
+        if (document.head.querySelector(`${selector}[data-rh="true"]`)) {
+          document.head.querySelectorAll(`${selector}:not([data-rh])`).forEach((node) => node.remove())
+        }
+      })
     }
-    if (document.head.querySelector('link[rel="canonical"][data-rh="true"]')) {
-      document.head.querySelectorAll('link[rel="canonical"]:not([data-rh])').forEach((node) => node.remove())
-    }
-    if (document.head.querySelector('link[rel="alternate"][hreflang][data-rh="true"]')) {
-      document.head.querySelectorAll('link[rel="alternate"][hreflang]:not([data-rh])').forEach((node) => node.remove())
-    }
-  }, [finalDescription, finalUrl, ukUrl, ruUrl])
+
+    const rafId = window.requestAnimationFrame(cleanupStaticHeadTags)
+    return () => window.cancelAnimationFrame(rafId)
+  }, [finalDescription, finalUrl, finalImage, ogTitle, type, safeLang, noindex, ukUrl, ruUrl])
 
   return (
     <Helmet>
@@ -54,7 +79,7 @@ const SeoMeta = ({
       <title>{finalTitle}</title>
       <meta name="description" content={finalDescription} />
       {noindex && <meta name="robots" content="noindex, follow" />}
-      <link rel="canonical" href={finalUrl} />
+      {!noindex && <link rel="canonical" href={finalUrl} />}
       {ukUrl && <link rel="alternate" hrefLang="uk" href={ukUrl} />}
       {ruUrl && <link rel="alternate" hrefLang="ru" href={ruUrl} />}
       {xDefaultUrl && <link rel="alternate" hrefLang="x-default" href={xDefaultUrl} />}

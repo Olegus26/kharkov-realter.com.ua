@@ -42,7 +42,7 @@ const UtilityCard = ({ utility }) => {
         </div>
 
         <p className="text-[11px] tracking-[0.2em] uppercase text-gold mb-2 font-inter font-semibold">{utility.category}</p>
-        <h2 className="font-cormorant text-xl mb-2 leading-snug">{utility.name}</h2>
+        <h2 className="font-cormorant text-xl font-bold text-foreground mb-2 leading-snug">{utility.name}</h2>
         {utility.description && (
           <p className="text-muted-foreground text-sm mb-5 font-inter leading-relaxed">{utility.description}</p>
         )}

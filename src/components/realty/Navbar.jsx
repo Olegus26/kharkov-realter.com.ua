@@ -93,7 +93,7 @@ const Navbar = ({
     setIsMobileReviewsOpen((prev) => !prev)
   }
 
-  const handleCloseAll = () => {
+  const handleCloseAll = useCallback(() => {
     if (onCloseMobileMenu) {
       onCloseMobileMenu()
     } else {
@@ -103,7 +103,7 @@ const Navbar = ({
     setIsReviewsOpen(false)
     setIsMobileServicesOpen(false)
     setIsMobileReviewsOpen(false)
-  }
+  }, [onCloseMobileMenu])
 
   useEffect(() => {
     const handleClickOutside = (e) => {
@@ -141,7 +141,7 @@ const Navbar = ({
     }
     window.addEventListener('keydown', handleKeyDown)
     return () => window.removeEventListener('keydown', handleKeyDown)
-  }, [])
+  }, [handleCloseAll])
 
   useEffect(() => {
     if (typeof document === 'undefined') return
@@ -157,24 +157,28 @@ const Navbar = ({
 
   useEffect(() => {
     handleCloseAll()
-  }, [location.pathname, location.search])
+  }, [location.pathname, location.search, handleCloseAll])
 
-  const isHomeActive = location.pathname === '/'
+  const normalizedPath = location.pathname.replace(/\/+$/, '') || '/'
+  const isHomeActive = normalizedPath === '/'
 
   const isCatalogActive =
-    location.pathname.startsWith('/flats') ||
-    location.pathname.startsWith('/houses') ||
-    location.pathname.startsWith('/realtys') ||
-    location.pathname.startsWith('/ru') ||
-    location.pathname.startsWith('/obekti') ||
-    location.pathname.startsWith('/property') ||
-    SEO_LANDING_PATHS.includes(location.pathname.replace(/\/+$/, ''))
+    normalizedPath.startsWith('/flats') ||
+    normalizedPath.startsWith('/houses') ||
+    normalizedPath.startsWith('/realtys') ||
+    normalizedPath.startsWith('/ru') ||
+    normalizedPath.startsWith('/obekti') ||
+    normalizedPath.startsWith('/property') ||
+    SEO_LANDING_PATHS.includes(normalizedPath)
 
-  const isServicesActive = ['/eoselia', '/evidnovlennya', '/utilities'].includes(location.pathname)
-  const isAboutActive = location.pathname === '/o-korporatcii'
-  const isAgentsActive = location.pathname === '/agents'
-  const isVacanciesActive = location.pathname === '/vakansii'
-  const isContactActive = location.pathname === '/kontakty'
+  const isServicesActive =
+    ['/novobudovy', '/eoselia', '/evidnovlennya', '/utilities'].includes(normalizedPath) ||
+    normalizedPath.startsWith('/novobudovy/')
+  const isAboutActive = normalizedPath === '/o-korporatcii'
+  const isAgentsActive = normalizedPath === '/agents'
+  const isVacanciesActive = normalizedPath === '/vakansii'
+  const isContactActive = normalizedPath === '/kontakty'
+  const isFavoritesActive = normalizedPath === '/favorites'
 
   const activeNavId = isServicesOpen
     ? 'services'
@@ -415,6 +419,20 @@ const Navbar = ({
                       className="w-80 bg-white rounded-2xl shadow-[0_16px_40px_rgba(15,23,42,0.14)] border border-border/70 p-2 space-y-1"
                     >
                       <Link
+                        to="/novobudovy"
+                        onClick={handleCloseAll}
+                        className="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium text-foreground hover:bg-muted/70 transition-colors group"
+                      >
+                        <div className="w-8 h-8 rounded-lg bg-navy/10 text-navy flex items-center justify-center shrink-0 group-hover:bg-navy group-hover:text-white transition-colors">
+                          <Building2 className="w-4 h-4" />
+                        </div>
+                        <div className="flex flex-col min-w-0">
+                          <span className="text-xs font-semibold text-foreground group-hover:text-navy transition-colors">{t.newBuildingsTitle}</span>
+                          <span className="text-[11px] text-muted-foreground truncate">{t.newBuildingsDesc}</span>
+                        </div>
+                      </Link>
+
+                      <Link
                         to="/eoselia"
                         onClick={handleCloseAll}
                         className="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium text-foreground hover:bg-muted/70 transition-colors group"
@@ -564,10 +582,10 @@ const Navbar = ({
             className={cn(
               'relative w-11 h-11 rounded-full items-center justify-center transition-colors focus:outline-none shrink-0',
               showMobileHamburger ? 'flex' : 'hidden md:flex',
-              location.pathname === '/favorites' ? 'text-gold' : 'text-foreground/60 hover:text-gold'
+              isFavoritesActive ? 'text-gold' : 'text-foreground/60 hover:text-gold'
             )}
           >
-            <Heart className={cn('w-5 h-5', location.pathname === '/favorites' && 'fill-gold text-gold')} />
+            <Heart className={cn('w-5 h-5', isFavoritesActive && 'fill-gold text-gold')} />
             {favoritesCount > 0 && (
               <span className="absolute top-1 right-0.5 min-w-[18px] h-[18px] px-1 bg-gold text-white text-[11px] font-bold flex items-center justify-center rounded-full shadow-sm leading-none">
                 {favoritesCount > 99 ? '99+' : favoritesCount}
@@ -676,6 +694,20 @@ const Navbar = ({
 
               {isMobileServicesOpen && (
                 <div className="pl-4 pr-1 py-1 space-y-1">
+                  <Link
+                    to="/novobudovy"
+                    onClick={handleCloseAll}
+                    className="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium text-foreground hover:bg-muted/70 transition-colors"
+                  >
+                    <div className="w-7 h-7 rounded-lg bg-navy/10 text-navy flex items-center justify-center shrink-0">
+                      <Building2 className="w-3.5 h-3.5" />
+                    </div>
+                    <div className="flex flex-col">
+                      <span className="font-semibold text-xs text-foreground">{t.newBuildingsTitle}</span>
+                      <span className="text-[11px] text-muted-foreground">{t.newBuildingsShortDesc}</span>
+                    </div>
+                  </Link>
+
                   <Link
                     to="/eoselia"
                     onClick={handleCloseAll}
@@ -813,10 +845,10 @@ const Navbar = ({
               className={cn(
                 'items-center gap-3.5 px-4 py-3 rounded-xl text-base font-medium transition-colors',
                 showMobileHamburger ? 'flex' : 'hidden md:flex',
-                location.pathname === '/favorites' ? 'bg-navy/10 text-navy font-semibold' : 'text-foreground hover:bg-muted/70 active:bg-muted'
+                isFavoritesActive ? 'bg-navy/10 text-navy font-semibold' : 'text-foreground hover:bg-muted/70 active:bg-muted'
               )}
             >
-              <Heart className={cn('w-5 h-5 shrink-0', location.pathname === '/favorites' ? 'fill-gold text-gold' : 'text-gold')} />
+              <Heart className={cn('w-5 h-5 shrink-0', isFavoritesActive ? 'fill-gold text-gold' : 'text-gold')} />
               <span>Обране {favoritesCount > 0 && <span className="text-sm text-gold font-semibold">({favoritesCount})</span>}</span>
             </Link>
           </nav>

@@ -16,6 +16,8 @@ import { trackPropertyView, trackShowPhone } from '@/lib/analytics'
 import { formatPhone, cn, getOptimizedImageUrl, DETAIL_IMG_WIDTH, DETAIL_IMG_QUALITY } from '@/lib/utils'
 import { getTelegramPhoneLink } from '@/lib/phones'
 import { USD_TO_UAH_RATE } from '@/data/offices'
+import { SEO_LANDINGS_BY_PATH } from '@/data/seoLandings'
+import { readLastCatalogPath, markCatalogReturnScroll } from '@/lib/catalogStateStore'
 import PropertyCard from '@/components/realty/PropertyCard'
 import PropertyLightbox from '@/components/realty/PropertyLightbox'
 import SeoMeta from '@/components/seo/SeoMeta'
@@ -241,11 +243,17 @@ const PropertyDetail = () => {
     navigate(-1)
   }, [hasInAppHistory, navigate])
 
-  const handleKeyDownGallery = useCallback((e) => {
-    if (isLightboxOpen) return
-    if (e.key === 'ArrowLeft') handlePrevImage()
-    if (e.key === 'ArrowRight') handleNextImage()
-  }, [isLightboxOpen, handlePrevImage, handleNextImage])
+  useEffect(() => {
+    if (isLightboxOpen || isBookingOpen || typeof window === 'undefined') return
+    const handleWindowKeyDown = (e) => {
+      const tag = document.activeElement?.tagName
+      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return
+      if (e.key === 'ArrowLeft') handlePrevImage()
+      if (e.key === 'ArrowRight') handleNextImage()
+    }
+    window.addEventListener('keydown', handleWindowKeyDown)
+    return () => window.removeEventListener('keydown', handleWindowKeyDown)
+  }, [isLightboxOpen, isBookingOpen, handlePrevImage, handleNextImage])
 
   const [copiedShare, setCopiedShare] = useState(false)
   const [copiedId, setCopiedId] = useState(false)
@@ -392,9 +400,7 @@ const PropertyDetail = () => {
   }
 
   useEffect(() => {
-    if (typeof window !== 'undefined') {
-      sessionStorage.setItem('catalogReturnScroll', '1')
-    }
+    markCatalogReturnScroll()
   }, [id])
 
   useEffect(() => {
@@ -406,18 +412,36 @@ const PropertyDetail = () => {
   }, [property])
 
   const catalogBackLink = useMemo(() => {
+    const lastPath = readLastCatalogPath()
+    if (lastPath) {
+      const lastLanding = SEO_LANDINGS_BY_PATH[lastPath]
+      if (!property) {
+        if (lastLanding || lastPath === '/flats' || lastPath === '/houses' || lastPath === '/realtys') {
+          return lastPath
+        }
+      } else if (lastLanding && lastLanding.category === property.type) {
+        return lastPath
+      }
+    }
     if (!property) return '/flats'
+    if (property.deal === 'rent') {
+      if (property.type === 'house') return '/orenda-budynkiv'
+      if (property.type === 'commercial') return '/orenda-komertsii'
+      return '/orenda-kvartyr'
+    }
     if (property.type === 'house') return '/houses'
     if (property.type === 'commercial') return '/realtys'
     return '/flats'
   }, [property])
 
   const catalogBackTitle = useMemo(() => {
+    const landing = SEO_LANDINGS_BY_PATH[catalogBackLink]
+    if (landing?.label && !landing.isCore) return landing.label
     if (!property) return 'Каталог'
     if (property.type === 'house') return 'Будинки'
     if (property.type === 'commercial') return 'Комерція'
     return 'Квартири'
-  }, [property])
+  }, [property, catalogBackLink])
 
   useEffect(() => {
     setMainImgFailed(false)
@@ -498,7 +522,7 @@ const PropertyDetail = () => {
       <div className="pt-32 text-center min-h-[calc(100dvh-2.25rem)] flex flex-col items-center justify-center px-4">
         <p className="font-cormorant text-4xl mb-4 font-bold text-foreground">Об'єкт не знайдено</p>
         <p className="text-muted-foreground font-inter text-sm mb-6">Можливо, оголошення було знято з публікації або змінилася адреса.</p>
-        <Link to="/flats" className="px-6 py-3 bg-navy text-white text-xs tracking-widest uppercase font-inter rounded-full hover:bg-navy/90 transition-colors">
+        <Link to={catalogBackLink} className="px-6 py-3 bg-navy text-white text-xs tracking-widest uppercase font-inter rounded-full hover:bg-navy/90 transition-colors">
           Повернутися до каталогу
         </Link>
       </div>
@@ -544,7 +568,7 @@ const PropertyDetail = () => {
   }
 
   return (
-    <div className="pt-24 pb-28 sm:pb-20" onKeyDown={handleKeyDownGallery} tabIndex={0}>
+    <div className="pt-24 pb-28 sm:pb-20">
       <SeoMeta
         title={seoTitle}
         description={property.description?.substring(0, 160) || `${property.deal === 'rent' ? 'Орендувати' : 'Купити'} ${seoTitle.toLowerCase()} від агентства Харків Ріелтер.`}
@@ -806,24 +830,24 @@ const PropertyDetail = () => {
                 )}
 
                 <div className="space-y-2.5">
-                  <button
-                    type="button"
-                    onClick={() => setIsBookingOpen(true)}
-                    className="flex items-center justify-center w-full py-3.5 gradient-gold text-white text-xs tracking-widest uppercase font-inter font-bold hover:opacity-90 transition-opacity rounded-full shadow-md gap-2"
-                  >
-                    <CalendarCheck className="w-4 h-4" />
-                    Записатись на перегляд
-                  </button>
-
                   <a
                     href={primaryCallPhone}
                     tabIndex={0}
                     aria-label="Подзвонити агенту"
-                    className="flex items-center justify-center w-full py-3.5 bg-navy text-white text-xs tracking-widest uppercase font-inter font-bold hover:bg-navy/90 transition-colors rounded-full shadow-sm gap-2"
+                    className="flex items-center justify-center w-full py-3.5 gradient-gold text-white text-xs tracking-widest uppercase font-inter font-bold hover:opacity-90 transition-opacity rounded-full shadow-md gap-2"
                   >
                     <Phone className="w-4 h-4" />
                     Подзвонити агенту
                   </a>
+
+                  <button
+                    type="button"
+                    onClick={() => setIsBookingOpen(true)}
+                    className="flex items-center justify-center w-full py-3.5 bg-white hover:bg-navy/[0.06] text-[#16325B] border border-[#16325B]/30 text-xs tracking-widest uppercase font-inter font-bold transition-colors rounded-full shadow-sm gap-2 cursor-pointer"
+                  >
+                    <CalendarCheck className="w-4 h-4" />
+                    Записатись на перегляд
+                  </button>
 
                   <div className="grid grid-cols-2 gap-2.5">
                     <button
@@ -867,50 +891,59 @@ const PropertyDetail = () => {
               </div>
 
               {/* Specs grid */}
-              <div className="grid grid-cols-2 sm:grid-cols-5 divide-y sm:divide-y-0 sm:divide-x divide-border border-y border-border py-6 mb-10">
-                {property.area > 0 && (
-                  <div className="text-center px-4 py-2">
-                    <Maximize2 className="w-4 h-4 text-muted-foreground mx-auto mb-3" />
-                    <p className="font-inter font-bold text-2xl text-foreground">{property.area}</p>
-                    <p className="text-[11px] uppercase tracking-widest text-muted-foreground font-inter mt-1">Загальна м²</p>
+              {(() => {
+                const specItems = []
+                if (property.area > 0) {
+                  specItems.push({ id: 'area', icon: Maximize2, value: property.area, label: 'Загальна м²' })
+                }
+                if (property.area_live > 0) {
+                  specItems.push({ id: 'area_live', icon: BedDouble, value: property.area_live, label: 'Житлова м²' })
+                }
+                if (property.area_kitchen > 0) {
+                  specItems.push({ id: 'area_kitchen', icon: UtensilsCrossed, value: property.area_kitchen, label: 'Кухня м²' })
+                }
+                if (property.rooms > 0) {
+                  specItems.push({ id: 'rooms', icon: BedDouble, value: property.rooms, label: 'Кімнат' })
+                }
+                if (property.floor > 0) {
+                  specItems.push({
+                    id: 'floor',
+                    icon: Building,
+                    value: property.floors_total > 0 ? `${property.floor}/${property.floors_total}` : String(property.floor),
+                    label: 'Поверх',
+                  })
+                } else if (property.year_built > 0) {
+                  specItems.push({ id: 'year', icon: Calendar, value: property.year_built, label: 'Рік будівн.' })
+                }
+
+                if (specItems.length === 0) return null
+
+                return (
+                  <div className="grid grid-cols-2 sm:grid-flow-col sm:auto-cols-fr gap-2.5 sm:gap-3 mb-10">
+                    {specItems.map((spec, idx) => {
+                      const SpecIcon = spec.icon
+                      const isLastOdd = specItems.length % 2 === 1 && idx === specItems.length - 1
+                      return (
+                        <div
+                          key={spec.id}
+                          className={cn(
+                            'text-center px-3.5 py-4 rounded-2xl bg-slate-50/90 border border-slate-200/80',
+                            isLastOdd && 'col-span-2 sm:col-span-1'
+                          )}
+                        >
+                          <SpecIcon className="w-4 h-4 text-[#16325B]/65 mx-auto mb-2" aria-hidden="true" />
+                          <p className="font-inter font-bold text-xl sm:text-2xl text-foreground tabular-nums leading-tight">
+                            {spec.value}
+                          </p>
+                          <p className="text-[11px] uppercase tracking-wider text-muted-foreground font-inter mt-1 font-medium">
+                            {spec.label}
+                          </p>
+                        </div>
+                      )
+                    })}
                   </div>
-                )}
-                {property.area_live > 0 && (
-                  <div className="text-center px-4 py-2">
-                    <BedDouble className="w-4 h-4 text-muted-foreground mx-auto mb-3" />
-                    <p className="font-inter font-bold text-2xl text-foreground">{property.area_live}</p>
-                    <p className="text-[11px] uppercase tracking-widest text-muted-foreground font-inter mt-1">Житлова м²</p>
-                  </div>
-                )}
-                {property.area_kitchen > 0 && (
-                  <div className="text-center px-4 py-2">
-                    <UtensilsCrossed className="w-4 h-4 text-muted-foreground mx-auto mb-3" />
-                    <p className="font-inter font-bold text-2xl text-foreground">{property.area_kitchen}</p>
-                    <p className="text-[11px] uppercase tracking-widest text-muted-foreground font-inter mt-1">Кухня м²</p>
-                  </div>
-                )}
-                {property.rooms > 0 && (
-                  <div className="text-center px-4 py-2">
-                    <BedDouble className="w-4 h-4 text-muted-foreground mx-auto mb-3" />
-                    <p className="font-inter font-bold text-2xl text-foreground">{property.rooms}</p>
-                    <p className="text-[11px] uppercase tracking-widest text-muted-foreground font-inter mt-1">Кімнат</p>
-                  </div>
-                )}
-                {property.floor > 0 && (
-                  <div className="text-center px-4 py-2">
-                    <Building className="w-4 h-4 text-muted-foreground mx-auto mb-3" />
-                    <p className="font-inter font-bold text-2xl text-foreground">{property.floor}/{property.floors_total}</p>
-                    <p className="text-[11px] uppercase tracking-widest text-muted-foreground font-inter mt-1">Поверх</p>
-                  </div>
-                )}
-                {(!property.floor || property.floor === 0) && property.year_built > 0 && (
-                  <div className="text-center px-4 py-2">
-                    <Calendar className="w-4 h-4 text-muted-foreground mx-auto mb-3" />
-                    <p className="font-inter font-bold text-2xl text-foreground">{property.year_built}</p>
-                    <p className="text-[11px] uppercase tracking-widest text-muted-foreground font-inter mt-1">Рік будівн.</p>
-                  </div>
-                )}
-              </div>
+                )
+              })()}
 
               {/* Additional Specs */}
               <div className="mb-8 flex flex-col gap-3 text-sm font-inter">
@@ -1029,34 +1062,14 @@ const PropertyDetail = () => {
                   </p>
                 )}
 
-                {/* Primary Action 1: Book viewing */}
-                <button
-                  type="button"
-                  onClick={() => setIsBookingOpen(true)}
-                  className="flex items-center justify-center w-full py-3.5 gradient-gold text-white text-xs tracking-widest uppercase font-inter font-bold hover:opacity-90 transition-opacity rounded-full shadow-md gap-2"
-                >
-                  <CalendarCheck className="w-4 h-4" />
-                  Записатись на перегляд
-                </button>
-
-                {/* Primary Action 2: Mobile calls immediately; desktop reveals & copies number */}
-                <a
-                  href={primaryCallPhone}
-                  tabIndex={0}
-                  aria-label="Подзвонити агенту"
-                  className="flex sm:hidden items-center justify-center w-full mt-3 py-3.5 bg-navy text-white text-xs tracking-widest uppercase font-inter font-bold hover:bg-navy/90 transition-colors rounded-full shadow-sm gap-2"
-                >
-                  <Phone className="w-4 h-4" />
-                  Подзвонити агенту
-                </a>
-
+                {/* Primary Action 1: Reveal / call agent */}
                 {!isPhoneRevealed ? (
                   <button
                     type="button"
                     onClick={handleDesktopRevealPhone}
                     tabIndex={0}
                     aria-label="Показати номер телефону агента"
-                    className="hidden sm:flex items-center justify-center w-full mt-3 py-3.5 bg-navy text-white text-xs tracking-widest uppercase font-inter font-bold hover:bg-navy/90 transition-colors rounded-full shadow-sm gap-2 cursor-pointer"
+                    className="flex items-center justify-center w-full py-3.5 gradient-gold text-white text-xs tracking-widest uppercase font-inter font-bold hover:opacity-90 transition-opacity rounded-full shadow-md gap-2 cursor-pointer"
                   >
                     <Phone className="w-4 h-4" />
                     Показати телефон
@@ -1066,35 +1079,46 @@ const PropertyDetail = () => {
                     href={primaryCallPhone}
                     tabIndex={0}
                     aria-label={`Номер агента ${primaryPhoneDisplay}`}
-                    className="hidden sm:flex items-center justify-center w-full mt-3 py-3.5 px-4 bg-navy text-white text-sm font-inter font-bold hover:bg-navy/90 transition-colors rounded-full shadow-sm gap-2"
+                    className="flex items-center justify-center w-full py-3.5 px-4 gradient-gold text-white text-sm font-inter font-bold hover:opacity-90 transition-opacity rounded-full shadow-md gap-2"
                   >
                     <Phone className="w-4 h-4 shrink-0" />
                     <span className="tracking-tight">{primaryPhoneDisplay}</span>
                   </a>
                 )}
 
-                {/* Primary Action 3: Add to favorites */}
+                {/* Secondary Action 2: Book viewing */}
                 <button
                   type="button"
-                  onClick={handleToggleFavorite}
-                  className={cn(
-                    'w-full mt-3 py-3 border border-border bg-transparent flex items-center justify-center gap-2 transition-colors font-inter rounded-full text-xs font-semibold uppercase tracking-wider',
-                    isFavorite(property.id) ? 'bg-red-50 text-red-600 border-red-200' : 'text-foreground hover:bg-muted'
-                  )}
+                  onClick={() => setIsBookingOpen(true)}
+                  className="flex items-center justify-center w-full mt-2.5 py-3.5 bg-white hover:bg-navy/[0.06] text-[#16325B] border border-[#16325B]/30 text-xs tracking-widest uppercase font-inter font-bold transition-colors rounded-full shadow-sm gap-2 cursor-pointer"
                 >
-                  <Heart className={cn('w-4 h-4', isFavorite(property.id) && 'fill-red-500 text-red-500')} />
-                  <span>{isFavorite(property.id) ? 'В обраному' : 'Додати в обране'}</span>
+                  <CalendarCheck className="w-4 h-4" />
+                  Записатись на перегляд
                 </button>
 
-                {/* Share button */}
-                <button
-                  type="button"
-                  onClick={handleShare}
-                  className="w-full mt-2.5 py-3 border border-border bg-transparent flex items-center justify-center gap-2 hover:bg-muted transition-colors font-inter rounded-full text-xs font-semibold uppercase tracking-wider text-foreground"
-                >
-                  <Share2 className="w-4 h-4 text-muted-foreground" />
-                  <span>{copiedShare ? 'Посилання скопійовано!' : 'Поділитися'}</span>
-                </button>
+                {/* Utility Row: Favorites + Share side-by-side */}
+                <div className="grid grid-cols-2 gap-2.5 mt-3">
+                  <button
+                    type="button"
+                    onClick={handleToggleFavorite}
+                    className={cn(
+                      'py-2.5 px-3 border border-border bg-transparent flex items-center justify-center gap-1.5 transition-colors font-inter rounded-full text-[11px] font-semibold uppercase tracking-wider cursor-pointer',
+                      isFavorite(property.id) ? 'bg-red-50 text-red-600 border-red-200' : 'text-foreground hover:bg-muted'
+                    )}
+                  >
+                    <Heart className={cn('w-3.5 h-3.5 shrink-0', isFavorite(property.id) && 'fill-red-500 text-red-500')} />
+                    <span className="truncate">{isFavorite(property.id) ? 'В обраному' : 'В обране'}</span>
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={handleShare}
+                    className="py-2.5 px-3 border border-border bg-transparent flex items-center justify-center gap-1.5 hover:bg-muted transition-colors font-inter rounded-full text-[11px] font-semibold uppercase tracking-wider text-foreground cursor-pointer"
+                  >
+                    <Share2 className="w-3.5 h-3.5 text-muted-foreground shrink-0" />
+                    <span className="truncate">{copiedShare ? 'Скопійовано!' : 'Поділитися'}</span>
+                  </button>
+                </div>
 
                 {/* Agent phones list if multiple */}
                 {property.agent_phones?.length > 1 && (
@@ -1292,7 +1316,7 @@ const PropertyDetail = () => {
       <div className="sm:hidden fixed bottom-0 left-0 right-0 z-40 bg-card/95 backdrop-blur-lg border-t border-border px-3 pt-2.5 pb-[calc(0.625rem+env(safe-area-inset-bottom))] shadow-2xl flex items-center gap-2">
         <a
           href={primaryCallPhone}
-          className="flex-1 flex items-center justify-center gap-1.5 py-3 bg-navy text-white text-xs font-inter font-bold rounded-xl active:scale-95 transition-transform"
+          className="flex-1 flex items-center justify-center gap-1.5 py-3 gradient-gold text-white text-xs font-inter font-bold rounded-xl active:scale-95 transition-transform shadow-sm"
         >
           <Phone className="w-3.5 h-3.5" />
           <span>Дзвінок</span>
@@ -1302,7 +1326,7 @@ const PropertyDetail = () => {
           href={getTelegramPhoneLink(primaryPhoneRaw)}
           target="_blank"
           rel="noopener noreferrer"
-          className="flex items-center justify-center p-3 bg-[#0088cc] text-white rounded-xl active:scale-95 transition-transform"
+          className="flex items-center justify-center p-3 bg-[#0088cc] text-white rounded-xl active:scale-95 transition-transform shadow-sm"
           aria-label="Написати агенту у Telegram"
         >
           <Send className="w-4 h-4" />
@@ -1311,7 +1335,7 @@ const PropertyDetail = () => {
         <button
           type="button"
           onClick={() => setIsBookingOpen(true)}
-          className="flex-1 flex items-center justify-center gap-1.5 py-3 gradient-gold text-white text-xs font-inter font-bold rounded-xl active:scale-95 transition-transform"
+          className="flex-1 flex items-center justify-center gap-1.5 py-3 bg-white text-[#16325B] border border-[#16325B]/30 text-xs font-inter font-bold rounded-xl active:scale-95 transition-transform"
         >
           <CalendarCheck className="w-3.5 h-3.5" />
           <span>Огляд</span>

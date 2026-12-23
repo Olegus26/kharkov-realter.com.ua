@@ -29,12 +29,20 @@ const createPropertyPinIcon = () =>
     iconAnchor: [16, 16],
   })
 
-const PropertyLocationMap = ({ property }) => {
-  const [locationState, setLocationState] = useState({ coords: null, precision: 'fallback' })
+const PropertyLocationMap = ({ property, explicitCoords = null, explicitAddress = '' }) => {
+  const [locationState, setLocationState] = useState(() =>
+    Array.isArray(explicitCoords) && explicitCoords.length === 2
+      ? { coords: explicitCoords, precision: 'building' }
+      : { coords: null, precision: 'fallback' }
+  )
   const pinIcon = useMemo(() => createPropertyPinIcon(), [])
   const safeBuilding = property?.type === 'house' ? '' : (property?.building || '')
 
   useEffect(() => {
+    if (Array.isArray(explicitCoords) && explicitCoords.length === 2) {
+      setLocationState({ coords: explicitCoords, precision: 'building' })
+      return
+    }
     if (!property) return
     let isCancelled = false
 
@@ -64,17 +72,17 @@ const PropertyLocationMap = ({ property }) => {
     return () => {
       isCancelled = true
     }
-  }, [property, safeBuilding])
+  }, [property, safeBuilding, explicitCoords])
 
-  if (!property) return null
+  if (!property && !(Array.isArray(explicitCoords) && explicitCoords.length === 2)) return null
 
   const { coords, precision } = locationState
   const zoom = precision === 'building' ? 16 : precision === 'street' ? 15 : 14
 
-  const streetPart = property.street
+  const streetPart = property?.street
     ? (safeBuilding ? `${property.street}, ${safeBuilding}` : property.street)
     : ''
-  const addressText = [property.region, streetPart].filter(Boolean).join(', ') || 'Харків'
+  const addressText = explicitAddress || [property?.region, streetPart].filter(Boolean).join(', ') || 'Харків'
   const googleMapsUrl = coords
     ? `https://www.google.com/maps/search/?api=1&query=${coords[0]},${coords[1]}`
     : `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`Харків ${addressText}`)}`

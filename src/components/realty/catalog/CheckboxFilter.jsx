@@ -29,7 +29,7 @@ const CheckboxOption = ({ option, isChecked, onToggle }) => (
 )
 
 // `options` is a flat list; `groups` ([{ name, color, options }]) renders sections (e.g. metro lines)
-const CheckboxFilter = ({ label, title, options, groups, selected, onChange, contentClassName }) => {
+const CheckboxFilter = ({ label, title, options, groups, selected, onChange, triggerClassName, contentClassName }) => {
   const handleToggle = (value, isChecked) => {
     onChange(isChecked ? [...selected, value] : selected.filter((item) => item !== value))
   }
@@ -44,7 +44,12 @@ const CheckboxFilter = ({ label, title, options, groups, selected, onChange, con
   ))
 
   return (
-    <FilterPopover label={label} count={selected.length} contentClassName={cn('p-4 sm:p-5', contentClassName)}>
+    <FilterPopover
+      label={label}
+      count={selected.length}
+      triggerClassName={triggerClassName}
+      contentClassName={cn('p-4 sm:p-5', contentClassName)}
+    >
       <FilterTitle className="mb-2.5 shrink-0">{title || label}</FilterTitle>
       <div className="flex-1 min-h-0 overflow-y-auto pr-1 custom-scrollbar">
         {groups ? (

@@ -6,36 +6,44 @@ import { UI_TEXT } from '@/lib/i18n'
 const BOT_URL = 'https://t.me/kharkovrealter_bot'
 const SESSION_KEY = 'kh_catalog_tg_modal_dismissed'
 
-const MascotTelegramModal = ({ deal = 'sale' }) => {
+const MascotTelegramModal = ({ deal = 'sale', disabled = false }) => {
   const t = UI_TEXT.uk.mascot
   const [isOpen, setIsOpen] = useState(false)
 
   useEffect(() => {
-    if (typeof window === 'undefined') return
+    if (typeof window === 'undefined' || disabled) return
     const isDismissed = sessionStorage.getItem(SESSION_KEY) === 'true'
     if (isDismissed) return
 
-    let timer = null
+    let startScrollY = window.scrollY
+    let scrollArmed = false
+
+    const armTimer = setTimeout(() => {
+      startScrollY = window.scrollY
+      scrollArmed = true
+    }, 450)
 
     const handleScrollTrigger = () => {
-      if (window.scrollY > 800) {
+      if (!scrollArmed) return
+      if (window.scrollY - startScrollY > 1400) {
         setIsOpen(true)
         window.removeEventListener('scroll', handleScrollTrigger)
       }
     }
 
-    timer = setTimeout(() => {
+    const timer = setTimeout(() => {
       setIsOpen(true)
       window.removeEventListener('scroll', handleScrollTrigger)
-    }, 25000)
+    }, 35000)
 
     window.addEventListener('scroll', handleScrollTrigger, { passive: true })
 
     return () => {
-      if (timer) clearTimeout(timer)
+      clearTimeout(armTimer)
+      clearTimeout(timer)
       window.removeEventListener('scroll', handleScrollTrigger)
     }
-  }, [])
+  }, [disabled])
 
   const handleClose = () => {
     setIsOpen(false)
@@ -68,7 +76,7 @@ const MascotTelegramModal = ({ deal = 'sale' }) => {
     handleClose()
   }
 
-  if (!isOpen || typeof document === 'undefined') return null
+  if (!isOpen || disabled || typeof document === 'undefined') return null
 
   const titleText = deal === 'rent' ? t.modalTitleRent : t.modalTitleSale
 

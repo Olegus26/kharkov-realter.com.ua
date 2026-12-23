@@ -139,6 +139,7 @@ const Footer = () => {
               {[
                 { to: '/', label: t.navHome },
                 { to: '/flats', label: t.navCatalog },
+                { to: '/novobudovy', label: t.navNewBuildings },
                 { to: '/orenda-kvartyr', label: t.navRent },
                 { to: '/agents', label: t.navAgents },
                 { to: '/o-korporatcii', label: t.navAbout },
@@ -164,6 +165,9 @@ const Footer = () => {
             <ul className="space-y-3 text-sm text-muted-foreground font-inter">
               <li>
                 <Link to="/flats" className="hover:text-foreground transition-colors">{t.svcFlats}</Link>
+              </li>
+              <li>
+                <Link to="/novobudovy" className="hover:text-foreground transition-colors">{t.svcNewBuildings}</Link>
               </li>
               <li>
                 <Link to="/houses" className="hover:text-foreground transition-colors">{t.svcHouses}</Link>

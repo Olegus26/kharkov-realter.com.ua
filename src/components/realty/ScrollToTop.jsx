@@ -1,7 +1,11 @@
 import { useEffect, useRef } from 'react'
 import { useLocation, useNavigationType } from 'react-router-dom'
+import { SEO_LANDING_PATHS } from '@/data/seoLandings'
+import { markCatalogReturnScroll, clearCatalogReturnScroll } from '@/lib/catalogStateStore'
 
-const CATALOG_PATHS = ['/flats', '/houses', '/realtys']
+const CATALOG_PATH_SET = new Set(['/flats', '/houses', '/realtys', ...SEO_LANDING_PATHS])
+
+const normalizeRoutePath = (path) => String(path || '').replace(/\/+$/, '') || '/'
 
 const ScrollToTop = () => {
   const { pathname, key } = useLocation()
@@ -38,19 +42,32 @@ const ScrollToTop = () => {
   }, [key])
 
   useEffect(() => {
-    const prevPath = prevPathnameRef.current
-    const isCatalogSwitch = CATALOG_PATHS.includes(prevPath) && CATALOG_PATHS.includes(pathname)
-    const isReturningFromProperty =
-      (prevPath.startsWith('/obekti/') || prevPath.startsWith('/property/')) &&
-      CATALOG_PATHS.includes(pathname)
+    const prevPath = normalizeRoutePath(prevPathnameRef.current)
+    const nextPath = normalizeRoutePath(pathname)
+    const isNextCatalog = CATALOG_PATH_SET.has(nextPath)
+    const isReturningFromDetailOrFavorites =
+      prevPath.startsWith('/obekti/') ||
+      prevPath.startsWith('/property/') ||
+      prevPath === '/favorites' ||
+      prevPath === '/obrane'
     prevPathnameRef.current = pathname
 
-    if (isReturningFromProperty && typeof window !== 'undefined') {
-      sessionStorage.setItem('catalogReturnScroll', '1')
+    if (isNextCatalog) {
+      if (isReturningFromDetailOrFavorites) {
+        markCatalogReturnScroll()
+      }
       return
     }
 
-    if (isCatalogSwitch) return
+    const isPropertyOrFavorites =
+      nextPath.startsWith('/obekti/') ||
+      nextPath.startsWith('/property/') ||
+      nextPath === '/favorites' ||
+      nextPath === '/obrane'
+
+    if (!isPropertyOrFavorites) {
+      clearCatalogReturnScroll()
+    }
 
     let saved = 0
     if (navType === 'POP') {

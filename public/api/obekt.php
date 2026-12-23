@@ -225,6 +225,11 @@ if (!is_array($item)) {
         $html
     );
     $html = str_replace(
+        '<link rel="canonical" href="https://kharkov-realter.com.ua/" />',
+        '',
+        $html
+    );
+    $html = str_replace(
         '<meta name="twitter:description" content="Купити, продати або орендувати квартиру, будинок чи комерційну нерухомість у Харкові. Перевірена база об\'єктів, єОселя, єВідновлення, 13 філій — надійно з 1996 року." />',
         '<meta name="twitter:description" content="' . kr_esc_html($notFoundDesc) . '" />',
         $html
@@ -411,7 +416,8 @@ $photosHtml = '';
 $imgIdx = 1;
 foreach ($ivImages as $imgUrl) {
     $escPhoto = kr_esc_html($imgUrl);
-    $photosHtml .= '<img class="object-photo__img" src="' . $escPhoto . '" alt="' . $escTitle . ' - Image' . $imgIdx . '" style="display:block;max-width:100%;height:auto;margin:12px 0;border-radius:8px" />';
+    $lazyAttr = ($imgIdx > 1) ? ' loading="lazy" decoding="async"' : ' decoding="async"';
+    $photosHtml .= '<img class="object-photo__img" src="' . $escPhoto . '" alt="' . $escTitle . ' - Image' . $imgIdx . '"' . $lazyAttr . ' style="display:block;max-width:100%;height:auto;margin:12px 0;border-radius:8px" />';
     $imgIdx++;
 }
 

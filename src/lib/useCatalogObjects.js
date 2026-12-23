@@ -58,7 +58,7 @@ export const readSnapshot = (deal) => {
 const writeSnapshot = (deal, items) => {
   const slimItems = items
     .slice(0, SNAPSHOT_SIZE)
-    .map(({ description, images, address_full, source_url, flat, ...cardFields }) => cardFields)
+    .map(({ description: _description, images: _images, address_full: _addressFull, source_url: _sourceUrl, flat: _flat, ...cardFields }) => cardFields)
   try {
     localStorage.setItem(getSnapshotKey(deal), JSON.stringify(slimItems))
   } catch {

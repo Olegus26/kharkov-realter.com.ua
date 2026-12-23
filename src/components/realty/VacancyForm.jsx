@@ -19,19 +19,27 @@ const VacancyForm = ({ initialAbout = '' }) => {
   const [errorMessage, setErrorMessage] = useState('')
 
   useEffect(() => {
-    if (initialAbout) {
-      setForm((prev) => ({
+    if (!initialAbout) return
+    setForm((prev) => {
+      if (prev.about?.includes(initialAbout)) return prev
+      return {
         ...prev,
-        about: prev.about ? `${prev.about}\n${initialAbout}` : initialAbout
-      }))
-    }
+        about: prev.about ? `${prev.about}\n${initialAbout}` : initialAbout,
+      }
+    })
   }, [initialAbout])
 
   const handleToggleTag = (tag) => {
     setForm((prev) => {
       const current = prev.about || ''
       if (current.includes(tag)) {
-        return { ...prev, about: current.replace(tag, '').replace(/\n\n+/g, '\n').trim() }
+        const cleaned = current
+          .replace(tag, '')
+          .replace(/\s*,\s*,+/g, ', ')
+          .replace(/^[,\s]+|[,\s]+$/g, '')
+          .replace(/\n\n+/g, '\n')
+          .trim()
+        return { ...prev, about: cleaned }
       }
       return { ...prev, about: current ? `${current}, ${tag}` : tag }
     })

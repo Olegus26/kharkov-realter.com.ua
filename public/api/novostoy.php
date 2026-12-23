@@ -16,6 +16,16 @@ if ($reqMethod !== 'POST') {
     exit;
 }
 
+if (!kr_is_allowed_origin()) {
+    if (function_exists('http_response_code')) {
+        http_response_code(403);
+    } else {
+        header('HTTP/1.1 403 Forbidden');
+    }
+    echo json_encode(array('status' => 'false', 'errors' => array('Forbidden origin')));
+    exit;
+}
+
 $secrets = kr_get_secrets();
 $apiKey = kr_get_api_key();
 $allowInsecureFallback = kr_allow_insecure_ssl_fallback($secrets);

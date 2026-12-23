@@ -9,7 +9,7 @@ import L from 'leaflet'
 import { getFallbackCoords } from '@/lib/geocode'
 import { useVisited } from '@/lib/useVisited'
 import { getGeoIndex } from '@/lib/geoIndex'
-import { getOptimizedImageUrl } from '@/lib/utils'
+import { cn, getOptimizedImageUrl } from '@/lib/utils'
 
 const MapResizeControl = () => {
   const map = useMap()
@@ -69,6 +69,14 @@ const MapView = ({ properties = [] }) => {
   useEffect(() => {
     let isCancelled = false
     setIsProcessing(true)
+
+    setSelectedGroup((prev) => {
+      if (!prev) return null
+      const allowedIds = new Set(properties.map((item) => String(item.id)))
+      const remaining = prev.properties.filter((item) => allowedIds.has(String(item.id)))
+      if (remaining.length === 0) return null
+      return remaining.length === prev.properties.length ? prev : { ...prev, properties: remaining }
+    })
 
     const processMarkers = async () => {
       if (!properties.length) {
@@ -197,9 +205,9 @@ const MapView = ({ properties = [] }) => {
 
       {/* Property popup sidebar - rendered via Portal to escape z-index context */}
       {selectedGroup && createPortal(
-        <div 
+        <div
           key={selectedGroup.groupKey}
-          className="fixed bottom-[calc(1rem+env(safe-area-inset-bottom))] sm:bottom-6 left-3 right-3 sm:left-6 sm:right-auto z-[60] w-auto sm:w-[340px] bg-white shadow-2xl flex flex-col animate-in slide-in-from-left-8 duration-300 rounded-2xl overflow-hidden border border-border/50 max-h-[min(460px,calc(100dvh-8.5rem))]" 
+          className="fixed bottom-[calc(4.5rem+env(safe-area-inset-bottom))] md:bottom-6 left-3 right-3 sm:left-6 sm:right-auto z-[45] w-auto sm:w-[340px] bg-white shadow-2xl flex flex-col animate-in slide-in-from-left-8 duration-300 rounded-2xl overflow-hidden border border-border/50 max-h-[min(420px,calc(100dvh-10.5rem))] md:max-h-[min(460px,calc(100dvh-8.5rem))]"
         >
           <div className="p-4 flex items-center justify-between border-b border-border bg-white z-10 shrink-0">
             <div className="pr-2 flex-1 min-w-0">
@@ -264,19 +272,30 @@ const MapView = ({ properties = [] }) => {
                     {p.title}
                   </p>
 
-                  <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground font-inter">
-                    {p.rooms && <span>{p.rooms} кім.</span>}
-                    {p.rooms && <span className="opacity-30">•</span>}
-                    {p.area && <span>{p.area} м²</span>}
-                    {p.floor && <span className="opacity-30">•</span>}
-                    {p.floor && <span>{p.floor}/{p.floors_total} пов.</span>}
-                  </div>
+                  {(() => {
+                    const specs = [
+                      p.rooms > 0 ? `${p.rooms} кім.` : null,
+                      p.area > 0 ? `${p.area} м²` : null,
+                      p.floor > 0 ? `${p.floor}/${p.floors_total || p.floor} пов.` : null,
+                    ].filter(Boolean)
+                    if (specs.length === 0) return null
+                    return (
+                      <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-muted-foreground font-inter">
+                        {specs.map((spec, idx) => (
+                          <span key={spec} className="inline-flex items-center gap-2">
+                            {idx > 0 && <span className="opacity-30" aria-hidden="true">•</span>}
+                            <span>{spec}</span>
+                          </span>
+                        ))}
+                      </div>
+                    )
+                  })()}
                 </div>
 
                 <Link
                   to={`/obekti/${p.id}`}
                   aria-label={`Переглянути оголошення ${p.title}`}
-                  tabIndex="0"
+                  tabIndex={0}
                   className="flex items-center justify-center w-full py-3.5 text-white text-sm font-inter font-semibold rounded-xl transition-all duration-200 mt-auto shrink-0 bg-navy hover:bg-navy/90 active:scale-[0.99] shadow-sm"
                 >
                   Переглянути
@@ -289,7 +308,12 @@ const MapView = ({ properties = [] }) => {
       )}
 
       {/* Overlay objects count / status pill */}
-      <div className="absolute bottom-[calc(1rem+env(safe-area-inset-bottom))] sm:bottom-6 left-1/2 -translate-x-1/2 z-[1000] px-5 py-2.5 bg-white/95 backdrop-blur rounded-full shadow-lg border border-border/50 text-sm font-inter font-semibold text-navy flex items-center gap-2 whitespace-nowrap">
+      <div
+        className={cn(
+          'absolute bottom-4 md:bottom-6 left-1/2 -translate-x-1/2 z-[1000] px-5 py-2.5 bg-white/95 backdrop-blur rounded-full shadow-lg border border-border/50 text-sm font-inter font-semibold text-navy items-center gap-2 whitespace-nowrap',
+          selectedGroup ? 'hidden sm:flex' : 'flex'
+        )}
+      >
         {isProcessing && <Loader2 className="w-4 h-4 animate-spin text-gold" />}
         <span>{isProcessing ? 'Підготовка міток на карті...' : `${properties.length} об'єктів`}</span>
       </div>

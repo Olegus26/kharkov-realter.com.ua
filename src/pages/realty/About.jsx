@@ -3,6 +3,7 @@ import { ArrowUpRight, Shield, Star, Clock, Globe, Instagram, Facebook, Send } f
 import SeoMeta from '@/components/seo/SeoMeta'
 import JsonLd, { generateBreadcrumbSchema } from '@/components/seo/JsonLd'
 import GlassBanner from '@/components/realty/GlassBanner'
+import { SectionHeader } from '@/components/realty/PageHeader'
 import { useSeasonalAssets } from '@/lib/season'
 
 const SOCIAL_LINKS = [
@@ -111,21 +112,22 @@ const AboutPage = () => {
           <p className="inline-flex px-4 py-1.5 rounded-full border border-white/25 bg-[#16325B]/80 backdrop-blur-md text-white text-[11px] tracking-[0.28em] uppercase font-inter font-semibold mb-4 shadow-md">
             Про компанію
           </p>
-          <h1 className="font-cormorant font-bold text-6xl sm:text-7xl tracking-tight mb-2 [text-shadow:0_3px_18px_rgba(10,22,44,0.9),0_1px_4px_rgba(10,22,44,0.96)]">
+          <h1 className="font-cormorant font-bold text-4xl sm:text-6xl lg:text-7xl tracking-tight mb-2 [text-shadow:0_3px_18px_rgba(10,22,44,0.9),0_1px_4px_rgba(10,22,44,0.96)]">
             <span className="text-sky-300">Харків</span>{' '}
             <span className="text-amber-300">Ріелтер</span>
           </h1>
         </div>
       </section>
 
-      <div className="max-w-7xl mx-auto px-6">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6">
         {/* Story */}
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-16 items-center mb-24">
           <motion.div initial={{ opacity: 0, x: -30 }} whileInView={{ opacity: 1, x: 0 }} viewport={{ once: true }}>
-            <p className="text-xs tracking-[0.3em] uppercase text-gold mb-5 font-inter font-semibold">Наша історія</p>
-            <h2 className="font-cormorant text-5xl font-bold mb-8 leading-tight">
-              30 років бездоганної репутації
-            </h2>
+            <SectionHeader
+              eyebrow="Наша історія"
+              title="30 років бездоганної репутації"
+              className="mb-6"
+            />
             <p className="text-muted-foreground leading-relaxed mb-5 font-inter text-sm">
               Корпорація «Харків-Ріелтер» — одна з лідируючих мереж на ринку нерухомості Харкова та області. За час свого існування з 1996 року ми перетворилися на потужну мережу агентств із високим професіоналізмом та великим авторитетом.
             </p>
@@ -157,10 +159,12 @@ const AboutPage = () => {
 
         {/* Values */}
         <div className="mb-24">
-          <div className="text-center mb-14">
-            <p className="text-xs tracking-[0.3em] uppercase text-gold mb-3 font-inter font-semibold">Цінності</p>
-            <h2 className="font-cormorant text-5xl font-bold">Що нас відрізняє</h2>
-          </div>
+          <SectionHeader
+            align="center"
+            eyebrow="Цінності"
+            title="Що нас відрізняє"
+            className="mb-12"
+          />
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
             {values.map((v, i) => (
               <motion.div
@@ -183,10 +187,12 @@ const AboutPage = () => {
 
         {/* Timeline */}
         <div className="mb-24">
-          <div className="text-center mb-14">
-            <p className="text-xs tracking-[0.3em] uppercase text-gold mb-3 font-inter font-semibold">Хронологія</p>
-            <h2 className="font-cormorant text-5xl font-bold">Історія успіху</h2>
-          </div>
+          <SectionHeader
+            align="center"
+            eyebrow="Хронологія"
+            title="Історія успіху"
+            className="mb-12"
+          />
           <div className="relative">
             <div className="absolute left-1/2 top-0 bottom-0 w-px bg-border hidden md:block" />
             <div className="space-y-8">
@@ -212,16 +218,12 @@ const AboutPage = () => {
 
         {/* Social promotion block */}
         <section className="mb-20 pt-10 border-t border-border/70">
-          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-6">
-            <div>
-              <p className="text-[11px] tracking-[0.25em] uppercase text-gold font-inter font-semibold mb-1.5">
-                Соціальні мережі
-              </p>
-              <h2 className="font-cormorant text-3xl sm:text-4xl font-bold text-foreground">
-                Слідкуйте за нами онлайн
-              </h2>
-            </div>
-            <p className="text-xs text-muted-foreground font-inter max-w-sm">
+          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
+            <SectionHeader
+              eyebrow="Соціальні мережі"
+              title="Слідкуйте за нами онлайн"
+            />
+            <p className="text-sm text-muted-foreground font-inter max-w-sm">
               Свіжі відеоогляди квартир, гарячі пропозиції та поради експертів щодня
             </p>
           </div>

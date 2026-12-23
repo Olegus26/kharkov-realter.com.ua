@@ -4,9 +4,10 @@ import { Heart, Trash2, AlertCircle, Share2, Check, BookmarkPlus, Users, ArrowRi
 import { Link, useSearchParams, useNavigate } from 'react-router-dom'
 import PropertyCard, { PropertyCardSkeleton } from '@/components/realty/PropertyCard'
 import { useCatalogObjects, readSnapshot } from '@/lib/useCatalogObjects'
-import { useFavorites } from '@/lib/FavoritesContext'
+import { useFavorites, mergeFavoriteProperty } from '@/lib/FavoritesContext'
 import { trackShareFavorites } from '@/lib/analytics'
 import SeoMeta from '@/components/seo/SeoMeta'
+import PageHeader from '@/components/realty/PageHeader'
 import { cn } from '@/lib/utils'
 
 export const MAX_SHARED_IDS = 100
@@ -120,12 +121,16 @@ const FavoritesPage = () => {
     const saleSnap = readSnapshot('sale') || []
     const rentSnap = readSnapshot('rent') || []
     ;[...saleSnap, ...rentSnap].forEach((item) => {
-      if (item?.id) map.set(String(item.id), item)
+      if (!item?.id) return
+      const key = String(item.id)
+      map.set(key, mergeFavoriteProperty(map.get(key), item))
     })
 
-    // 3. Live full catalog data from /api/catalog (highest priority — fresh prices & statuses)
+    // 3. Live full catalog data from /api/catalog (highest priority — fresh prices & statuses while keeping saved galleries)
     ;[...saleCatalog, ...rentCatalog].forEach((item) => {
-      if (item?.id) map.set(String(item.id), item)
+      if (!item?.id) return
+      const key = String(item.id)
+      map.set(key, mergeFavoriteProperty(map.get(key), item))
     })
 
     return map
@@ -221,7 +226,7 @@ const FavoritesPage = () => {
   // Empty state (Mode A empty personal list OR Mode B empty/invalid ?ids=)
   if (activeIds.length === 0) {
     return (
-      <div className="min-h-[calc(100dvh-2.25rem)] bg-background pt-28 sm:pt-32 pb-20">
+      <div className="min-h-[calc(100dvh-2.25rem)] bg-background pt-24 pb-20">
         <SeoMeta
           title={pageTitle}
           description={seoDescription}
@@ -230,17 +235,11 @@ const FavoritesPage = () => {
         />
 
         <div className="max-w-7xl mx-auto px-4 sm:px-6">
-          <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 border-b border-border pb-6 mb-12">
-            <div>
-              <p className="text-[11px] tracking-[0.3em] uppercase text-muted-foreground font-inter mb-2">
-                {isSharedMode ? 'ПОДІЛЕНА ПІДБІРКА' : 'ОБРАНЕ'}
-              </p>
-              <h1 className="font-inter font-bold text-4xl sm:text-5xl tracking-tight text-foreground">
-                {isSharedMode ? "Підбірка об'єктів" : "Збережені об'єкти"}
-              </h1>
-            </div>
-            <p className="text-sm text-muted-foreground font-inter">0 об'єктів</p>
-          </div>
+          <PageHeader
+            eyebrow={isSharedMode ? 'Поділена підбірка' : 'Обране'}
+            title={isSharedMode ? "Підбірка об'єктів" : "Збережені об'єкти"}
+            rightContent={<p className="text-sm text-muted-foreground font-inter">0 об&apos;єктів</p>}
+          />
 
           <div className="flex flex-col items-center justify-center text-center px-6 py-20 sm:py-28 bg-card rounded-3xl shadow-sm border border-border">
             <div className="w-16 h-16 rounded-full border-2 border-border flex items-center justify-center mb-6 text-muted-foreground">
@@ -283,7 +282,7 @@ const FavoritesPage = () => {
   }
 
   return (
-    <div className="min-h-[calc(100dvh-2.25rem)] bg-background pt-28 sm:pt-32 pb-20">
+    <div className="min-h-[calc(100dvh-2.25rem)] bg-background pt-24 pb-20">
       <SeoMeta
         title={pageTitle}
         description={seoDescription}
@@ -293,44 +292,40 @@ const FavoritesPage = () => {
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6">
         {/* Page Header */}
-        <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 border-b border-border pb-6 mb-8">
-          <div>
-            <p className="text-[11px] tracking-[0.3em] uppercase text-muted-foreground font-inter mb-2">
-              {isSharedMode ? 'ПОДІЛЕНА ПІДБІРКА' : 'ОБРАНЕ'}
-            </p>
-            <h1 className="font-inter font-bold text-4xl sm:text-5xl tracking-tight text-foreground">
-              {isSharedMode ? "Підбірка об'єктів" : "Збережені об'єкти"}
-            </h1>
-          </div>
+        <PageHeader
+          eyebrow={isSharedMode ? 'Поділена підбірка' : 'Обране'}
+          title={isSharedMode ? "Підбірка об'єктів" : "Збережені об'єкти"}
+          className="mb-8"
+          rightContent={
+            <div className="flex flex-wrap items-center gap-3">
+              <p className="text-sm text-muted-foreground font-inter font-medium">
+                {activeIds.length} {getDeclension(activeIds.length)}
+              </p>
 
-          <div className="flex flex-wrap items-center gap-3">
-            <p className="text-sm text-muted-foreground font-inter font-medium">
-              {activeIds.length} {getDeclension(activeIds.length)}
-            </p>
-
-            {!isSharedMode && (
-              <button
-                type="button"
-                tabIndex={0}
-                onClick={handleShareFavorites}
-                aria-label="Поділитися списком обраних об'єктів"
-                className={cn(
-                  'inline-flex items-center gap-2 px-5 py-2.5 rounded-full text-xs tracking-wider uppercase font-inter font-bold transition-all shadow-sm cursor-pointer',
-                  copiedShare
-                    ? 'bg-emerald-600 text-white shadow-emerald-600/20'
-                    : 'gradient-gold text-white hover:opacity-95'
-                )}
-              >
-                {copiedShare ? (
-                  <Check className="w-4 h-4 shrink-0" aria-hidden="true" />
-                ) : (
-                  <Share2 className="w-4 h-4 shrink-0" aria-hidden="true" />
-                )}
-                <span>{copiedShare ? 'Посилання скопійовано' : 'Поділитися обраним'}</span>
-              </button>
-            )}
-          </div>
-        </div>
+              {!isSharedMode && (
+                <button
+                  type="button"
+                  tabIndex={0}
+                  onClick={handleShareFavorites}
+                  aria-label="Поділитися списком обраних об'єктів"
+                  className={cn(
+                    'inline-flex items-center gap-2 px-5 py-2.5 rounded-full text-xs tracking-wider uppercase font-inter font-bold transition-all shadow-sm cursor-pointer',
+                    copiedShare
+                      ? 'bg-emerald-600 text-white shadow-emerald-600/20'
+                      : 'gradient-gold text-white hover:opacity-95'
+                  )}
+                >
+                  {copiedShare ? (
+                    <Check className="w-4 h-4 shrink-0" aria-hidden="true" />
+                  ) : (
+                    <Share2 className="w-4 h-4 shrink-0" aria-hidden="true" />
+                  )}
+                  <span>{copiedShare ? 'Посилання скопійовано' : 'Поділитися обраним'}</span>
+                </button>
+              )}
+            </div>
+          }
+        />
 
         {/* Share Clipboard Toast Banner (Mode A) */}
         {!isSharedMode && copiedShare && (

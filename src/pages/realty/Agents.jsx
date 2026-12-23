@@ -4,8 +4,10 @@ import { Phone, Send, Instagram } from 'lucide-react'
 import SeoMeta from '@/components/seo/SeoMeta'
 import JsonLd, { generateBreadcrumbSchema, generateAgentsSchema } from '@/components/seo/JsonLd'
 import GlassBanner from '@/components/realty/GlassBanner'
+import { PageHeader } from '@/components/realty/PageHeader'
 import { formatPhone } from '@/lib/utils'
 import { getPhoneLink } from '@/lib/phones'
+import { trackAgentShowPhone } from '@/lib/analytics'
 
 const TikTokIcon = ({ className = 'w-4 h-4' }) => (
   <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" className={className}>
@@ -55,12 +57,16 @@ const AGENTS = [
 const AgentsPage = () => {
   const [revealedPhones, setRevealedPhones] = useState({})
 
-  const handleRevealPhone = (agentId) => {
-    setRevealedPhones((prev) => ({ ...prev, [agentId]: true }))
+  const handleRevealPhone = (agent) => {
+    if (!agent?.id) return
+    if (!revealedPhones[agent.id]) {
+      trackAgentShowPhone(agent)
+    }
+    setRevealedPhones((prev) => ({ ...prev, [agent.id]: true }))
   }
 
   return (
-    <div className="pt-24 pb-12" aria-label="Сторінка експертів">
+    <div className="pt-24 pb-20" aria-label="Сторінка експертів">
       <SeoMeta
         title="Експерти та ріелтори | Харків Ріелтер"
         description="Наша команда провідних фахівців з нерухомості у Харкові. Професійний підбір житла, юридичний супровід та безпека угод."
@@ -75,13 +81,13 @@ const AgentsPage = () => {
       <JsonLd data={generateAgentsSchema(AGENTS)} />
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6">
-        <header className="pb-4 text-center mb-6">
-          <p className="text-[11px] tracking-[0.3em] uppercase text-gold mb-1.5 font-inter font-semibold">Наша команда</p>
-          <h1 className="font-cormorant text-4xl sm:text-5xl font-bold mb-2 text-foreground tracking-tight">Експерти агентства</h1>
-          <p className="text-muted-foreground max-w-xl mx-auto font-inter text-xs sm:text-sm leading-relaxed">
-            Команда професіоналів, яка супроводжує купівлю, продаж, оренду житлової та комерційної нерухомості у Харкові та області
-          </p>
-        </header>
+        <PageHeader
+          align="center"
+          bordered={false}
+          eyebrow="Наша команда"
+          title="Експерти агентства"
+          subtitle="Команда професіоналів, яка супроводжує купівлю, продаж, оренду житлової та комерційної нерухомості у Харкові та області"
+        />
 
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6" role="list">
           {AGENTS.map((agent, i) => {
@@ -97,7 +103,6 @@ const AgentsPage = () => {
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true }}
                 transition={{ delay: i * 0.08 }}
-                tabIndex={0}
                 className="group surface-card surface-card-hover rounded-[20px] overflow-hidden flex flex-col"
               >
                 <div className="relative h-[340px] sm:h-[clamp(300px,calc(100dvh-471px),520px)] overflow-hidden">
@@ -138,7 +143,7 @@ const AgentsPage = () => {
                     {!isRevealed ? (
                       <button
                         type="button"
-                        onClick={() => handleRevealPhone(agent.id)}
+                        onClick={() => handleRevealPhone(agent)}
                         tabIndex={0}
                         aria-label={`Показати номер ${agent.name}`}
                         className="hidden sm:flex items-center justify-center gap-2 min-w-[152px] flex-1 py-2.5 bg-navy text-white text-xs font-inter font-semibold rounded-xl hover:bg-navy/90 transition-colors shadow-sm cursor-pointer"

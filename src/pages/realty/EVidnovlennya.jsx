@@ -1,7 +1,6 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import {
-  Hammer,
   FileCheck2,
   Clock,
   ArrowRight,
@@ -15,6 +14,7 @@ import {
 import SeoMeta from '@/components/seo/SeoMeta'
 import JsonLd, { generateBreadcrumbSchema } from '@/components/seo/JsonLd'
 import GlassBanner from '@/components/realty/GlassBanner'
+import { PageHeader, SectionHeader } from '@/components/realty/PageHeader'
 import { submitLead } from '@/lib/leadService'
 import { cn, formatPhone, getPhoneValidationError } from '@/lib/utils'
 import HoneypotField, { readHoneypot } from '@/components/realty/HoneypotField'
@@ -104,23 +104,15 @@ const EVidnovlennya = () => {
         ])}
       />
 
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6">
         {/* Hero Section */}
-        <div className="py-8 sm:py-14 border-b border-border">
-          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-emerald-700 text-white text-xs font-inter font-semibold mb-6 shadow-sm">
-            <Hammer className="w-3.5 h-3.5 text-white" />
-            <span>Державна компенсація за знищене житло</span>
-          </div>
-
-          <h1 className="font-cormorant text-4xl sm:text-6xl font-bold text-foreground tracking-tight mb-4 leading-tight">
-            єВідновлення у Харкові: купівля нового житла за сертифікатом Дії
-          </h1>
-
-          <p className="text-muted-foreground font-inter text-base sm:text-lg max-w-3xl leading-relaxed mb-8">
-            Отримали житловий сертифікат за зруйноване житло? АН «Харків Ріелтер» допоможе знайти безпечну квартиру або будинок, перевірить юридичну чистоту та візьме на себе всю взаємодію з нотаріусами та реєстраторами.
-          </p>
-
-          <div className="flex flex-wrap gap-4 mb-10">
+        <PageHeader
+          eyebrow="Державна компенсація за знищене житло"
+          title="єВідновлення у Харкові: купівля нового житла за сертифікатом Дії"
+          subtitle="Отримали житловий сертифікат за зруйноване житло? АН «Харків Ріелтер» допоможе знайти безпечну квартиру або будинок, перевірить юридичну чистоту та візьме на себе всю взаємодію з нотаріусами та реєстраторами."
+          className="mb-0"
+        >
+          <div className="flex flex-wrap gap-4 mt-7 mb-8">
             <Link
               to="/flats" state={{ catalogPreset: { reset: true, deal: 'sale', erecovery: true } }}
               className="py-3.5 px-7 rounded-full bg-navy text-white text-xs font-inter font-bold uppercase tracking-widest hover:bg-navy/90 transition-colors flex items-center gap-2 shadow-md"
@@ -154,19 +146,17 @@ const EVidnovlennya = () => {
               <p className="text-xs text-muted-foreground font-inter mt-1">Успішно проведено за сертифікатами</p>
             </div>
           </div>
-        </div>
+        </PageHeader>
 
         {/* 5-Step Process */}
         <section className="py-12 sm:py-16 border-b border-border">
-          <div className="text-center max-w-2xl mx-auto mb-12">
-            <p className="text-xs uppercase tracking-widest text-gold font-semibold font-inter mb-2">Покроковий алгоритм</p>
-            <h2 className="font-cormorant text-3xl sm:text-5xl font-bold text-foreground">
-              Як придбати житло за сертифікатом у Харкові
-            </h2>
-            <p className="text-sm text-muted-foreground font-inter mt-2">
-              Простий та зрозумілий процес із повним супроводом наших юристів
-            </p>
-          </div>
+          <SectionHeader
+            align="center"
+            eyebrow="Покроковий алгоритм"
+            title="Як придбати житло за сертифікатом у Харкові"
+            subtitle="Простий та зрозумілий процес із повним супроводом наших юристів"
+            className="mb-12"
+          />
 
           <div className="grid grid-cols-1 md:grid-cols-5 gap-6">
             {[
@@ -210,12 +200,12 @@ const EVidnovlennya = () => {
         {/* Important Terms & Nuances */}
         <section className="py-12 sm:py-16 border-b border-border">
           <div className="max-w-4xl mx-auto">
-            <div className="text-center mb-10">
-              <p className="text-xs uppercase tracking-widest text-gold font-semibold font-inter mb-2">Юридичні деталі</p>
-              <h2 className="font-cormorant text-3xl sm:text-5xl font-bold text-foreground">
-                Важливі правила програми єВідновлення
-              </h2>
-            </div>
+            <SectionHeader
+              align="center"
+              eyebrow="Юридичні деталі"
+              title="Важливі правила програми єВідновлення"
+              className="mb-10"
+            />
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               <div className="p-6 rounded-2xl surface-card space-y-2">
@@ -275,12 +265,12 @@ const EVidnovlennya = () => {
 
         {/* FAQs */}
         <section className="py-12 sm:py-16 border-b border-border">
-          <div className="text-center max-w-2xl mx-auto mb-10">
-            <p className="text-xs uppercase tracking-widest text-gold font-semibold font-inter mb-2">Питання та відповіді</p>
-            <h2 className="font-cormorant text-3xl sm:text-5xl font-bold text-foreground">
-              Часті запитання про єВідновлення
-            </h2>
-          </div>
+          <SectionHeader
+            align="center"
+            eyebrow="Питання та відповіді"
+            title="Часті запитання про єВідновлення"
+            className="mb-10"
+          />
 
           <div className="max-w-3xl mx-auto space-y-3 font-inter">
             {FAQS.map((faq, idx) => (

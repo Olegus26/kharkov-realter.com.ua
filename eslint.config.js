@@ -7,18 +7,16 @@ import pluginUnusedImports from "eslint-plugin-unused-imports"
 export default [
     {
         ignores: [
-            "entities/**/*",
             "dist/**/*",
             "node_modules/**/*",
-            "src/lib/**/*",
-            "src/components/ui/**/*",
+            "gbp-products/**/*",
+            ".agents/**/*",
+            ".agent/**/*",
         ],
     },
     {
         files: [
-            "src/components/**/*.{js,mjs,cjs,jsx}",
-            "src/pages/**/*.{js,mjs,cjs,jsx}",
-            "src/Layout.jsx",
+            "src/**/*.{js,mjs,cjs,jsx}",
         ],
         ...pluginJs.configs.recommended,
         ...pluginReact.configs.flat.recommended,
@@ -67,6 +65,20 @@ export default [
                 { ignore: ["cmdk-input-wrapper", "toast-close"] },
             ],
             "react-hooks/rules-of-hooks": "error",
+            "react-hooks/exhaustive-deps": "warn",
+        },
+    },
+    {
+        files: [
+            "src/lib/novostoyApi.js",
+            "vite.config.js",
+            "scripts/**/*.{js,mjs}",
+        ],
+        languageOptions: {
+            globals: {
+                ...globals.browser,
+                ...globals.node,
+            },
         },
     },
 ]

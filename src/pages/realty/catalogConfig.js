@@ -63,7 +63,18 @@ const ROOMS_BY_SUBTYPE = { rooms_1: 1, rooms_2: 2, rooms_3: 3, rooms_4: 4 }
 // Keyword groups: a property matches when its title/description contains any of the keywords
 const KEYWORDS_BY_SUBTYPE = {
   gostinka: ['гостинк', 'малогабарит'],
-  podselenie: ['подселен', 'підселен', 'комнат', 'кімнат'],
+  podselenie: [
+    'подселен',
+    'підселен',
+    'продам комнат',
+    'продам кімнат',
+    'сдам комнат',
+    'здам кімнат',
+    'общежит',
+    'гуртожит',
+    'коммуналк',
+    'комуналк',
+  ],
   half: ['1/2', 'полдома', 'півбудинк', 'часть', 'частин'],
   third: ['1/3', 'треть'],
   dacha: ['дач'],

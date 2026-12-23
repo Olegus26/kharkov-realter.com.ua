@@ -69,7 +69,8 @@ const SALE_PRICE_EDGES = [
   37000, 38000, 39000, 40000, 42000, 43000, 44500, 45000, 46500, 48000, 50000, 52500, 55000, 56000, 58000,
   60000, 62000, 65000, 67500, 71000, 75000, 80000, 85000, 95000, 110000, 120000, 150000, 180000, 350000,
 ]
-const PRICE_EDGES_BY_SELL_TYPE = { '2': SALE_PRICE_EDGES }
+const RENT_PRICE_EDGES = [6000, 10000, 15000, 25000]
+const PRICE_EDGES_BY_SELL_TYPE = { '1': RENT_PRICE_EDGES, '2': SALE_PRICE_EDGES }
 
 const buildPriceRanges = (edges) => {
   const bounds = [0, ...edges, MAX_PRICE]
@@ -176,7 +177,9 @@ export const getAllObjects = async (filters = {}) => {
           }
           items.forEach((item) => results.set(item.id, item))
         } catch (e) {
-          console.error('Error fetching range', range, e)
+          if (typeof import.meta !== 'undefined' && import.meta.env?.DEV) {
+            console.error('Error fetching range', range, e)
+          }
           const retries = (range.retries || 0) + 1
           if (retries <= MAX_RANGE_RETRIES) {
             range.retries = retries
@@ -382,7 +385,25 @@ const scanBySellType = (targetId, sellType) => {
 export const findObjectById = async (targetId, hint = null) => {
   const normalizedTarget = String(targetId)
 
-  // 1. Targeted exact-price lookup when card metadata is already known (~200ms single request)
+  // 1. Fast local server disk cache lookup (/api/catalog or /api/catalog.php, ~10ms with views & full gallery)
+  if (typeof window !== 'undefined') {
+    for (const endpoint of ['/api/catalog', '/api/catalog.php']) {
+      try {
+        const res = await fetch(`${endpoint}?id=${encodeURIComponent(normalizedTarget)}`)
+        if (!res.ok) continue
+        const contentType = res.headers.get('content-type') || ''
+        if (!contentType.includes('application/json')) continue
+        const obj = await res.json()
+        if (obj && obj.id && !obj._lite) {
+          return obj.sell_type !== undefined ? mapObject(obj) : obj
+        }
+      } catch {
+        // Try next endpoint or fall through to targeted live CRM lookup
+      }
+    }
+  }
+
+  // 2. Targeted exact-price live CRM lookup for brand-new listings not yet in the 5-min cache
   if (hint && hint.price > 0) {
     try {
       const sellType = hint.deal === 'rent' ? '1' : '2'
@@ -397,32 +418,17 @@ export const findObjectById = async (targetId, hint = null) => {
       const hit = (res.data || []).find((item) => String(item.id) === normalizedTarget)
       if (hit) return mapObject(hit)
     } catch {
-      // Fall through to next lookup tier
-    }
-  }
-
-  // 2. Fast server cache lookup (/api/catalog or /api/catalog.php) when running in the browser
-  if (typeof window !== 'undefined') {
-    for (const endpoint of ['/api/catalog', '/api/catalog.php']) {
-      try {
-        const res = await fetch(`${endpoint}?id=${encodeURIComponent(normalizedTarget)}`)
-        if (!res.ok) continue
-        const contentType = res.headers.get('content-type') || ''
-        if (!contentType.includes('application/json')) continue
-        const obj = await res.json()
-        if (obj && obj.id) {
-          return obj.sell_type !== undefined ? mapObject(obj) : obj
-        }
-      } catch {
-        // Try next endpoint or fall through to direct scan
-      }
+      // Fall through to direct scan
     }
   }
 
   // 3. Direct parallel scan by sell_type with fixed splitRange & early AbortController
-  const saleHit = await scanBySellType(normalizedTarget, '2')
-  if (saleHit) return mapObject(saleHit)
+  const primarySellType = hint?.deal === 'rent' ? '1' : '2'
+  const secondarySellType = primarySellType === '1' ? '2' : '1'
 
-  const rentHit = await scanBySellType(normalizedTarget, '1')
-  return rentHit ? mapObject(rentHit) : null
+  const primaryHit = await scanBySellType(normalizedTarget, primarySellType)
+  if (primaryHit) return mapObject(primaryHit)
+
+  const secondaryHit = await scanBySellType(normalizedTarget, secondarySellType)
+  return secondaryHit ? mapObject(secondaryHit) : null
 }

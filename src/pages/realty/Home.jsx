@@ -26,6 +26,7 @@ import {
 } from 'lucide-react'
 import PropertyCard, { PropertyCardSkeleton } from '@/components/realty/PropertyCard'
 import GlassBanner from '@/components/realty/GlassBanner'
+import { SectionHeader } from '@/components/realty/PageHeader'
 import MobileSearchModal from '@/components/realty/home/MobileSearchModal'
 import { getObjects, mapObject } from '@/lib/novostoyApi'
 import { fetchFullCatalog, readSnapshot, waitForInteractiveOrIdle } from '@/lib/useCatalogObjects'
@@ -149,7 +150,9 @@ const HomePage = () => {
       .then(([streets, complexes]) => {
         setGeoData({ streets: streets || [], complexes: complexes || [] })
       })
-      .catch((e) => console.error('Error loading geo data on Home', e))
+      .catch((e) => {
+        if (import.meta.env.DEV) console.error('Error loading geo data on Home', e)
+      })
   }, [])
 
   useEffect(() => {
@@ -204,6 +207,7 @@ const HomePage = () => {
       return 0
     }
   })
+  const [slideDirection, setSlideDirection] = useState(1)
   const [itemsPerPage, setItemsPerPage] = useState(3)
 
   useEffect(() => {
@@ -307,10 +311,12 @@ const HomePage = () => {
   }, [filteredProperties, safeCurrentSlide, itemsPerPage])
 
   const handlePrevSlide = useCallback(() => {
+    setSlideDirection(-1)
     setCurrentSlide((prev) => Math.max(0, prev - 1))
   }, [])
 
   const handleNextSlide = useCallback(() => {
+    setSlideDirection(1)
     setCurrentSlide((prev) => Math.min(totalPages - 1, prev + 1))
   }, [totalPages])
 
@@ -320,6 +326,7 @@ const HomePage = () => {
   })
 
   const handleCategoryChange = useCallback((catId) => {
+    setSlideDirection(1)
     setActiveCategory(catId)
     setCurrentSlide(0)
     trackCategorySelect({
@@ -331,8 +338,9 @@ const HomePage = () => {
   }, [])
 
   const handleSlideDotClick = useCallback((pageIdx) => {
+    setSlideDirection(pageIdx >= safeCurrentSlide ? 1 : -1)
     setCurrentSlide(pageIdx)
-  }, [])
+  }, [safeCurrentSlide])
 
   const suggestions = useMemo(() => {
     const q = query.trim().toLowerCase()
@@ -450,23 +458,25 @@ const HomePage = () => {
       source: 'home_hero',
     })
 
+    const targetPath = deal === 'rent' ? '/orenda-kvartyr' : '/flats'
+
     if (type === 'metro') {
-      navigate('/flats', { state: { catalogPreset: { reset: true, deal, metroStations: [val] } } })
+      navigate(targetPath, { state: { catalogPreset: { reset: true, deal, metroStations: [val] } } })
       return
     }
     if (type === 'district') {
-      navigate('/flats', { state: { catalogPreset: { reset: true, deal, districts: [val] } } })
+      navigate(targetPath, { state: { catalogPreset: { reset: true, deal, districts: [val] } } })
       return
     }
     if (type === 'complex') {
-      navigate('/flats', { state: { catalogPreset: { reset: true, deal, searchComplex: val } } })
+      navigate(targetPath, { state: { catalogPreset: { reset: true, deal, searchComplex: val } } })
       return
     }
     if (type === 'street') {
-      navigate('/flats', { state: { catalogPreset: { reset: true, deal, searchStreet: val } } })
+      navigate(targetPath, { state: { catalogPreset: { reset: true, deal, searchStreet: val } } })
       return
     }
-    navigate('/flats', { state: { catalogPreset: { reset: true, deal, q: val } } })
+    navigate(targetPath, { state: { catalogPreset: { reset: true, deal, q: val } } })
   }
 
   const handleSearch = (e) => {
@@ -474,9 +484,10 @@ const HomePage = () => {
     setIsSuggestionsOpen(false)
     setIsMobileSearchOpen(false)
     setHighlightedIndex(-1)
+    const targetPath = deal === 'rent' ? '/orenda-kvartyr' : '/flats'
     const trimmed = query.trim()
     if (!trimmed) {
-      navigate('/flats', { state: { catalogPreset: { reset: true, deal } } })
+      navigate(targetPath, { state: { catalogPreset: { reset: true, deal } } })
       return
     }
     trackSearchFilter({
@@ -486,14 +497,14 @@ const HomePage = () => {
       source: 'home_hero',
     })
     if (searchIntent.type === 'tag') {
-      navigate('/flats', { state: { catalogPreset: { reset: true, deal, q: `#${searchIntent.value}` } } })
+      navigate(targetPath, { state: { catalogPreset: { reset: true, deal, q: `#${searchIntent.value}` } } })
       return
     }
     if (searchIntent.type === 'phone') {
-      navigate('/flats', { state: { catalogPreset: { reset: true, deal, q: searchIntent.value } } })
+      navigate(targetPath, { state: { catalogPreset: { reset: true, deal, q: searchIntent.value } } })
       return
     }
-    navigate('/flats', { state: { catalogPreset: { reset: true, deal, q: trimmed } } })
+    navigate(targetPath, { state: { catalogPreset: { reset: true, deal, q: trimmed } } })
   }
 
   const handleSetDealSale = () => {
@@ -984,109 +995,64 @@ const HomePage = () => {
       </section>
 
       {/* Featured Properties */}
-      <section id="featured" className="max-w-7xl mx-auto px-6 py-24">
-        {/* Header with Title and Nav controls */}
-        <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-8">
-          <div>
-            <p className="text-xs tracking-[0.25em] uppercase text-gold font-inter font-semibold mb-2">
-              Перевірена підбірка
-            </p>
-            <h2 className="font-cormorant font-extrabold tracking-tight text-4xl sm:text-5xl text-foreground">
-              Актуальні пропозиції Харкова
-            </h2>
-            <p className="text-sm text-muted-foreground font-inter mt-2 max-w-xl">
-              Добірка квартир із реальними фото та перевіреними документами — обирайте за ремонтом, бюджетом або державною програмою
-            </p>
+      <section id="featured" className="max-w-7xl mx-auto px-4 sm:px-6 py-24">
+        <SectionHeader
+          eyebrow="Перевірена підбірка"
+          title="Актуальні пропозиції Харкова"
+          subtitle="Добірка квартир із реальними фото та перевіреними документами — обирайте за ремонтом, бюджетом або державною програмою"
+          className="mb-7 sm:mb-8"
+        />
+
+        {/* Category Filter Tabs + View All CTA */}
+        <div className="flex items-center justify-between gap-4 mb-8">
+          <div className="flex items-center gap-2 overflow-x-auto py-1 scrollbar-none flex-1 min-w-0">
+            {FEATURED_CATEGORIES.map((cat) => {
+              const Icon = cat.icon
+              const isSelected = activeCategory === cat.id
+              const count = categoryCounts[cat.id] || 0
+              return (
+                <button
+                  key={cat.id}
+                  type="button"
+                  tabIndex={0}
+                  onClick={() => handleCategoryChange(cat.id)}
+                  className={cn(
+                    'flex items-center gap-2 px-4 py-2.5 rounded-full text-xs sm:text-sm font-inter font-medium transition-all shrink-0 cursor-pointer',
+                    isSelected
+                      ? 'bg-navy text-white shadow-md shadow-navy/30 border border-navy ring-2 ring-primary/20'
+                      : 'bg-card hover:bg-secondary text-muted-foreground hover:text-foreground border border-border'
+                  )}
+                >
+                  <Icon className={cn('w-4 h-4', isSelected ? 'text-amber-300' : 'text-muted-foreground')} />
+                  <span className={isSelected ? 'text-white font-semibold' : ''}>{cat.label}</span>
+                  {count > 0 && (
+                    <span
+                      className={cn(
+                        'px-1.5 py-0.5 rounded-full text-[11px] font-semibold',
+                        isSelected ? 'bg-white/20 text-white' : 'bg-secondary text-muted-foreground'
+                      )}
+                    >
+                      {count}
+                    </span>
+                  )}
+                </button>
+              )
+            })}
           </div>
 
-          <div className="flex items-center gap-4">
-            {/* Carousel navigation arrows */}
-            <div className="flex items-center gap-2">
-              <button
-                type="button"
-                tabIndex={0}
-                aria-label="Попередні об'єкти"
-                disabled={safeCurrentSlide === 0}
-                onClick={handlePrevSlide}
-                className={cn(
-                  'w-11 h-11 rounded-full border flex items-center justify-center transition-all',
-                  safeCurrentSlide === 0
-                    ? 'border-border/50 text-muted-foreground/30 cursor-not-allowed bg-card/40'
-                    : 'border-border bg-white hover:bg-[#16325B] hover:text-white hover:border-[#16325B] text-[#16325B] shadow-sm cursor-pointer'
-                )}
-              >
-                <ChevronLeft className="w-5 h-5" />
-              </button>
-
-              <div className="text-xs font-inter font-medium text-muted-foreground px-2 min-w-[50px] text-center">
-                <span className="text-foreground font-bold">{safeCurrentSlide + 1}</span> / {totalPages}
-              </div>
-
-              <button
-                type="button"
-                tabIndex={0}
-                aria-label="Наступні об'єкти"
-                disabled={safeCurrentSlide >= totalPages - 1}
-                onClick={handleNextSlide}
-                className={cn(
-                  'w-11 h-11 rounded-full border flex items-center justify-center transition-all',
-                  safeCurrentSlide >= totalPages - 1
-                    ? 'border-border/50 text-muted-foreground/30 cursor-not-allowed bg-card/40'
-                    : 'border-border bg-white hover:bg-[#16325B] hover:text-white hover:border-[#16325B] text-[#16325B] shadow-sm cursor-pointer'
-                )}
-              >
-                <ChevronRight className="w-5 h-5" />
-              </button>
-            </div>
-
-            <Link
-              to={currentCategoryObj.catalogUrl}
-              state={{ catalogPreset: currentCategoryObj.preset }}
-              onMouseEnter={handlePrefetchCatalog}
-              className="hidden sm:inline-flex items-center gap-2 py-2 text-sm font-semibold text-gold hover:text-gold/80 transition-all font-inter pl-2 whitespace-nowrap"
-            >
+          <Link
+            to={currentCategoryObj.catalogUrl}
+            state={{ catalogPreset: currentCategoryObj.preset }}
+            onMouseEnter={handlePrefetchCatalog}
+            className="hidden md:inline-flex items-center gap-2 px-4 py-2.5 rounded-full bg-white hover:bg-[#16325B] text-[#16325B] hover:text-white border border-slate-200/90 hover:border-[#16325B] shadow-[0_2px_10px_rgba(22,50,91,0.04)] text-xs sm:text-sm font-semibold font-inter transition-all shrink-0 whitespace-nowrap group"
+          >
+            <span>
               {categoryCounts[activeCategory] > 0
                 ? `Дивитись усі ${categoryCounts[activeCategory].toLocaleString('uk-UA')}`
-                : 'Весь каталог'}{' '}
-              <ArrowRight className="w-4 h-4" />
-            </Link>
-          </div>
-        </div>
-
-        {/* Category Filter Tabs */}
-        <div className="flex items-center gap-2 overflow-x-auto pb-3 mb-8 scrollbar-none">
-          {FEATURED_CATEGORIES.map((cat) => {
-            const Icon = cat.icon
-            const isSelected = activeCategory === cat.id
-            const count = categoryCounts[cat.id] || 0
-            return (
-              <button
-                key={cat.id}
-                type="button"
-                tabIndex={0}
-                onClick={() => handleCategoryChange(cat.id)}
-                className={cn(
-                  'flex items-center gap-2 px-4 py-2.5 rounded-full text-xs sm:text-sm font-inter font-medium transition-all shrink-0 cursor-pointer',
-                  isSelected
-                    ? 'bg-navy text-white shadow-md shadow-navy/30 border border-navy ring-2 ring-primary/20'
-                    : 'bg-card hover:bg-secondary text-muted-foreground hover:text-foreground border border-border'
-                )}
-              >
-                <Icon className={cn('w-4 h-4', isSelected ? 'text-amber-300' : 'text-muted-foreground')} />
-                <span className={isSelected ? 'text-white font-semibold' : ''}>{cat.label}</span>
-                {count > 0 && (
-                  <span
-                    className={cn(
-                      'px-1.5 py-0.5 rounded-full text-[11px] font-semibold',
-                      isSelected ? 'bg-white/20 text-white' : 'bg-secondary text-muted-foreground'
-                    )}
-                  >
-                    {count}
-                  </span>
-                )}
-              </button>
-            )
-          })}
+                : 'Весь каталог'}
+            </span>
+            <ArrowRight className="w-4 h-4 transition-transform duration-200 group-hover:translate-x-0.5" />
+          </Link>
         </div>
 
         {/* Cards Grid / Carousel View */}
@@ -1114,73 +1080,107 @@ const HomePage = () => {
               </button>
             </div>
           ) : (
-            <AnimatePresence mode="wait">
+            <AnimatePresence mode="wait" initial={false} custom={slideDirection}>
               <motion.div
                 key={`${activeCategory}-${safeCurrentSlide}`}
-                initial={{ opacity: 0, x: 20 }}
+                custom={slideDirection}
+                initial={{ opacity: 0, x: slideDirection * 24 }}
                 animate={{ opacity: 1, x: 0 }}
-                exit={{ opacity: 0, x: -20 }}
-                transition={{ duration: 0.3 }}
+                exit={{ opacity: 0, x: slideDirection * -24 }}
+                transition={{ duration: 0.22, ease: 'easeOut' }}
                 className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6"
               >
                 {visibleProperties.map((p, i) => (
-                  <motion.div
-                    key={p.id}
-                    initial={{ opacity: 0, y: 20 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ delay: i * 0.08 }}
-                  >
+                  <div key={p.id} className="h-full">
                     <PropertyCard property={p} priority={i === 0} />
-                  </motion.div>
+                  </div>
                 ))}
               </motion.div>
             </AnimatePresence>
           )}
         </div>
 
-        {/* Pagination Dots */}
+        {/* Unified Bottom Carousel Controls */}
         {totalPages > 1 && (() => {
-          const maxDots = 8
+          const maxDots = itemsPerPage === 1 ? 6 : 8
           const visibleCount = Math.min(totalPages, maxDots)
           const startPage = totalPages <= maxDots
             ? 0
             : Math.min(Math.max(0, safeCurrentSlide - Math.floor(maxDots / 2)), totalPages - maxDots)
           return (
-            <div className="flex flex-wrap items-center justify-center gap-1.5 mt-10">
-              {[...Array(visibleCount)].map((_, offset) => {
-                const pageIndex = startPage + offset
-                return (
-                  <button
-                    key={pageIndex}
-                    type="button"
-                    tabIndex={0}
-                    aria-label={`Сторінка ${pageIndex + 1}`}
-                    onClick={() => handleSlideDotClick(pageIndex)}
-                    className="w-11 h-11 shrink-0 flex items-center justify-center cursor-pointer"
-                  >
-                    <span
-                      className={cn(
-                        'h-2 rounded-full transition-all block',
-                        pageIndex === safeCurrentSlide ? 'w-6 bg-gold' : 'w-2 bg-border hover:bg-muted-foreground/50'
-                      )}
-                    />
-                  </button>
-                )
-              })}
+            <div className="flex items-center justify-center gap-3 sm:gap-4 mt-9">
+              <button
+                type="button"
+                tabIndex={0}
+                aria-label="Попередні об'єкти"
+                disabled={safeCurrentSlide === 0}
+                onClick={handlePrevSlide}
+                className={cn(
+                  'w-10 h-10 sm:w-11 sm:h-11 rounded-full border flex items-center justify-center shrink-0 transition-all',
+                  safeCurrentSlide === 0
+                    ? 'border-slate-200/70 bg-white/50 text-slate-300 cursor-not-allowed'
+                    : 'border-slate-200/90 bg-white hover:bg-[#16325B] hover:text-white hover:border-[#16325B] text-[#16325B] shadow-[0_2px_8px_rgba(22,50,91,0.06)] active:scale-95 cursor-pointer'
+                )}
+              >
+                <ChevronLeft className="w-5 h-5" />
+              </button>
+
+              <div className="flex items-center justify-center gap-0.5 px-2 py-1 rounded-full bg-white/80 border border-slate-200/70 shadow-[0_1px_4px_rgba(22,50,91,0.04)]">
+                {[...Array(visibleCount)].map((_, offset) => {
+                  const pageIndex = startPage + offset
+                  const isCurrent = pageIndex === safeCurrentSlide
+                  return (
+                    <button
+                      key={pageIndex}
+                      type="button"
+                      tabIndex={0}
+                      aria-label={`Сторінка ${pageIndex + 1}`}
+                      aria-current={isCurrent ? 'true' : undefined}
+                      onClick={() => handleSlideDotClick(pageIndex)}
+                      className="h-8 px-1.5 shrink-0 flex items-center justify-center cursor-pointer"
+                    >
+                      <span
+                        className={cn(
+                          'h-2 rounded-full transition-all duration-200 block',
+                          isCurrent ? 'w-6 bg-[#16325B]' : 'w-2 bg-slate-300 hover:bg-slate-400'
+                        )}
+                      />
+                    </button>
+                  )
+                })}
+              </div>
+
+              <button
+                type="button"
+                tabIndex={0}
+                aria-label="Наступні об'єкти"
+                disabled={safeCurrentSlide >= totalPages - 1}
+                onClick={handleNextSlide}
+                className={cn(
+                  'w-10 h-10 sm:w-11 sm:h-11 rounded-full border flex items-center justify-center shrink-0 transition-all',
+                  safeCurrentSlide >= totalPages - 1
+                    ? 'border-slate-200/70 bg-white/50 text-slate-300 cursor-not-allowed'
+                    : 'border-slate-200/90 bg-white hover:bg-[#16325B] hover:text-white hover:border-[#16325B] text-[#16325B] shadow-[0_2px_8px_rgba(22,50,91,0.06)] active:scale-95 cursor-pointer'
+                )}
+              >
+                <ChevronRight className="w-5 h-5" />
+              </button>
             </div>
           )
         })()}
 
-        <div className="text-center mt-8 sm:hidden">
+        <div className="text-center mt-6 md:hidden">
           <Link
             to={currentCategoryObj.catalogUrl}
             state={{ catalogPreset: currentCategoryObj.preset }}
             onMouseEnter={handlePrefetchCatalog}
-            className="inline-flex items-center gap-2 text-sm font-semibold text-gold font-inter"
+            className="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-full bg-white border border-slate-200/90 text-[#16325B] active:bg-[#16325B] active:text-white shadow-sm text-xs font-bold uppercase tracking-wider font-inter transition-colors"
           >
-            {categoryCounts[activeCategory] > 0
-              ? `Дивитись усі ${categoryCounts[activeCategory].toLocaleString('uk-UA')} (${currentCategoryObj.label})`
-              : `Весь каталог ${currentCategoryObj.label}`}{' '}
+            <span>
+              {categoryCounts[activeCategory] > 0
+                ? `Дивитись усі ${categoryCounts[activeCategory].toLocaleString('uk-UA')}`
+                : 'Весь каталог'}
+            </span>
             <ArrowRight className="w-4 h-4" />
           </Link>
         </div>
@@ -1188,11 +1188,12 @@ const HomePage = () => {
 
       {/* Why Us — editorial numbered cards */}
       <section className="bg-secondary/40 py-24">
-        <div className="max-w-7xl mx-auto px-6">
-          <div className="mb-16">
-            <p className="text-xs tracking-[0.3em] uppercase text-gold mb-3 font-inter font-semibold">Наші переваги</p>
-            <h2 className="font-cormorant font-extrabold tracking-tight text-4xl sm:text-5xl max-w-xl text-foreground">Чому обирають нас</h2>
-          </div>
+        <div className="max-w-7xl mx-auto px-4 sm:px-6">
+          <SectionHeader
+            eyebrow="Наші переваги"
+            title="Чому обирають нас"
+            className="mb-12 sm:mb-14"
+          />
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
             {[
               {
@@ -1240,19 +1241,14 @@ const HomePage = () => {
       </section>
 
       {/* State Programs: eOselia & eRecovery */}
-      <section className="max-w-7xl mx-auto px-6 py-12">
-        <div className="text-center max-w-2xl mx-auto mb-10">
-          <span className="inline-flex items-center gap-1.5 px-3.5 py-1.5 bg-emerald-600/10 text-emerald-800 text-xs font-bold font-inter rounded-full uppercase tracking-wider mb-3">
-            <span className="w-1.5 h-1.5 rounded-full bg-emerald-700" />
-            Державна підтримка
-          </span>
-          <h2 className="font-cormorant font-extrabold tracking-tight text-3xl sm:text-5xl text-foreground">
-            Програми «єОселя» та «єВідновлення»
-          </h2>
-          <p className="text-muted-foreground font-inter text-sm sm:text-base mt-3">
-            Корпорація «Харків Ріелтер» — акредитований партнер банків. Забезпечуємо повний супровід від вибору нерухомості до реєстрації права власності.
-          </p>
-        </div>
+      <section className="max-w-7xl mx-auto px-4 sm:px-6 py-16">
+        <SectionHeader
+          align="center"
+          eyebrow="Державна підтримка"
+          title="Програми «єОселя» та «єВідновлення»"
+          subtitle="Корпорація «Харків Ріелтер» — акредитований партнер банків. Забезпечуємо повний супровід від вибору нерухомості до реєстрації права власності."
+          className="mb-10 sm:mb-12"
+        />
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
           {/* Card 1: єОселя */}

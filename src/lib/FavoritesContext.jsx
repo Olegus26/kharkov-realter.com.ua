@@ -6,6 +6,23 @@ export const FAVORITES_KEY = 'favorites'
 const LEGACY_FAVORITES_KEY = 'kharkov-realter-favorites'
 const FAVORITES_ITEMS_KEY = 'kharkov-realter-favorites-items'
 
+export const mergeFavoriteProperty = (existing, incoming) => {
+  if (!existing?.id) return incoming
+  if (!incoming?.id) return existing
+  if (existing._lite && !incoming._lite) return incoming
+  if (!existing._lite && incoming._lite) {
+    return {
+      ...existing,
+      ...incoming,
+      images: existing.images?.length ? existing.images : incoming.images,
+      description: existing.description || incoming.description,
+      agent_phones: existing.agent_phones?.length ? existing.agent_phones : incoming.agent_phones,
+      _lite: false,
+    }
+  }
+  return incoming
+}
+
 export const normalizeFavoriteIds = (rawList) => {
   if (!Array.isArray(rawList)) return []
   const seen = new Set()
@@ -84,10 +101,15 @@ export const FavoritesProvider = ({ children }) => {
   useEffect(() => {
     if (typeof window === 'undefined') return
     const handleStorageSync = (e) => {
-      if (e.key === FAVORITES_KEY) {
-        setFavorites(e.newValue ? normalizeFavoriteIds(JSON.parse(e.newValue)) : [])
-      } else if (e.key === FAVORITES_ITEMS_KEY) {
-        setFavoriteItems(e.newValue ? JSON.parse(e.newValue) || {} : {})
+      try {
+        if (e.key === FAVORITES_KEY) {
+          setFavorites(e.newValue ? normalizeFavoriteIds(JSON.parse(e.newValue)) : [])
+        } else if (e.key === FAVORITES_ITEMS_KEY) {
+          const parsed = e.newValue ? JSON.parse(e.newValue) : {}
+          setFavoriteItems(parsed && typeof parsed === 'object' ? parsed : {})
+        }
+      } catch {
+        // Ignore malformed storage payload from external tabs or extensions
       }
     }
 
@@ -103,26 +125,24 @@ export const FavoritesProvider = ({ children }) => {
     const wasSaved = favoritesRef.current.includes(stringId)
     trackFavorite(wasSaved ? 'remove' : 'add', stringId)
 
-    setFavorites((prev) => {
-      const isSaved = prev.includes(stringId)
-      if (isSaved) {
-        setFavoriteItems((prevItems) => {
-          if (!prevItems[stringId]) return prevItems
-          const nextItems = { ...prevItems }
-          delete nextItems[stringId]
-          return nextItems
-        })
-        return prev.filter((favId) => favId !== stringId)
-      }
+    if (wasSaved) {
+      setFavorites((prev) => prev.filter((favId) => favId !== stringId))
+      setFavoriteItems((prevItems) => {
+        if (!prevItems[stringId]) return prevItems
+        const nextItems = { ...prevItems }
+        delete nextItems[stringId]
+        return nextItems
+      })
+      return
+    }
 
-      if (propertyData) {
-        setFavoriteItems((prevItems) => ({
-          ...prevItems,
-          [stringId]: propertyData,
-        }))
-      }
-      return [...prev, stringId]
-    })
+    setFavorites((prev) => (prev.includes(stringId) ? prev : [...prev, stringId]))
+    if (propertyData) {
+      setFavoriteItems((prevItems) => ({
+        ...prevItems,
+        [stringId]: mergeFavoriteProperty(prevItems[stringId], propertyData),
+      }))
+    }
   }, [])
 
   const saveFavoriteItem = useCallback((propertyData) => {
@@ -131,10 +151,20 @@ export const FavoritesProvider = ({ children }) => {
     if (!stringId) return
 
     setFavoriteItems((prevItems) => {
-      if (prevItems[stringId]) return prevItems
+      const prev = prevItems[stringId]
+      const merged = mergeFavoriteProperty(prev, propertyData)
+      if (
+        prev &&
+        prev.price === merged.price &&
+        Boolean(prev.is_sold) === Boolean(merged.is_sold) &&
+        Boolean(prev.deposit) === Boolean(merged.deposit) &&
+        Boolean(prev._lite) === Boolean(merged._lite)
+      ) {
+        return prevItems
+      }
       return {
         ...prevItems,
-        [stringId]: propertyData,
+        [stringId]: merged,
       }
     })
   }, [])

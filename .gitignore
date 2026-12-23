@@ -4,6 +4,7 @@
 !.env.example
 public/api/secrets.php
 public/api/cache/
+novobudovy-media/
 
 # Logs
 /logs

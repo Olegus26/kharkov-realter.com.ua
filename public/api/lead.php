@@ -35,13 +35,8 @@ if ($reqMethod !== 'POST') {
 }
 
 // Reject cross-origin form spam when Origin header is present
-if (!empty($_SERVER['HTTP_ORIGIN'])) {
-    $originHost = parse_url((string)$_SERVER['HTTP_ORIGIN'], PHP_URL_HOST);
-    $originHost = is_string($originHost) ? strtolower($originHost) : '';
-    $allowedOrigins = array('kharkov-realter.com.ua', 'www.kharkov-realter.com.ua', 'localhost', '127.0.0.1');
-    if (!in_array($originHost, $allowedOrigins, true)) {
-        kr_lead_reply(403, array('ok' => false, 'error' => 'Forbidden origin'));
-    }
+if (!kr_is_allowed_origin()) {
+    kr_lead_reply(403, array('ok' => false, 'error' => 'Forbidden origin'));
 }
 
 $secrets = kr_get_secrets();
@@ -65,34 +60,6 @@ if ($botToken === '' || $chatId === '') {
     kr_lead_reply(503, array('ok' => false, 'error' => 'Сервіс заявок тимчасово недоступний'));
 }
 
-// Per-client rate limit: max 5 leads per 60 seconds (proxy-aware client IP)
-$cacheDir = dirname(__FILE__) . DIRECTORY_SEPARATOR . 'cache';
-if (!is_dir($cacheDir)) {
-    @mkdir($cacheDir, 0755, true);
-}
-if (is_dir($cacheDir) && is_writable($cacheDir)) {
-    $clientIp = kr_get_client_ip();
-    $ipKey = md5($clientIp);
-    $rateFile = $cacheDir . DIRECTORY_SEPARATOR . 'rate_' . $ipKey . '.json';
-    $now = time();
-    $timestamps = array();
-    if (is_file($rateFile)) {
-        $decodedRate = json_decode((string)@file_get_contents($rateFile), true);
-        if (is_array($decodedRate)) {
-            foreach ($decodedRate as $ts) {
-                if (is_int($ts) && ($now - $ts) < 60) {
-                    $timestamps[] = $ts;
-                }
-            }
-        }
-    }
-    if (count($timestamps) >= 5) {
-        kr_lead_reply(429, array('ok' => false, 'error' => 'Забагато запитів. Спробуйте через хвилину.'));
-    }
-    $timestamps[] = $now;
-    @file_put_contents($rateFile, json_encode($timestamps), LOCK_EX);
-}
-
 $rawInput = (string)file_get_contents('php://input');
 $payload = json_decode($rawInput, true);
 if (!is_array($payload)) {
@@ -112,7 +79,8 @@ $topicLabels = array(
     'viewing' => "Запис на перегляд об'єкта",
     'vacancy' => 'Відгук на вакансію',
     'eoselia_consultation' => 'Консультація по програмі «єОселя»',
-    'evidnovlennya_consultation' => 'Консультація по програмі «єВідновлення»'
+    'evidnovlennya_consultation' => 'Консультація по програмі «єВідновлення»',
+    'new_building_consultation' => 'Консультація по новобудові / ЖК'
 );
 
 $rawType = isset($payload['type']) ? trim((string)$payload['type']) : 'consult';
@@ -224,6 +192,34 @@ if (kr_str_len($propertyTitle) > 200) {
 
 if (kr_str_len($message) > 1500) {
     kr_lead_reply(400, array('ok' => false, 'error' => 'Повідомлення занадто довге (до 1500 символів)'));
+}
+
+// Per-client rate limit: max 5 valid leads per 60 seconds (applied after honeypot & validation)
+$cacheDir = dirname(__FILE__) . DIRECTORY_SEPARATOR . 'cache';
+if (!is_dir($cacheDir)) {
+    @mkdir($cacheDir, 0755, true);
+}
+if (is_dir($cacheDir) && is_writable($cacheDir)) {
+    $clientIp = kr_get_client_ip();
+    $ipKey = md5($clientIp);
+    $rateFile = $cacheDir . DIRECTORY_SEPARATOR . 'rate_' . $ipKey . '.json';
+    $now = time();
+    $timestamps = array();
+    if (is_file($rateFile)) {
+        $decodedRate = json_decode((string)@file_get_contents($rateFile), true);
+        if (is_array($decodedRate)) {
+            foreach ($decodedRate as $ts) {
+                if (is_int($ts) && ($now - $ts) < 60) {
+                    $timestamps[] = $ts;
+                }
+            }
+        }
+    }
+    if (count($timestamps) >= 5) {
+        kr_lead_reply(429, array('ok' => false, 'error' => 'Забагато запитів. Спробуйте через хвилину.'));
+    }
+    $timestamps[] = $now;
+    @file_put_contents($rateFile, json_encode($timestamps), LOCK_EX);
 }
 
 function kr_esc_html($val)

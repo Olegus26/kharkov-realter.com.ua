@@ -1,5 +1,6 @@
 import react from '@vitejs/plugin-react'
 import { defineConfig, loadEnv } from 'vite'
+import fs from 'fs'
 import path from 'path'
 import zlib from 'zlib'
 import { getAllObjects, mapObjects, findObjectById } from './src/lib/novostoyApi.js'
@@ -194,6 +195,7 @@ const createApiMiddleware = () => async (req, res, next) => {
         vacancy: 'Відгук на вакансію',
         eoselia_consultation: 'Консультація по програмі «єОселя»',
         evidnovlennya_consultation: 'Консультація по програмі «єВідновлення»',
+        new_building_consultation: 'Консультація по новобудові / ЖК',
       }
       const type = String(payload?.type || 'consult').trim()
       const lines = [
@@ -303,6 +305,70 @@ const catalogApiPlugin = () => ({
   },
 })
 
+const NOVOBUDOVY_MIME = {
+  '.webp': 'image/webp',
+  '.jpg': 'image/jpeg',
+  '.jpeg': 'image/jpeg',
+  '.png': 'image/png',
+}
+
+const createNovobudovyMediaMiddleware = () => {
+  const mediaRoot = path.resolve(__dirname, 'novobudovy-media', 'images', 'novobudovy')
+  const mediaRootPrefix = `${mediaRoot}${path.sep}`
+
+  return (req, res, next) => {
+    if (!req.url || !req.url.startsWith('/images/novobudovy/')) {
+      next()
+      return
+    }
+    const parsedUrl = new URL(req.url, 'http://localhost')
+    const relPath = decodeURIComponent(parsedUrl.pathname.slice('/images/novobudovy/'.length))
+    if (!relPath || relPath.includes('\0')) {
+      res.statusCode = 400
+      res.end()
+      return
+    }
+    const resolved = path.resolve(mediaRoot, relPath)
+    if (!resolved.startsWith(mediaRootPrefix)) {
+      res.statusCode = 403
+      res.end()
+      return
+    }
+    const ext = path.extname(resolved).toLowerCase()
+    const mime = NOVOBUDOVY_MIME[ext]
+    if (!mime || !fs.existsSync(resolved) || !fs.statSync(resolved).isFile()) {
+      next()
+      return
+    }
+    res.setHeader('Content-Type', mime)
+    res.setHeader('Cache-Control', 'public, max-age=31536000, immutable')
+    fs.createReadStream(resolved).pipe(res)
+  }
+}
+
+const novobudovyMediaPlugin = () => ({
+  name: 'novobudovy-local-media',
+  configureServer(server) {
+    server.middlewares.use(createNovobudovyMediaMiddleware())
+  },
+  configurePreviewServer(server) {
+    server.middlewares.use(createNovobudovyMediaMiddleware())
+  },
+})
+
+const stripDistSecretsPlugin = () => ({
+  name: 'strip-dist-secrets',
+  closeBundle() {
+    const distApiDir = path.resolve(__dirname, 'dist', 'api')
+    for (const fileName of ['secrets.php', 'secrets.example.php']) {
+      const target = path.join(distApiDir, fileName)
+      if (fs.existsSync(target)) {
+        fs.unlinkSync(target)
+      }
+    }
+  },
+})
+
 export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, process.cwd(), '')
   if (env.NOVOSTOY_API_KEY) process.env.NOVOSTOY_API_KEY = env.NOVOSTOY_API_KEY
@@ -311,7 +377,7 @@ export default defineConfig(({ mode }) => {
 
   return {
     logLevel: 'error',
-    plugins: [react(), catalogApiPlugin()],
+    plugins: [react(), catalogApiPlugin(), novobudovyMediaPlugin(), stripDistSecretsPlugin()],
     resolve: {
       alias: {
         '@': path.resolve(__dirname, './src'),

@@ -55,6 +55,20 @@ function kr_find_first_object_image($ids)
     return '';
 }
 
+function kr_seo_load_new_buildings()
+{
+    $file = dirname(__FILE__) . DIRECTORY_SEPARATOR . 'new_buildings.json';
+    if (!is_file($file)) {
+        return array();
+    }
+    $raw = @file_get_contents($file);
+    if (!is_string($raw) || $raw === '') {
+        return array();
+    }
+    $decoded = json_decode($raw, true);
+    return is_array($decoded) ? $decoded : array();
+}
+
 function kr_seo_routes()
 {
     $routes = array(
@@ -66,10 +80,19 @@ function kr_seo_routes()
             'lang' => 'uk',
             'alternatePath' => '',
             'noindex' => false,
-            'ssr_deal' => 'sale',
+            'ssr_deal' => '',
             'ssr_type' => '',
             'match' => array(),
             'relatedPaths' => array()
+        ),
+        '/novobudovy' => array(
+            'title' => 'Новобудови Харкова — ЖК, характеристики та планування квартир | Харків Ріелтер',
+            'h1' => 'Новобудови Харкова: житлові комплекси та планування',
+            'desc' => 'Каталог новобудов та житлових комплексів Харкова: технічні характеристики, планування 1-, 2-, 3-кімнатних квартир та актуальні пропозиції продажу.',
+            'intro' => '',
+            'lang' => 'uk',
+            'alternatePath' => '',
+            'noindex' => false
         ),
         '/eoselia' => array(
             'title' => 'Іпотека єОселя у Харкові під 3% та 7% | Харків Ріелтер',
@@ -162,6 +185,37 @@ function kr_seo_routes()
             'ssr_type' => isset($item['category']) ? (string)$item['category'] : 'apartment',
             'match' => (isset($item['match']) && is_array($item['match'])) ? $item['match'] : array(),
             'relatedPaths' => (isset($item['relatedPaths']) && is_array($item['relatedPaths'])) ? $item['relatedPaths'] : array()
+        );
+    }
+
+    $newBuildings = kr_seo_load_new_buildings();
+    foreach ($newBuildings as $slug => $nb) {
+        if (!is_array($nb) || !preg_match('/^[a-z0-9-]+$/', (string)$slug)) {
+            continue;
+        }
+        $nbName = isset($nb['name']) ? trim((string)$nb['name']) : '';
+        if ($nbName === '') {
+            continue;
+        }
+        $nbAddr = isset($nb['address']) ? trim((string)$nb['address']) : '';
+        $nbDev = isset($nb['developer']) ? trim((string)$nb['developer']) : '';
+        $nbLayouts = isset($nb['layoutsCount']) ? (int)$nb['layoutsCount'] : 0;
+        $nbCover = isset($nb['cover']) ? trim((string)$nb['cover']) : '';
+        $nbDesc = $nbName
+            . ($nbAddr !== '' ? (' (' . $nbAddr . ')') : '')
+            . ($nbDev !== '' ? (' від ' . $nbDev) : '')
+            . ': технічні характеристики будинку'
+            . ($nbLayouts > 0 ? (', ' . $nbLayouts . ' планувань квартир') : '')
+            . ' та актуальні пропозиції продажу в Харкові.';
+        $routes['/novobudovy/' . $slug] = array(
+            'title' => $nbName . ', Харків — характеристики та планування квартир | Харків Ріелтер',
+            'h1' => $nbName . ' — характеристики та планування',
+            'desc' => $nbDesc,
+            'intro' => '',
+            'lang' => 'uk',
+            'alternatePath' => '',
+            'noindex' => false,
+            'ogImage' => $nbCover
         );
     }
 
@@ -270,6 +324,11 @@ if (!$isKnown) {
         $html
     );
     $html = str_replace(
+        '<link rel="canonical" href="https://kharkov-realter.com.ua/" />',
+        '',
+        $html
+    );
+    $html = str_replace(
         '<meta name="twitter:description" content="Купити, продати або орендувати квартиру, будинок чи комерційну нерухомість у Харкові. Перевірена база об\'єктів, єОселя, єВідновлення, 13 філій — надійно з 1996 року." />',
         '<meta name="twitter:description" content="' . kr_seo_esc($notFoundDesc) . '" />',
         $html
@@ -280,7 +339,7 @@ if (!$isKnown) {
 
 $meta = $routes[$normRoute];
 $lang = (isset($meta['lang']) && $meta['lang'] === 'ru') ? 'ru' : 'uk';
-$customOgImage = '';
+$customOgImage = isset($meta['ogImage']) ? trim((string)$meta['ogImage']) : '';
 if ($normRoute === '/favorites' && isset($_GET['ids'])) {
     $rawIds = explode(',', (string)$_GET['ids']);
     $seenIds = array();
@@ -339,7 +398,7 @@ $html = str_replace(
     $html
 );
 
-$canonicalReplacement = '<link rel="canonical" href="' . $escCanonical . '" />';
+$canonicalReplacement = !empty($meta['noindex']) ? '' : '<link rel="canonical" href="' . $escCanonical . '" />';
 
 $html = str_replace(
     '<link rel="canonical" href="https://kharkov-realter.com.ua/" />',

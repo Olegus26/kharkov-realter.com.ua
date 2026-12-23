@@ -41,6 +41,8 @@ const UtilitiesPage = lazyWithRetry(() => import('@/pages/realty/Utilities'))
 const VacanciesPage = lazyWithRetry(() => import('@/pages/realty/Vacancies'))
 const EOseliaPage = lazyWithRetry(() => import('@/pages/realty/EOselia'))
 const EVidnovlennyaPage = lazyWithRetry(() => import('@/pages/realty/EVidnovlennya'))
+const NewBuildingsPage = lazyWithRetry(() => import('@/pages/realty/NewBuildings'))
+const NewBuildingDetailPage = lazyWithRetry(() => import('@/pages/realty/NewBuildingDetail'))
 
 const CATALOG_CATEGORY_BY_PATH = {
   '/flats': 'apartment',
@@ -65,6 +67,11 @@ const PageLoader = () => (
 
 const RuRedirect = () => <Navigate to="/flats" replace />
 
+const FavoritesAliasRedirect = () => {
+  const { search } = useLocation()
+  return <Navigate to={`/favorites${search}`} replace />
+}
+
 const CatalogWrapper = () => {
   const { pathname } = useLocation()
   const normalized = pathname.replace(/\/+$/, '') || '/'
@@ -72,6 +79,7 @@ const CatalogWrapper = () => {
   if (landing) {
     return (
       <CatalogPage
+        key={normalized}
         defaultCategory={landing.category}
         defaultDeal={landing.deal}
         defaultDistricts={landing.districts}
@@ -87,7 +95,7 @@ const CatalogWrapper = () => {
   const category = CATALOG_CATEGORY_BY_PATH[normalized]
   if (!category) return <PageNotFound />
 
-  return <CatalogPage defaultCategory={category} />
+  return <CatalogPage key={normalized} defaultCategory={category} />
 }
 
 class ErrorBoundary extends Component {
@@ -175,6 +183,8 @@ const LegacyCatalogSubpathRedirect = () => {
 
 const PAGE_ROUTES = [
   { path: '/', element: <HomePage /> },
+  { path: '/novobudovy', element: lazyElement(NewBuildingsPage) },
+  { path: '/novobudovy/:slug', element: lazyElement(NewBuildingDetailPage) },
   { path: '/eoselia', element: lazyElement(EOseliaPage) },
   { path: '/evidnovlennya', element: lazyElement(EVidnovlennyaPage) },
   // Canonical object URL matching the legacy site + 301/replace compatibility for /property/:id & /print_obj/:id
@@ -189,8 +199,8 @@ const PAGE_ROUTES = [
   { path: '/kontakti_komunalnih_sluzhb_msta_harkv', element: <Navigate to="/utilities" replace /> },
   { path: '/credit_programs', element: <Navigate to="/eoselia" replace /> },
   { path: '/nashi-uslugi', element: <Navigate to="/eoselia" replace /> },
-  { path: '/novostroiki-kharkova', element: <Navigate to="/flats" replace /> },
-  { path: '/novostroyki_harkova1', element: <Navigate to="/flats" replace /> },
+  { path: '/novostroiki-kharkova', element: <Navigate to="/novobudovy" replace /> },
+  { path: '/novostroyki_harkova1', element: <Navigate to="/novobudovy" replace /> },
   { path: '/overseas', element: <Navigate to="/flats" replace /> },
   { path: '/otzivi', element: <Navigate to="/kontakty" replace /> },
   { path: '/novosti', element: <Navigate to="/o-korporatcii" replace /> },
@@ -199,6 +209,7 @@ const PAGE_ROUTES = [
   // Single dynamic route guarantees zero unmounts between flats/houses/realtys + legacy CakePHP subpaths
   { path: '/ru', element: <RuRedirect /> },
   { path: '/ru/*', element: <RuRedirect /> },
+  { path: '/obrane', element: <FavoritesAliasRedirect /> },
   { path: '/:catalogType', element: <CatalogWrapper /> },
   { path: '/:catalogType/*', element: <LegacyCatalogSubpathRedirect /> },
   { path: '/agents', element: lazyElement(AgentsPage) },

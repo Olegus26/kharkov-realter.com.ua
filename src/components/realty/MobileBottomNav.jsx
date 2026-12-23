@@ -3,6 +3,7 @@ import { Home, Building2, Map as MapIcon, Heart, Menu, X } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { useFavorites } from '@/lib/FavoritesContext'
 import { SEO_LANDING_PATHS } from '@/data/seoLandings'
+import { readLastCatalogPath } from '@/lib/catalogStateStore'
 import { UI_TEXT } from '@/lib/i18n'
 
 const CATALOG_PATHS = ['/flats', '/houses', '/realtys', ...SEO_LANDING_PATHS]
@@ -24,13 +25,9 @@ const MobileBottomNav = ({
 
   const normalizedPath = location.pathname.replace(/\/+$/, '') || '/'
   const isCatalogRoute = CATALOG_PATHS.some((p) => normalizedPath === p || normalizedPath.startsWith(`${p}/`))
-  const currentCatalogPath = isCatalogRoute
-    ? (normalizedPath.includes('/houses')
-        ? '/houses'
-        : normalizedPath.includes('/realtys')
-          ? '/realtys'
-          : '/flats')
-    : '/flats'
+  const lastCatalogPath = readLastCatalogPath()
+  const fallbackCatalogPath = lastCatalogPath && CATALOG_PATHS.includes(lastCatalogPath) ? lastCatalogPath : '/flats'
+  const currentCatalogPath = isCatalogRoute ? normalizedPath : fallbackCatalogPath
 
   const isHomeActive = !isMenuOpen && normalizedPath === '/'
   const isCatalogActive = !isMenuOpen && isCatalogRoute && !isMapView

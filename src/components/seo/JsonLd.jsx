@@ -121,6 +121,7 @@ export const generateOfficesSchema = (offices = []) => ({
     '@id': `https://kharkov-realter.com.ua/kontakty#${office.id}`,
     name: `АН "Харків-Ріелтер" ${office.name}`,
     url: 'https://kharkov-realter.com.ua/kontakty',
+    hasMap: office.mapUrl,
     image: 'https://kharkov-realter.com.ua/images/brand/og-image.jpg',
     priceRange: '$$',
     telephone: office.phones?.length ? office.phones : [MAIN_PHONE_RAW],
@@ -162,39 +163,48 @@ export const generateAgentsSchema = (agents = []) => ({
   })),
 })
 
-export const generateVacancySchema = () => ({
-  '@context': 'https://schema.org',
-  '@type': 'JobPosting',
-  title: 'Рієлтор / Експерт з нерухомості',
-  description: 'Робота рієлтором у Харкові з безкоштовним навчанням, наставником, вхідними заявками та доходом 50–60% від комісії.',
-  employmentType: 'FULL_TIME',
-  datePosted: '2026-12-01',
-  hiringOrganization: {
-    '@type': 'Organization',
-    '@id': 'https://kharkov-realter.com.ua/#organization',
-    name: 'Харків Ріелтер',
-    sameAs: 'https://kharkov-realter.com.ua/',
-  },
-  jobLocation: {
-    '@type': 'Place',
-    address: {
-      '@type': 'PostalAddress',
-      addressLocality: 'Харків',
-      addressRegion: 'Харківська область',
-      addressCountry: 'UA',
+export const generateVacancySchema = () => {
+  const now = new Date()
+  const year = now.getUTCFullYear()
+  const month = now.getUTCMonth()
+  const datePosted = new Date(Date.UTC(year, month, 1)).toISOString().slice(0, 10)
+  const validThrough = new Date(Date.UTC(year, month + 2, 0)).toISOString().slice(0, 10)
+
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'JobPosting',
+    title: 'Рієлтор / Експерт з нерухомості',
+    description: 'Робота рієлтором у Харкові з безкоштовним навчанням, наставником, вхідними заявками та доходом 50–60% від комісії.',
+    employmentType: 'FULL_TIME',
+    datePosted,
+    validThrough,
+    hiringOrganization: {
+      '@type': 'Organization',
+      '@id': 'https://kharkov-realter.com.ua/#organization',
+      name: 'Харків Ріелтер',
+      sameAs: 'https://kharkov-realter.com.ua/',
     },
-  },
-  baseSalary: {
-    '@type': 'MonetaryAmount',
-    currency: 'UAH',
-    value: {
-      '@type': 'QuantitativeValue',
-      minValue: 30000,
-      maxValue: 150000,
-      unitText: 'MONTH',
+    jobLocation: {
+      '@type': 'Place',
+      address: {
+        '@type': 'PostalAddress',
+        addressLocality: 'Харків',
+        addressRegion: 'Харківська область',
+        addressCountry: 'UA',
+      },
     },
-  },
-})
+    baseSalary: {
+      '@type': 'MonetaryAmount',
+      currency: 'UAH',
+      value: {
+        '@type': 'QuantitativeValue',
+        minValue: 30000,
+        maxValue: 150000,
+        unitText: 'MONTH',
+      },
+    },
+  }
+}
 
 export const generateAggregateOfferSchema = ({ name, description, url, deal = 'sale', category = '', items = [] }) => {
   const prices = (Array.isArray(items) ? items : [])
@@ -253,5 +263,55 @@ export const generateBreadcrumbSchema = (crumbs = []) => ({
     item: crumb.url === '/' ? 'https://kharkov-realter.com.ua/' : `https://kharkov-realter.com.ua${crumb.url}`,
   })),
 })
+
+export const generateNewBuildingSchema = (complex) => {
+  if (!complex) return null
+
+  const toAbsImage = (u) => {
+    if (!u) return ''
+    if (u.startsWith('http://') || u.startsWith('https://')) return u
+    return `https://kharkov-realter.com.ua${u.startsWith('/') ? u : `/${u}`}`
+  }
+
+  const rawImages = Array.isArray(complex.images) && complex.images.length > 0
+    ? complex.images
+    : complex.cover
+      ? [complex.cover]
+      : ['https://kharkov-realter.com.ua/images/brand/og-image.jpg']
+  const images = rawImages.map(toAbsImage).filter(Boolean)
+
+  const schema = {
+    '@context': 'https://schema.org',
+    '@type': 'ApartmentComplex',
+    name: complex.name,
+    url: `https://kharkov-realter.com.ua/novobudovy/${complex.slug}`,
+    image: images,
+    address: {
+      '@type': 'PostalAddress',
+      streetAddress: complex.address || complex.district || 'Харків',
+      addressLocality: 'Харків',
+      addressRegion: 'Харківська область',
+      addressCountry: 'UA',
+    },
+  }
+
+  if (complex.lat && complex.lng) {
+    schema.geo = {
+      '@type': 'GeoCoordinates',
+      latitude: complex.lat,
+      longitude: complex.lng,
+    }
+  }
+
+  if (Array.isArray(complex.specs) && complex.specs.length > 0) {
+    schema.additionalProperty = complex.specs.map((s) => ({
+      '@type': 'PropertyValue',
+      name: s.name,
+      value: s.value,
+    }))
+  }
+
+  return schema
+}
 
 export default JsonLd

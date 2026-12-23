@@ -8,12 +8,12 @@ import {
   FileCheck,
   Building2,
   Send,
-  Phone,
-  Calculator
+  Phone
 } from 'lucide-react'
 import SeoMeta from '@/components/seo/SeoMeta'
 import JsonLd, { generateBreadcrumbSchema } from '@/components/seo/JsonLd'
 import GlassBanner from '@/components/realty/GlassBanner'
+import { PageHeader, SectionHeader } from '@/components/realty/PageHeader'
 import { submitLead } from '@/lib/leadService'
 import { USD_TO_UAH_RATE } from '@/data/offices'
 import { cn, formatPhone, getPhoneValidationError } from '@/lib/utils'
@@ -158,23 +158,15 @@ const EOselia = () => {
         ])}
       />
 
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6">
         {/* Hero Section */}
-        <div className="py-8 sm:py-14 border-b border-border">
-          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-navy text-white text-xs font-inter font-semibold mb-6 shadow-sm">
-            <ShieldCheck className="w-3.5 h-3.5 text-sky-200" aria-hidden="true" />
-            <span>Державна програма доступного кредитування</span>
-          </div>
-
-          <h1 className="font-cormorant text-4xl sm:text-6xl font-bold text-foreground tracking-tight mb-4 leading-tight">
-            єОселя у Харкові: власне житло від 3% та 7% річних
-          </h1>
-
-          <p className="text-muted-foreground font-inter text-base sm:text-lg max-w-3xl leading-relaxed mb-8">
-            Отримайте пільговий державний кредит на квартиру у Харкові за підтримки ПрАТ «Укрфінжитло» та банків-партнерів. АН «Харків Ріелтер» забезпечує повний юридичний супровід та підбір квартир, які на 100% проходять банківську акредитацію.
-          </p>
-
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 sm:gap-6 pt-6 border-t border-border/60">
+        <PageHeader
+          eyebrow="Державна програма доступного кредитування"
+          title="єОселя у Харкові: власне житло від 3% та 7% річних"
+          subtitle="Отримайте пільговий державний кредит на квартиру у Харкові за підтримки ПрАТ «Укрфінжитло» та банків-партнерів. АН «Харків Ріелтер» забезпечує повний юридичний супровід та підбір квартир, які на 100% проходять банківську акредитацію."
+          className="mb-0"
+        >
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 sm:gap-6 pt-6 mt-8 border-t border-border/60">
             <div className="p-4 rounded-2xl bg-card border border-border">
               <p className="text-2xl sm:text-3xl font-bold font-inter text-navy">3% та 7%</p>
               <p className="text-xs text-muted-foreground font-inter mt-1">Фіксована річна ставка</p>
@@ -192,26 +184,21 @@ const EOselia = () => {
               <p className="text-xs text-muted-foreground font-inter mt-1">У базі під єОселя</p>
             </div>
           </div>
-        </div>
+        </PageHeader>
 
         {/* Interactive Mortgage Calculator */}
         <section className="py-12 sm:py-16 border-b border-border" id="calculator">
-          <div className="text-center max-w-2xl mx-auto mb-10">
-            <div className="inline-flex items-center gap-2 text-navy text-xs uppercase tracking-widest font-bold font-inter mb-2">
-              <Calculator className="w-4 h-4 text-emerald-600" />
-              <span>Калькулятор іпотеки</span>
-            </div>
-            <h2 className="font-cormorant text-3xl sm:text-5xl font-bold text-foreground">
-              Розрахуйте свій щомісячний платіж
-            </h2>
-            <p className="text-sm text-muted-foreground font-inter mt-2">
-              Орієнтовний розрахунок щомісячного внеску згідно зі стандартними умовами програми єОселя
-            </p>
-          </div>
+          <SectionHeader
+            align="center"
+            eyebrow="Калькулятор іпотеки"
+            title="Розрахуйте свій щомісячний платіж"
+            subtitle="Орієнтовний розрахунок щомісячного внеску згідно зі стандартними умовами програми єОселя"
+            className="mb-10"
+          />
 
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-stretch">
             {/* Inputs Column */}
-            <div className="lg:col-span-7 bg-card border border-border rounded-3xl p-6 sm:p-8 space-y-6 shadow-sm">
+            <div className="lg:col-span-7 surface-card rounded-3xl p-6 sm:p-8 flex flex-col justify-between space-y-6">
               {/* Program Rate Selector */}
               <div>
                 <label className="text-xs uppercase tracking-widest text-muted-foreground font-inter font-semibold block mb-3">
@@ -257,10 +244,10 @@ const EOselia = () => {
                   className="w-full accent-navy cursor-pointer h-2 bg-muted rounded-lg"
                   aria-label="Вартість нерухомості у гривнях"
                 />
-                <div className="flex justify-between text-[11px] text-muted-foreground font-inter mt-1.5">
-                  <span>800 000 грн</span>
-                  <span>2 500 000 грн</span>
-                  <span>5 000 000 грн</span>
+                <div className="flex justify-between gap-2 text-[11px] text-muted-foreground font-inter mt-1.5">
+                  <span>800 тис. грн</span>
+                  <span className="text-center">2,9 млн грн</span>
+                  <span className="text-right">5 млн грн</span>
                 </div>
               </div>
 
@@ -390,12 +377,12 @@ const EOselia = () => {
 
         {/* Who Qualifies & Requirements */}
         <section className="py-12 sm:py-16 border-b border-border">
-          <div className="text-center max-w-2xl mx-auto mb-12">
-            <p className="text-xs uppercase tracking-widest text-navy font-bold font-inter mb-2">Хто може взяти участь</p>
-            <h2 className="font-cormorant text-3xl sm:text-5xl font-bold text-foreground">
-              Категорії позичальників та вимоги до житла
-            </h2>
-          </div>
+          <SectionHeader
+            align="center"
+            eyebrow="Хто може взяти участь"
+            title="Категорії позичальників та вимоги до житла"
+            className="mb-12"
+          />
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
             {/* 3% Box */}
@@ -498,12 +485,12 @@ const EOselia = () => {
 
         {/* 5 Steps to Get Home */}
         <section className="py-12 sm:py-16 border-b border-border">
-          <div className="text-center max-w-2xl mx-auto mb-12">
-            <p className="text-xs uppercase tracking-widest text-navy font-bold font-inter mb-2">Прозорий алгоритм</p>
-            <h2 className="font-cormorant text-3xl sm:text-5xl font-bold text-foreground">
-              5 кроків до власної оселі
-            </h2>
-          </div>
+          <SectionHeader
+            align="center"
+            eyebrow="Прозорий алгоритм"
+            title="5 кроків до власної оселі"
+            className="mb-12"
+          />
 
           <div className="grid grid-cols-1 md:grid-cols-5 gap-6">
             {[
@@ -533,7 +520,7 @@ const EOselia = () => {
                 desc: 'Підписання договору купівлі-продажу та іпотечного договору у нотаріуса. Отримання ключів від вашого житла.'
               }
             ].map((st) => (
-              <div key={st.step} className="p-6 rounded-2xl bg-card border border-border flex flex-col justify-between">
+              <div key={st.step} className="p-6 rounded-2xl surface-card flex flex-col justify-between">
                 <div>
                   <span className="font-cormorant text-4xl font-bold text-navy/70 block mb-3">{st.step}</span>
                   <h3 className="font-inter font-bold text-base text-foreground mb-2">{st.title}</h3>
@@ -547,36 +534,33 @@ const EOselia = () => {
         {/* Why Kharkiv Realter */}
         <section className="py-12 sm:py-16 border-b border-border">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
-            <div className="lg:col-span-6 space-y-4">
-              <p className="text-xs uppercase tracking-widest text-navy font-bold font-inter">Наші переваги</p>
-              <h2 className="font-cormorant text-3xl sm:text-5xl font-bold text-foreground leading-tight">
-                Чому оформити єОселю безпечніше з «Харків Ріелтер»
-              </h2>
-              <p className="text-sm text-muted-foreground font-inter leading-relaxed">
-                Банки відхиляють понад 40% обраних покупцями квартир через приховані нюанси в документах, невідповідність року побудови або незгоду продавця на умови програми. Ми заздалегідь перевіряємо кожен об'єкт і беремо всю рутину на себе.
-              </p>
-            </div>
+            <SectionHeader
+              eyebrow="Наші переваги"
+              title="Чому оформити єОселю безпечніше з «Харків Ріелтер»"
+              subtitle="Банки відхиляють понад 40% обраних покупцями квартир через приховані нюанси в документах, невідповідність року побудови або незгоду продавця на умови програми. Ми заздалегідь перевіряємо кожен об'єкт і беремо всю рутину на себе."
+              className="lg:col-span-6"
+            />
 
             <div className="lg:col-span-6 grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <div className="p-5 rounded-2xl bg-card border border-border">
+              <div className="p-5 rounded-2xl surface-card">
                 <ShieldCheck className="w-6 h-6 text-emerald-600 mb-3" aria-hidden="true" />
                 <h3 className="font-inter font-bold text-sm text-foreground mb-1">Безкоштовний юридичний аудит</h3>
                 <p className="text-xs text-muted-foreground font-inter">Перевіряємо право власності, відсутність обтяжень та відповідність вимогам Укрфінжитло.</p>
               </div>
 
-              <div className="p-5 rounded-2xl bg-card border border-border">
+              <div className="p-5 rounded-2xl surface-card">
                 <Building2 className="w-6 h-6 text-navy mb-3" aria-hidden="true" />
                 <h3 className="font-inter font-bold text-sm text-foreground mb-1">Готові об&apos;єкти з документами</h3>
                 <p className="text-xs text-muted-foreground font-inter">Власники в нашій базі поінформовані про умови безготівкових розрахунків та готові до угоди.</p>
               </div>
 
-              <div className="p-5 rounded-2xl bg-card border border-border">
+              <div className="p-5 rounded-2xl surface-card">
                 <FileCheck className="w-6 h-6 text-emerald-600 mb-3" aria-hidden="true" />
                 <h3 className="font-inter font-bold text-sm text-foreground mb-1">Швидка оцінка для банку</h3>
                 <p className="text-xs text-muted-foreground font-inter">Партнерські експертні оцінювачі, сертифіковані банками, роблять висновок за 24–48 годин.</p>
               </div>
 
-              <div className="p-5 rounded-2xl bg-card border border-border">
+              <div className="p-5 rounded-2xl surface-card">
                 <Phone className="w-6 h-6 text-navy mb-3" aria-hidden="true" />
                 <h3 className="font-inter font-bold text-sm text-foreground mb-1">Персональний іпотечний брокер</h3>
                 <p className="text-xs text-muted-foreground font-inter">Супроводжуємо кожен крок: від першого дзвінка до нотаріального посвідчення угоди.</p>
@@ -587,12 +571,12 @@ const EOselia = () => {
 
         {/* FAQs */}
         <section className="py-12 sm:py-16 border-b border-border">
-          <div className="text-center max-w-2xl mx-auto mb-10">
-            <p className="text-xs uppercase tracking-widest text-navy font-bold font-inter mb-2">Відповіді на запитання</p>
-            <h2 className="font-cormorant text-3xl sm:text-5xl font-bold text-foreground">
-              Часті питання про єОселю у Харкові
-            </h2>
-          </div>
+          <SectionHeader
+            align="center"
+            eyebrow="Відповіді на запитання"
+            title="Часті питання про єОселю у Харкові"
+            className="mb-10"
+          />
 
           <div className="max-w-3xl mx-auto space-y-3 font-inter">
             {FAQS.map((faq, idx) => (

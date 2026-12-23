@@ -1,6 +1,4 @@
-// Geocoding cache using Nominatim (OpenStreetMap) with fallback coords
-const cache = {}
-
+// Fallback Kharkiv district coordinates when an exact street/house is missing from the local geo index
 const DISTRICT_COORDS = {
   Центр: [49.9935, 36.2304],
   Салтовка: [50.038, 36.298],
@@ -8,7 +6,9 @@ const DISTRICT_COORDS = {
   Алексеевка: [49.952, 36.205],
   'Хол.Гора': [49.972, 36.218],
   'Нов.Дома': [50.005, 36.312],
+  'Новые Дома': [50.005, 36.312],
   'П.Поле': [49.968, 36.31],
+  'Павлово Поле': [49.968, 36.31],
   ХТЗ: [49.953, 36.345],
   Основа: [49.939, 36.272],
   Немышля: [49.968, 36.34],
@@ -16,7 +16,19 @@ const DISTRICT_COORDS = {
   Журавлевка: [50.025, 36.205],
   Одесская: [49.985, 36.198],
   Аэропорт: [49.925, 36.29],
+  Рогань: [49.97, 36.39],
   Роганский: [49.97, 36.39],
+  Бавария: [49.957, 36.166],
+  'Новая Бавария': [49.957, 36.166],
+  'Н.Бавария': [49.957, 36.166],
+  Восточный: [49.938, 36.404],
+  Гагарина: [49.978, 36.248],
+  'Гагарина (нач.)': [49.983, 36.244],
+  Горизонт: [49.929, 36.425],
+  Песочин: [49.954, 36.108],
+  Покотиловка: [49.914, 36.175],
+  'Полтавский Шлях': [49.983, 36.202],
+  Шишковка: [50.036, 36.278],
   'ЮВ и ЦР': [49.956, 36.27],
   Сортировка: [49.979, 36.18],
   Залютино: [50.01, 36.15],
@@ -36,21 +48,4 @@ export const getFallbackCoords = (region, index) => {
     base[0] + r * Math.cos((angle * Math.PI) / 180),
     base[1] + r * Math.sin((angle * Math.PI) / 180),
   ]
-}
-
-export const geocodeAddress = async (address) => {
-  if (cache[address]) return cache[address]
-  try {
-    const url = `https://nominatim.openstreetmap.org/search?format=json&limit=1&q=${encodeURIComponent(address)}`
-    const res = await fetch(url, { headers: { 'Accept-Language': 'uk,ru' } })
-    const data = await res.json()
-    if (data?.length) {
-      const coords = [parseFloat(data[0].lat), parseFloat(data[0].lon)]
-      cache[address] = coords
-      return coords
-    }
-  } catch {
-    // Return null on network or parser errors
-  }
-  return null
 }

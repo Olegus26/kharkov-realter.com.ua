@@ -8,6 +8,7 @@ import { OFFICES, GENERAL_EMAIL } from '@/data/offices'
 import SeoMeta from '@/components/seo/SeoMeta'
 import JsonLd, { generateBreadcrumbSchema, generateOfficesSchema } from '@/components/seo/JsonLd'
 import HoneypotField, { readHoneypot } from '@/components/realty/HoneypotField'
+import { PageHeader } from '@/components/realty/PageHeader'
 
 const RED_LINE_STATIONS = new Set(['Левада', 'Палац Спорту', 'Холодна Гора', 'Тракторний Завод'])
 const BLUE_LINE_STATIONS = new Set(['Ярослава Мудрого', 'Університет', 'Салтівська', 'Академіка Барабашова'])
@@ -78,16 +79,13 @@ const ContactPage = () => {
         ])}
       />
       <JsonLd data={generateOfficesSchema(OFFICES)} />
-      {/* Header */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 py-12 sm:py-16 border-b border-border mb-12">
-        <p className="text-xs tracking-[0.4em] uppercase text-gold mb-3 font-inter font-semibold">Зворотній зв'язок</p>
-        <h1 className="font-cormorant text-5xl sm:text-6xl font-bold text-foreground">Зв'яжіться з нами</h1>
-        <p className="text-muted-foreground font-inter text-sm mt-3 max-w-xl">
-          Оберіть зручний офіс у вашому районі серед 13 філій або залиште запит на консультацію експерта.
-        </p>
-      </section>
-
       <div className="max-w-7xl mx-auto px-4 sm:px-6">
+        <PageHeader
+          eyebrow="Зворотній зв'язок"
+          title="Зв'яжіться з нами"
+          subtitle="Оберіть зручний офіс у вашому районі серед 13 філій або залиште запит на консультацію експерта."
+        />
+
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-16">
           {/* Form */}
           <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }}>
@@ -335,7 +333,7 @@ const ContactPage = () => {
                         </div>
                       </div>
                       <a
-                        href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent('АН "Харків-Ріелтер" ' + o.name)}`}
+                        href={o.mapUrl}
                         target="_blank"
                         rel="noopener noreferrer"
                         className="text-[11px] font-semibold text-gold hover:underline font-inter shrink-0 py-1 px-2 -mr-1 rounded-lg hover:bg-muted/60"
